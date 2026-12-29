@@ -3,6 +3,7 @@ import type { criarConsultasController } from "../controllers/consultas-controll
 
 export function registrarRotasDeConsulta(app: FastifyInstance, controller: ReturnType<typeof criarConsultasController>) {
   app.get("/resumo/:mes", controller.resumoDoMes);
+  app.get("/faturas-por-conta/:mes", controller.faturasPorConta);
   app.get("/gastos-por-categoria/:mes", controller.gastosPorCategoria);
   app.get("/projecao", controller.projetar);
   app.get("/compras", controller.listarParcelas);

@@ -6,6 +6,7 @@ import type { Repositorios } from "../repositories/interfaces";
 import { dividirParcela } from "./divisao";
 import { parcelaFoiPaga, parcelasComStatus, resumirSituacao, type ParcelaComStatus, type SituacaoDoRecebivel } from "./pagamentos";
 import { progressoDaMeta, type MetaComProgresso } from "./metas";
+import { faturasPorConta, type FaturaDaConta } from "./faturas-por-conta";
 import { gastosPorCategoria, type GastoDaCategoria } from "./gastos-por-categoria";
 import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
@@ -57,6 +58,10 @@ export class FinancasService {
   projetarMeses(consulta: ConsultaDeProjecao): ResumoMes[] {
     const mesInicial = consulta.mesInicial ?? this.mesAtual();
     return projetar(this.carregarDados(), mesInicial, consulta.quantidade, this.mesAtual());
+  }
+
+  faturasPorConta(mes: Mes): FaturaDaConta[] {
+    return faturasPorConta(this.carregarDados(), this.repos.contas.listar(), mes);
   }
 
   gastosPorCategoria(mes: Mes): GastoDaCategoria[] {

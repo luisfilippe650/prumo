@@ -2,6 +2,7 @@ import { useState } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Aviso, Carregamento, Titulo } from "../componentes/basicos";
+import { CartoesDoMes } from "../componentes/CartoesDoMes";
 import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
 import { formatarReais } from "../formatacao";
 
@@ -31,6 +32,7 @@ export function Resumo({ mesAtual }: { mesAtual: string }) {
               <Linha rotulo="Faturas das compras parceladas" valor={-resumo.faturas} />
               <Linha rotulo="Gastos fixos" valor={-resumo.gastosFixos} />
             </dl>
+            <CartoesDoMes mes={mes} />
           </>
         )}
       </Carregamento>

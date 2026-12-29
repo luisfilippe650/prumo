@@ -235,3 +235,12 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 .cabecalho-ordenavel:focus-visible { outline: 3px solid color-mix(in srgb, var(--azul) 45%, transparent); border-radius: 4px; }
 .barra-de-visoes .secundario, .barra-de-visoes .primario { padding: 7px 14px; font-size: 14px; }
 .barra-de-visoes .filtro { min-width: 170px; flex: 0 1 200px; }
+
+/* Cartões no início */
+.cartoes-do-mes { margin-top: 28px; }
+.cartoes-cabecalho { display: flex; justify-content: space-between; align-items: baseline; }
+.cartoes-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-top: 4px; }
+.cartao-fatura { background: var(--superficie); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px; }
+.cartao-nome { color: var(--texto-suave); font-size: 13px; }
+.cartao-fatura strong { font-size: 24px; font-weight: 650; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.cartao-fatura small { color: var(--texto-suave); }

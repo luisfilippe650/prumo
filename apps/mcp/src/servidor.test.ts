@@ -27,7 +27,7 @@ describe("ferramentas expostas", () => {
   it("oferece ping, as consultas e duas alterações", async () => {
     const { tools } = await cliente.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["cadastrar_compra", "gastos_por_categoria", "listar_categorias", "listar_metas", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
+      ["cadastrar_compra", "faturas_por_cartao", "gastos_por_categoria", "listar_categorias", "listar_metas", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
     );
   });
 

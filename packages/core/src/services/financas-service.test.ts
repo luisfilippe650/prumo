@@ -167,6 +167,22 @@ describe("organização das parcelas", () => {
   });
 });
 
+describe("faturas por cartão", () => {
+  it("soma as parcelas do mês por conta e separa o que falta pagar", () => {
+    const outraConta = servico.criarConta({ nome: "Cartão Outro", diaVencimento: 20 }).id;
+    const a = servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "A", valorParcelaCentavos: 10000, totalParcelas: 3, primeiroMes: "2026-12" }).compra;
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "B", valorParcelaCentavos: 2500, totalParcelas: 1, primeiroMes: "2026-12" });
+    servico.cadastrarCompra({ contaId: outraConta, categoriaId: null, descricao: "C", valorParcelaCentavos: 700, totalParcelas: 2, primeiroMes: "2027-01" });
+    servico.registrarPagamento({ origem: "compra", origemId: a.id, mes: "2026-12" });
+
+    expect(servico.faturasPorConta("2026-12")).toMatchObject([
+      { nome: "Cartão Teste", faturaCentavos: 12500, pendenteCentavos: 2500, quantidadeDeCompras: 2, diaVencimento: 10 },
+      { nome: "Cartão Outro", faturaCentavos: 0, pendenteCentavos: 0, quantidadeDeCompras: 0 },
+    ]);
+    expect(servico.faturasPorConta("2027-01")[1]).toMatchObject({ faturaCentavos: 700, pendenteCentavos: 700 });
+  });
+});
+
 describe("metas", () => {
   it("calcula progresso, quanto falta e quanto guardar por mês (mês atual conta)", () => {
     const meta = servico.criarMeta({ nome: "Viagem", valorAlvoCentavos: 100000, prazo: "2027-03", guardadoCentavos: 25000 });

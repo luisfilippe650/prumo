@@ -92,6 +92,16 @@ describe("preferências de tela", () => {
   });
 });
 
+describe("faturas por cartão", () => {
+  it("devolve a fatura de cada conta no mês", async () => {
+    await requisitar("POST", "/compras", { contaId: 1, categoriaId: null, descricao: "TV", valorParcelaCentavos: 9000, totalParcelas: 2, primeiroMes: "2026-12" });
+    const resposta = await requisitar("GET", "/faturas-por-conta/2026-12");
+    expect(resposta.statusCode).toBe(200);
+    expect(resposta.json()[0]).toMatchObject({ contaId: 1, faturaCentavos: 9000, pendenteCentavos: 9000, quantidadeDeCompras: 1 });
+    expect((await requisitar("GET", "/faturas-por-conta/2026-13")).statusCode).toBe(400);
+  });
+});
+
 describe("metas", () => {
   it("cria, soma o que foi guardado, valida e apaga", async () => {
     const criada = await requisitar("POST", "/metas", { nome: "Viagem", valorAlvoCentavos: 100000, prazo: "2027-03" });

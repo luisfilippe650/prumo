@@ -33,6 +33,16 @@ export function registrarConsultas(servidor: McpServer, servico: FinancasService
   );
 
   servidor.registerTool(
+    "faturas_por_cartao",
+    {
+      description: `Mostra a fatura de cada cartão ou conta em um mês e quanto dela ainda falta pagar. ${AVISO_CENTAVOS}`,
+      inputSchema: { mes: mesSchema.describe("Mês no formato AAAA-MM") },
+      annotations: SOMENTE_LEITURA,
+    },
+    comTratamentoDeErro(({ mes }) => respostaComDados(servico.faturasPorConta(mes))),
+  );
+
+  servidor.registerTool(
     "gastos_por_categoria",
     {
       description: `Mostra quanto cada categoria pesa em um mês (parcelas das compras mais gastos fixos), do maior para o menor. ${AVISO_CENTAVOS}`,
