@@ -1,0 +1,91 @@
+import { FinancasService, popularDadosFicticios } from "@financas/core";
+import { criarRepositoriosEmMemoria } from "@financas/core/memoria";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import { beforeEach, describe, expect, it } from "vitest";
+import { criarServidorMcp } from "./servidor";
+
+let servico: FinancasService;
+let cliente: Client;
+
+beforeEach(async () => {
+  servico = new FinancasService(criarRepositoriosEmMemoria(), () => "2026-03-10");
+  popularDadosFicticios(servico, "2026-03");
+  const [ladoDoCliente, ladoDoServidor] = InMemoryTransport.createLinkedPair();
+  await criarServidorMcp(servico).connect(ladoDoServidor);
+  cliente = new Client({ name: "teste", version: "0" });
+  await cliente.connect(ladoDoCliente);
+});
+
+async function chamar(name: string, args: Record<string, unknown> = {}) {
+  const resultado = await cliente.callTool({ name, arguments: args });
+  const texto = (resultado.content as Array<{ text: string }>)[0].text;
+  return { texto, erro: resultado.isError === true };
+}
+
+describe("ferramentas expostas", () => {
+  it("oferece ping, quatro consultas e duas alterações", async () => {
+    const { tools } = await cliente.listTools();
+    expect(tools.map((t) => t.name).sort()).toEqual(
+      ["cadastrar_compra", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
+    );
+  });
+
+  it("ping responde pong", async () => {
+    expect((await chamar("ping")).texto).toBe("pong");
+  });
+});
+
+describe("consultas dão a mesma resposta que o service (e portanto a API)", () => {
+  it("quanto sobra em março", async () => {
+    const { texto } = await chamar("resumo_do_mes", { mes: "2026-03" });
+    expect(JSON.parse(texto)).toEqual(servico.resumoDoMes("2026-03"));
+  });
+
+  it("projeção, parcelas e simulação", async () => {
+    expect(JSON.parse((await chamar("projetar_meses", { quantidade: 3 })).texto)).toEqual(servico.projetarMeses({ quantidade: 3 }));
+    expect(JSON.parse((await chamar("listar_parcelas")).texto)).toEqual(servico.listarParcelas());
+
+    const mudanca = { tipo: "valor_fixo", lancamentoId: 2, valorCentavos: 100000 };
+    const simulada = JSON.parse((await chamar("simular_mudanca", { quantidade: 3, mudanca })).texto);
+    expect(simulada.diferencaNoAcumuladoFinal).toBe(120000);
+  });
+});
+
+describe("alterações pedem confirmação", () => {
+  const compra = { contaId: 1, descricao: "Fogão", valorParcelaCentavos: 30000, totalParcelas: 2, primeiroMes: "2026-03", divisao: { pessoa: "Ana" } };
+
+  it("sem confirmado=true nada é gravado e o texto explica o que seria gravado", async () => {
+    const antes = servico.listarParcelas().length;
+    const { texto } = await chamar("cadastrar_compra", compra);
+    expect(texto).toContain("NADA FOI GRAVADO");
+    expect(texto).toContain("Fogão");
+    expect(texto).toContain("Ana");
+    expect(servico.listarParcelas()).toHaveLength(antes);
+  });
+
+  it("com confirmado=true grava", async () => {
+    const antes = servico.listarParcelas().length;
+    await chamar("cadastrar_compra", { ...compra, confirmado: true });
+    expect(servico.listarParcelas()).toHaveLength(antes + 1);
+  });
+
+  it("pagamento também só grava depois de confirmado", async () => {
+    const pedido = { origem: "compra", origemId: 1, mes: "2026-03" };
+    expect((await chamar("registrar_pagamento", pedido)).texto).toContain("NADA FOI GRAVADO");
+    expect(servico.listarPagamentos()).toHaveLength(0);
+    await chamar("registrar_pagamento", { ...pedido, confirmado: true });
+    expect(servico.listarPagamentos()).toHaveLength(1);
+  });
+
+  it("erro de regra volta como mensagem legível, não como falha do servidor", async () => {
+    const { texto, erro } = await chamar("cadastrar_compra", { ...compra, contaId: 99, confirmado: true });
+    expect(erro).toBe(true);
+    expect(texto).toBe("Conta não encontrada");
+  });
+
+  it("não existe ferramenta de exclusão", async () => {
+    const { tools } = await cliente.listTools();
+    expect(tools.some((t) => /remover|apagar|excluir/.test(t.name))).toBe(false);
+  });
+});
