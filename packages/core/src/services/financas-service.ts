@@ -1,0 +1,216 @@
+import type { ConsultaDeProjecao, EntradaDeSimulacao, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel } from "../dtos/entradas";
+import type { Mes } from "../dominio/mes";
+import type { Centavos, Compra, Conta, DadosFinanceiros, LancamentoFixo, Pagamento, Parcelado, Recebivel, SaldoInicial } from "../dominio/tipos";
+import { ErroDeNegocio } from "../erros";
+import type { Repositorios } from "../repositories/interfaces";
+import { dividirParcela } from "./divisao";
+import { parcelaFoiPaga, parcelasComStatus, type ParcelaComStatus } from "./pagamentos";
+import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
+import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
+import { simular, type Simulacao } from "./simulacao";
+
+export interface ParcelaDeCompra {
+  compraId: number;
+  descricao: string;
+  conta: string;
+  valorParcelaCentavos: Centavos;
+  totalParcelas: number;
+  primeiroMes: Mes;
+  ultimoMes: Mes;
+  parcelasRestantes: number;
+}
+
+export interface RecebivelComParcelas extends Recebivel {
+  ultimoMes: Mes;
+  parcelas: ParcelaComStatus[];
+}
+
+export interface ResultadoDaCompra {
+  compra: Compra;
+  recebivel: Recebivel | null;
+}
+
+/**
+ * Porta de entrada das regras do app. A API e o servidor MCP chamam só esta classe,
+ * então cada regra existe em um único lugar.
+ * `hoje` devolve a data de hoje como "AAAA-MM-DD" (injetada para os testes controlarem o tempo).
+ */
+export class FinancasService {
+  constructor(
+    private readonly repos: Repositorios,
+    private readonly hoje: () => string,
+  ) {}
+
+  // ---- Consultas ----
+
+  resumoDoMes(mes: Mes): ResumoMes {
+    return resumoDoMes(this.carregarDados(), mes, this.mesAtual());
+  }
+
+  projetarMeses(consulta: ConsultaDeProjecao): ResumoMes[] {
+    const mesInicial = consulta.mesInicial ?? this.mesAtual();
+    return projetar(this.carregarDados(), mesInicial, consulta.quantidade, this.mesAtual());
+  }
+
+  listarParcelas(): ParcelaDeCompra[] {
+    const nomesDasContas = new Map(this.repos.contas.listar().map((c) => [c.id, c.nome]));
+    return this.repos.compras.listar().map((compra) => ({
+      compraId: compra.id,
+      descricao: compra.descricao,
+      conta: nomesDasContas.get(compra.contaId) ?? "",
+      valorParcelaCentavos: compra.valorParcelaCentavos,
+      totalParcelas: compra.totalParcelas,
+      primeiroMes: compra.primeiroMes,
+      ultimoMes: mesDaUltimaParcela(compra),
+      parcelasRestantes: parcelasRestantes(compra, this.mesAtual()),
+    }));
+  }
+
+  listarRecebiveis(): RecebivelComParcelas[] {
+    const pagamentos = this.repos.pagamentos.listar();
+    return this.repos.recebiveis.listar().map((recebivel) => ({
+      ...recebivel,
+      ultimoMes: mesDaUltimaParcela(recebivel),
+      parcelas: parcelasComStatus(recebivel, "recebivel", pagamentos, this.mesAtual()),
+    }));
+  }
+
+  simularMudanca(entrada: EntradaDeSimulacao): Simulacao {
+    const mesInicial = entrada.mesInicial ?? this.mesAtual();
+    return simular(this.carregarDados(), entrada.mudanca, mesInicial, entrada.quantidade, this.mesAtual());
+  }
+
+  // ---- Cadastros que mexem em dinheiro ----
+
+  cadastrarCompra(entrada: NovaCompra): ResultadoDaCompra {
+    return this.repos.transacao(() => {
+      this.exigir(this.repos.contas.buscar(entrada.contaId), "Conta não encontrada");
+      const { divisao, ...dadosDaCompra } = entrada;
+      const compra = this.repos.compras.criar(dadosDaCompra);
+      const recebivel = divisao
+        ? this.repos.recebiveis.criar({
+            pessoa: divisao.pessoa,
+            descricao: compra.descricao,
+            valorParcelaCentavos: dividirParcela(compra.valorParcelaCentavos).outraPessoa,
+            totalParcelas: compra.totalParcelas,
+            primeiroMes: compra.primeiroMes,
+            compraId: compra.id,
+          })
+        : null;
+      return { compra, recebivel };
+    });
+  }
+
+  cadastrarRecebivel(entrada: NovoRecebivel): Recebivel {
+    return this.repos.recebiveis.criar({ ...entrada, compraId: null });
+  }
+
+  registrarPagamento(entrada: NovoPagamento): Pagamento {
+    const item = this.buscarParcelado(entrada.origem, entrada.origemId);
+    if (numeroDaParcela(item, entrada.mes) === null) {
+      throw new ErroDeNegocio("invalido", `Não há parcela em ${entrada.mes}`);
+    }
+    if (parcelaFoiPaga(this.repos.pagamentos.listar(), entrada.origem, entrada.origemId, entrada.mes)) {
+      throw new ErroDeNegocio("invalido", `A parcela de ${entrada.mes} já foi registrada como paga`);
+    }
+    return this.repos.pagamentos.criar({
+      origem: entrada.origem,
+      origemId: entrada.origemId,
+      mes: entrada.mes,
+      valorCentavos: entrada.valorCentavos ?? item.valorParcelaCentavos,
+      data: entrada.data ?? this.hoje(),
+    });
+  }
+
+  // ---- Cadastros simples ----
+
+  listarContas(): Conta[] {
+    return this.repos.contas.listar();
+  }
+
+  criarConta(entrada: NovaConta): Conta {
+    return this.repos.contas.criar(entrada);
+  }
+
+  removerConta(id: number): void {
+    const temCompras = this.repos.compras.listar().some((c) => c.contaId === id);
+    if (temCompras) throw new ErroDeNegocio("invalido", "Remova as compras dessa conta antes de apagá-la");
+    this.exigir(this.repos.contas.buscar(id), "Conta não encontrada");
+    this.repos.contas.remover(id);
+  }
+
+  listarLancamentosFixos(): LancamentoFixo[] {
+    return this.repos.lancamentosFixos.listar();
+  }
+
+  criarLancamentoFixo(entrada: NovoLancamentoFixo): LancamentoFixo {
+    return this.repos.lancamentosFixos.criar(entrada);
+  }
+
+  removerLancamentoFixo(id: number): void {
+    this.exigir(this.repos.lancamentosFixos.buscar(id), "Lançamento não encontrado");
+    this.repos.lancamentosFixos.remover(id);
+  }
+
+  listarPagamentos(): Pagamento[] {
+    return this.repos.pagamentos.listar();
+  }
+
+  desfazerPagamento(id: number): void {
+    this.exigir(this.repos.pagamentos.buscar(id), "Pagamento não encontrado");
+    this.repos.pagamentos.remover(id);
+  }
+
+  removerCompra(id: number): void {
+    this.repos.transacao(() => {
+      this.exigir(this.repos.compras.buscar(id), "Compra não encontrada");
+      const divididos = this.repos.recebiveis.listar().filter((r) => r.compraId === id);
+      divididos.forEach((r) => this.removerRecebivel(r.id));
+      this.repos.pagamentos.removerDaOrigem("compra", id);
+      this.repos.compras.remover(id);
+    });
+  }
+
+  removerRecebivel(id: number): void {
+    this.repos.transacao(() => {
+      this.exigir(this.repos.recebiveis.buscar(id), "Valor a receber não encontrado");
+      this.repos.pagamentos.removerDaOrigem("recebivel", id);
+      this.repos.recebiveis.remover(id);
+    });
+  }
+
+  obterSaldoInicial(): SaldoInicial | null {
+    return this.repos.configuracao.obterSaldoInicial() ?? null;
+  }
+
+  definirSaldoInicial(saldo: SaldoInicial): SaldoInicial {
+    this.repos.configuracao.salvarSaldoInicial(saldo);
+    return saldo;
+  }
+
+  // ---- Apoio interno ----
+
+  private mesAtual(): Mes {
+    return this.hoje().slice(0, 7);
+  }
+
+  private carregarDados(): DadosFinanceiros {
+    return {
+      lancamentosFixos: this.repos.lancamentosFixos.listar(),
+      compras: this.repos.compras.listar(),
+      recebiveis: this.repos.recebiveis.listar(),
+      pagamentos: this.repos.pagamentos.listar(),
+      saldoInicial: this.repos.configuracao.obterSaldoInicial() ?? { mes: this.mesAtual(), valorCentavos: 0 },
+    };
+  }
+
+  private buscarParcelado(origem: NovoPagamento["origem"], id: number): Parcelado {
+    const item = origem === "compra" ? this.repos.compras.buscar(id) : this.repos.recebiveis.buscar(id);
+    return this.exigir(item, origem === "compra" ? "Compra não encontrada" : "Valor a receber não encontrado");
+  }
+
+  private exigir<T>(valor: T | undefined, mensagemSeFaltar: string): T {
+    if (valor === undefined) throw new ErroDeNegocio("nao_encontrado", mensagemSeFaltar);
+    return valor;
+  }
+}

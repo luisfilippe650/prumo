@@ -1,0 +1,94 @@
+import { beforeEach, describe, expect, it } from "vitest";
+import { ErroDeNegocio } from "../erros";
+import { criarRepositoriosEmMemoria } from "../repositories/memoria";
+import { popularDadosFicticios } from "../seed";
+import { FinancasService } from "./financas-service";
+
+let servico: FinancasService;
+let contaId: number;
+
+beforeEach(() => {
+  servico = new FinancasService(criarRepositoriosEmMemoria(), () => "2026-12-15");
+  contaId = servico.criarConta({ nome: "Cartão Teste", diaVencimento: 10 }).id;
+  servico.definirSaldoInicial({ mes: "2026-12", valorCentavos: 0 });
+});
+
+describe("cadastrar compra", () => {
+  it("compra com divisão cria o recebível com o valor da outra pessoa", () => {
+    const { compra, recebivel } = servico.cadastrarCompra({
+      contaId, descricao: "TV", valorParcelaCentavos: 37499, totalParcelas: 3, primeiroMes: "2026-12", divisao: { pessoa: "Ana" },
+    });
+    expect(recebivel).toMatchObject({ pessoa: "Ana", valorParcelaCentavos: 18749, totalParcelas: 3, compraId: compra.id });
+  });
+
+  it("a fatura continua com o valor inteiro e a sobra considera a parte da outra pessoa", () => {
+    servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 37499, totalParcelas: 3, primeiroMes: "2026-12", divisao: { pessoa: "Ana" } });
+    expect(servico.resumoDoMes("2026-12")).toMatchObject({ faturas: 37499, recebiveis: 18749, sobra: -18750 });
+  });
+
+  it("recusa conta que não existe", () => {
+    expect(() =>
+      servico.cadastrarCompra({ contaId: 999, descricao: "X", valorParcelaCentavos: 100, totalParcelas: 1, primeiroMes: "2026-12" }),
+    ).toThrow(ErroDeNegocio);
+  });
+});
+
+describe("pagamentos", () => {
+  const compraSimples = () =>
+    servico.cadastrarCompra({ contaId, descricao: "Fogão", valorParcelaCentavos: 5000, totalParcelas: 2, primeiroMes: "2026-12" }).compra;
+
+  it("usa o valor da parcela e a data de hoje quando não informados", () => {
+    const pagamento = servico.registrarPagamento({ origem: "compra", origemId: compraSimples().id, mes: "2026-12" });
+    expect(pagamento).toMatchObject({ valorCentavos: 5000, data: "2026-12-15" });
+  });
+
+  it("não aceita mês sem parcela nem pagamento repetido", () => {
+    const { id } = compraSimples();
+    expect(() => servico.registrarPagamento({ origem: "compra", origemId: id, mes: "2027-03" })).toThrow("Não há parcela");
+    servico.registrarPagamento({ origem: "compra", origemId: id, mes: "2026-12" });
+    expect(() => servico.registrarPagamento({ origem: "compra", origemId: id, mes: "2026-12" })).toThrow("já foi registrada");
+  });
+
+  it("lista recebíveis com pago, pendente e atrasado", () => {
+    const servicoEmFevereiro = new FinancasService(criarRepositoriosEmMemoria(), () => "2027-02-10");
+    const recebivel = servicoEmFevereiro.cadastrarRecebivel({ pessoa: "Bruno", descricao: "Viagem", valorParcelaCentavos: 1000, totalParcelas: 3, primeiroMes: "2026-12" });
+    servicoEmFevereiro.registrarPagamento({ origem: "recebivel", origemId: recebivel.id, mes: "2026-12" });
+    const status = servicoEmFevereiro.listarRecebiveis()[0].parcelas.map((p) => p.status);
+    expect(status).toEqual(["pago", "atrasado", "pendente"]);
+  });
+});
+
+describe("remoções", () => {
+  it("remover a compra remove o recebível dividido e os pagamentos", () => {
+    const { compra, recebivel } = servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 2, primeiroMes: "2026-12", divisao: { pessoa: "Ana" } });
+    servico.registrarPagamento({ origem: "compra", origemId: compra.id, mes: "2026-12" });
+    servico.registrarPagamento({ origem: "recebivel", origemId: recebivel!.id, mes: "2026-12" });
+    servico.removerCompra(compra.id);
+    expect(servico.listarParcelas()).toEqual([]);
+    expect(servico.listarRecebiveis()).toEqual([]);
+    expect(servico.listarPagamentos()).toEqual([]);
+  });
+
+  it("não apaga conta que ainda tem compras", () => {
+    servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 1, primeiroMes: "2026-12" });
+    expect(() => servico.removerConta(contaId)).toThrow("Remova as compras");
+  });
+});
+
+describe("consultas e simulação", () => {
+  it("lista parcelas com o mês em que cada uma termina", () => {
+    servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 3, primeiroMes: "2026-11" });
+    expect(servico.listarParcelas()[0]).toMatchObject({ conta: "Cartão Teste", ultimoMes: "2027-01", parcelasRestantes: 2 });
+  });
+
+  it("simular não grava nada", () => {
+    popularDadosFicticios(servico, "2026-12");
+    const antes = servico.listarParcelas().length;
+    servico.simularMudanca({ quantidade: 6, mudanca: { tipo: "nova_compra", compra: { contaId, descricao: "Moto", valorParcelaCentavos: 90000, totalParcelas: 12, primeiroMes: "2027-01" } } });
+    expect(servico.listarParcelas()).toHaveLength(antes);
+  });
+
+  it("projeta a partir do mês atual por padrão", () => {
+    expect(servico.projetarMeses({ quantidade: 3 }).map((r) => r.mes)).toEqual(["2026-12", "2027-01", "2027-02"]);
+  });
+});

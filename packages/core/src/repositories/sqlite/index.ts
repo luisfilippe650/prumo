@@ -1,0 +1,51 @@
+import type { DatabaseSync } from "node:sqlite";
+import type { Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial } from "../../dominio/tipos";
+import type { ConfiguracaoRepository, PagamentosRepository, Repositorios } from "../interfaces";
+import { abrirBanco, executarEmTransacao } from "./banco";
+import { RepositorioSqlite } from "./repositorio-sqlite";
+
+class PagamentosSqlite extends RepositorioSqlite<Pagamento> implements PagamentosRepository {
+  constructor(banco: DatabaseSync) {
+    super(banco, "pagamentos", ["origem", "origemId", "mes", "valorCentavos", "data"]);
+  }
+
+  removerDaOrigem(origem: OrigemPagamento, origemId: number): void {
+    this.banco.prepare("DELETE FROM pagamentos WHERE origem = ? AND origem_id = ?").run(origem, origemId);
+  }
+}
+
+const CHAVE_SALDO_INICIAL = "saldo_inicial";
+
+class ConfiguracaoSqlite implements ConfiguracaoRepository {
+  constructor(private readonly banco: DatabaseSync) {}
+
+  obterSaldoInicial(): SaldoInicial | undefined {
+    const linha = this.banco.prepare("SELECT valor FROM configuracao WHERE chave = ?").get(CHAVE_SALDO_INICIAL);
+    return linha ? (JSON.parse(linha.valor as string) as SaldoInicial) : undefined;
+  }
+
+  salvarSaldoInicial(saldo: SaldoInicial): void {
+    this.banco
+      .prepare("INSERT OR REPLACE INTO configuracao (chave, valor) VALUES (?, ?)")
+      .run(CHAVE_SALDO_INICIAL, JSON.stringify(saldo));
+  }
+}
+
+export interface BancoAberto {
+  repositorios: Repositorios;
+  fechar(): void;
+}
+
+export function abrirRepositoriosSqlite(caminho: string): BancoAberto {
+  const banco = abrirBanco(caminho);
+  const repositorios: Repositorios = {
+    contas: new RepositorioSqlite<Conta>(banco, "contas", ["nome", "diaVencimento"]),
+    lancamentosFixos: new RepositorioSqlite<LancamentoFixo>(banco, "lancamentos_fixos", ["nome", "tipo", "valorCentavos", "mesInicio", "mesFim"]),
+    compras: new RepositorioSqlite<Compra>(banco, "compras", ["contaId", "descricao", "valorParcelaCentavos", "totalParcelas", "primeiroMes"]),
+    recebiveis: new RepositorioSqlite<Recebivel>(banco, "recebiveis", ["pessoa", "descricao", "valorParcelaCentavos", "totalParcelas", "primeiroMes", "compraId"]),
+    pagamentos: new PagamentosSqlite(banco),
+    configuracao: new ConfiguracaoSqlite(banco),
+    transacao: (fazer) => executarEmTransacao(banco, fazer),
+  };
+  return { repositorios, fechar: () => banco.close() };
+}

@@ -1,0 +1,83 @@
+import { z } from "zod";
+
+const mes = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use o formato AAAA-MM");
+const dataIso = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use o formato AAAA-MM-DD");
+const centavos = z.number().int().positive();
+const texto = z.string().trim().min(1).max(120);
+
+export const novaContaSchema = z.object({
+  nome: texto,
+  diaVencimento: z.number().int().min(1).max(31),
+});
+
+export const novoLancamentoFixoSchema = z
+  .object({
+    nome: texto,
+    tipo: z.enum(["renda", "gasto"]),
+    valorCentavos: centavos,
+    mesInicio: mes,
+    mesFim: mes.nullable().default(null),
+  })
+  .refine((l) => l.mesFim === null || l.mesFim >= l.mesInicio, {
+    message: "O mês final não pode ser antes do inicial",
+    path: ["mesFim"],
+  });
+
+const parcelamento = {
+  valorParcelaCentavos: centavos,
+  totalParcelas: z.number().int().min(1).max(120),
+  primeiroMes: mes,
+};
+
+export const novaCompraSchema = z.object({
+  contaId: z.number().int(),
+  descricao: texto,
+  ...parcelamento,
+  /** Se informado, metade de cada parcela vira um valor a receber dessa pessoa. */
+  divisao: z.object({ pessoa: texto }).optional(),
+});
+
+export const novoRecebivelSchema = z.object({
+  pessoa: texto,
+  descricao: texto,
+  ...parcelamento,
+});
+
+export const novoPagamentoSchema = z.object({
+  origem: z.enum(["compra", "recebivel"]),
+  origemId: z.number().int(),
+  mes,
+  /** Se omitido, usa o valor da parcela. */
+  valorCentavos: centavos.optional(),
+  /** Se omitida, usa a data de hoje. */
+  data: dataIso.optional(),
+});
+
+export const saldoInicialSchema = z.object({
+  mes,
+  valorCentavos: z.number().int(),
+});
+
+export const consultaDeProjecaoSchema = z.object({
+  mesInicial: mes.optional(),
+  quantidade: z.number().int().min(1).max(60).default(12),
+});
+
+export const mudancaSchema = z.discriminatedUnion("tipo", [
+  z.object({ tipo: z.literal("valor_fixo"), lancamentoId: z.number().int(), valorCentavos: centavos }),
+  z.object({ tipo: z.literal("valor_parcela"), compraId: z.number().int(), valorParcelaCentavos: centavos }),
+  z.object({
+    tipo: z.literal("nova_compra"),
+    compra: z.object({ contaId: z.number().int(), descricao: texto, ...parcelamento }),
+  }),
+]);
+
+export const simulacaoSchema = consultaDeProjecaoSchema.extend({ mudanca: mudancaSchema });
+
+export type NovaConta = z.output<typeof novaContaSchema>;
+export type NovoLancamentoFixo = z.output<typeof novoLancamentoFixoSchema>;
+export type NovaCompra = z.output<typeof novaCompraSchema>;
+export type NovoRecebivel = z.output<typeof novoRecebivelSchema>;
+export type NovoPagamento = z.output<typeof novoPagamentoSchema>;
+export type ConsultaDeProjecao = z.output<typeof consultaDeProjecaoSchema>;
+export type EntradaDeSimulacao = z.output<typeof simulacaoSchema>;

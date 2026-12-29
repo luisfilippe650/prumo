@@ -1,6 +1,7 @@
 import { diferencaEmMeses, listarMeses, type Mes } from "../dominio/mes";
 import type { Centavos, DadosFinanceiros, LancamentoFixo, Parcelado, TipoLancamento } from "../dominio/tipos";
 import { itensComParcelaNoMes } from "./parcelas";
+import { parcelaFoiPaga } from "./pagamentos";
 
 export interface ResumoMes {
   mes: Mes;
@@ -42,9 +43,7 @@ function dividirRecebiveis(dados: DadosFinanceiros, mes: Mes, mesAtual: Mes) {
   let esperado = 0;
   let atrasado = 0;
   for (const recebivel of itensComParcelaNoMes(dados.recebiveis, mes)) {
-    const foiPago = dados.pagamentos.some(
-      (p) => p.origem === "recebivel" && p.origemId === recebivel.id && p.mes === mes,
-    );
+    const foiPago = parcelaFoiPaga(dados.pagamentos, "recebivel", recebivel.id, mes);
     if (foiPago || mes >= mesAtual) esperado += recebivel.valorParcelaCentavos;
     else atrasado += recebivel.valorParcelaCentavos;
   }
