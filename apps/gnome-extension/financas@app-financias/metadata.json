@@ -1,0 +1,8 @@
+{
+  "uuid": "financas@app-financias",
+  "name": "Finanças",
+  "description": "Mostra no painel do GNOME quanto sobra no mês e a fatura de cada cartão. Somente leitura: lê o arquivo painel.json gerado pelo app Finanças.",
+  "shell-version": ["48", "49", "50"],
+  "url": "https://github.com/luisfilippe650/app_financias",
+  "version": 1
+}

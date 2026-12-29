@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./sqlite": "./src/repositories/sqlite/index.ts",
+    "./manutencao": "./src/manutencao.ts",
     "./memoria": "./src/repositories/memoria.ts"
   },
   "scripts": {

@@ -11,6 +11,8 @@ files:
 extraResources:
   - { from: ../web/dist, to: tela }
   - { from: ../mcp/dist/main.js, to: mcp/main.js }
+  - { from: dist/manutencao.cjs, to: manutencao/main.cjs }
+  - { from: ../gnome-extension/financas@app-financias, to: gnome-extension }
 asar: true
 linux:
   target: deb

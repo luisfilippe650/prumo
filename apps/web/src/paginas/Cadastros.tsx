@@ -1,9 +1,16 @@
-import { CATEGORIAS_SUGERIDAS } from "@financas/core";
+import { CATEGORIAS_SUGERIDAS, dataDeHoje } from "@financas/core";
 import { useState, type FormEvent } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Aviso, Campo, Carregamento, Titulo } from "../componentes/basicos";
+import { baixar, montarExportacao, type TipoDeExportacao } from "../exportacao";
 import { formatarMes, formatarReais, reaisParaCentavos } from "../formatacao";
+
+const EXPORTACOES: Array<[TipoDeExportacao, string]> = [
+  ["compras", "Compras (CSV)"],
+  ["a-receber", "A receber (CSV)"],
+  ["projecao", "Projeção de 12 meses (CSV)"],
+];
 
 export function Cadastros({ mesAtual }: { mesAtual: string }) {
   const { dados, carregando, erro, recarregar } = usarDados(async () => ({
@@ -132,6 +139,15 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
               <Campo rotulo="Termina em (opcional)"><input name="fim" type="month" /></Campo>
               <button className="primario" type="submit">Adicionar</button>
             </form>
+
+            <h2>Exportar</h2>
+            <p className="ajuda">Planilhas CSV abrem no Excel e no LibreOffice. Para um PDF, use “Imprimir” e escolha salvar como PDF.</p>
+            <div className="acoes-de-exportar">
+              {EXPORTACOES.map(([tipo, rotulo]) => (
+                <button key={tipo} className="secundario" onClick={() => executar(async () => baixar(await montarExportacao(tipo, dataDeHoje())))}>{rotulo}</button>
+              ))}
+              <button className="secundario" onClick={() => window.print()}>Imprimir ou salvar em PDF</button>
+            </div>
           </>
         )}
       </Carregamento>

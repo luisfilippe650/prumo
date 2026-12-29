@@ -7,6 +7,7 @@ import { dividirParcela } from "./divisao";
 import { parcelaFoiPaga, parcelasComStatus, resumirSituacao, type ParcelaComStatus, type SituacaoDoRecebivel } from "./pagamentos";
 import { progressoDaMeta, type MetaComProgresso } from "./metas";
 import { faturasPorConta, type FaturaDaConta } from "./faturas-por-conta";
+import type { PainelDoMes } from "./painel";
 import { gastosPorCategoria, type GastoDaCategoria } from "./gastos-por-categoria";
 import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
@@ -62,6 +63,19 @@ export class FinancasService {
 
   faturasPorConta(mes: Mes): FaturaDaConta[] {
     return faturasPorConta(this.carregarDados(), this.repos.contas.listar(), mes);
+  }
+
+  painelDoMes(agora: Date): PainelDoMes {
+    const mes = this.mesAtual();
+    const resumo = this.resumoDoMes(mes);
+    return {
+      atualizadoEm: agora.toISOString(),
+      mes,
+      sobraCentavos: resumo.sobra,
+      acumuladoCentavos: resumo.acumulado,
+      recebiveisAtrasadosCentavos: resumo.recebiveisAtrasados,
+      cartoes: this.faturasPorConta(mes).map(({ nome, diaVencimento, faturaCentavos, pendenteCentavos }) => ({ nome, diaVencimento, faturaCentavos, pendenteCentavos })),
+    };
   }
 
   gastosPorCategoria(mes: Mes): GastoDaCategoria[] {

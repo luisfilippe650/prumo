@@ -25,8 +25,6 @@ com os dados guardados só no computador de quem usa.
 
 **Fica para depois**
 
-- Painel no calendário do GNOME
-- Exportação em PDF e CSV
 - Login, vários usuários, acesso pela internet e conexão com bancos
 - Colunas com tipos livres, fórmulas e editor de blocos
 
@@ -106,7 +104,7 @@ na primeira versão. Número de cartão, senha e CPF não entram no app.
 - [x] **5.** Tela em React
 - [x] **5b. (novo)** Melhorias da tela, em entregas pequenas (abaixo)
 - [x] **6.** Aplicativo Electron e pacote `.deb` (falta testar instalação em Ubuntu limpo)
-- [ ] **7.** Integração com o Ubuntu (timer systemd, extensão do GNOME) e exportação
+- [x] **7.** Integração com o Ubuntu (timer systemd, extensão do GNOME) e exportação
 
 ### Etapa 5b: entregas
 

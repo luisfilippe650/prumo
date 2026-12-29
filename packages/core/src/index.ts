@@ -10,6 +10,7 @@ export * from "./services/projecao";
 export * from "./services/faturas-por-conta";
 export * from "./services/gastos-por-categoria";
 export * from "./services/metas";
+export type * from "./services/painel";
 export * from "./services/simulacao";
 export * from "./services/financas-service";
 export * from "./categorias-sugeridas";

@@ -16,7 +16,8 @@
     "build": "node scripts/compilar.mjs",
     "dev": "pnpm build && electron .",
     "pacote": "pnpm build && electron-builder --linux deb",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
   },
   "devDependencies": {
     "@financas/api": "workspace:*",
@@ -25,7 +26,8 @@
     "electron": "^39.0.0",
     "electron-builder": "^26.0.0",
     "esbuild": "^0.25.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
   },
   "desktopName": "financas.desktop"
 }

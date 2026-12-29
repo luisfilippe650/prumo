@@ -1,12 +1,20 @@
 import { join } from "node:path";
 import { iniciarApi, type ApiEmExecucao } from "@financas/api";
+import { executarManutencao } from "@financas/core/manutencao";
 import { caminhoPadraoDoBanco } from "@financas/core/sqlite";
-import { app, BrowserWindow, Menu, nativeTheme, session } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session } from "electron";
+import { ativarTimer, desativarTimer, estadoDasIntegracoes, instalarExtensao, removerExtensao, type Caminhos } from "./integracoes";
 
 const empacotado = app.isPackaged;
 // Empacotado, a tela e o servidor MCP vão em `resources/`; em desenvolvimento ficam nas pastas dos outros apps.
 const pastaDaTela = empacotado ? join(process.resourcesPath, "tela") : join(__dirname, "../../web/dist");
 const scriptDoMcp = empacotado ? join(process.resourcesPath, "mcp/main.js") : join(__dirname, "../../mcp/dist/main.js");
+
+const caminhosDasIntegracoes: Caminhos = {
+  executavel: process.execPath,
+  scriptDeManutencao: empacotado ? join(process.resourcesPath, "manutencao/main.cjs") : join(__dirname, "manutencao.cjs"),
+  pastaDaExtensao: empacotado ? join(process.resourcesPath, "gnome-extension") : join(__dirname, "../../gnome-extension/financas@app-financias"),
+};
 
 /** O Claude Desktop inicia o MCP com o próprio executável do app, que roda como Node: ninguém precisa instalar Node.js. */
 function configuracaoDoClaude() {
@@ -55,6 +63,21 @@ function criarJanela(emExecucao: ApiEmExecucao): BrowserWindow {
   return nova;
 }
 
+/** Os comandos abaixo mexem no computador: só a nossa janela, vinda da nossa API, pode pedi-los. */
+function registrarIntegracoes(origemPermitida: () => string | undefined): void {
+  const permitido = (url: string) => origemPermitida() !== undefined && new URL(url).origin === origemPermitida();
+  const comando = <T>(canal: string, fazer: () => Promise<T>) =>
+    ipcMain.handle(canal, (evento) => {
+      if (!evento.senderFrame || !permitido(evento.senderFrame.url)) throw new Error("Origem não permitida");
+      return fazer();
+    });
+  comando("integracoes:estado", estadoDasIntegracoes);
+  comando("integracoes:ativar-timer", () => ativarTimer(caminhosDasIntegracoes));
+  comando("integracoes:desativar-timer", desativarTimer);
+  comando("integracoes:instalar-extensao", () => instalarExtensao(caminhosDasIntegracoes));
+  comando("integracoes:remover-extensao", removerExtensao);
+}
+
 function protegerSessao(): void {
   session.defaultSession.setPermissionRequestHandler((_conteudo, permissao, responder) => {
     // O único pedido legítimo é copiar a configuração do Claude para a área de transferência.
@@ -67,6 +90,7 @@ function protegerSessao(): void {
 
 async function iniciar(): Promise<void> {
   protegerSessao();
+  registrarIntegracoes(() => (api ? `http://127.0.0.1:${api.porta}` : undefined));
   if (empacotado) Menu.setApplicationMenu(null);
   api = await iniciarApi({ caminhoDoBanco: caminhoPadraoDoBanco(), pastaDaTela });
   janela = criarJanela(api);
@@ -87,7 +111,12 @@ if (!app.requestSingleInstanceLock()) {
     if (encerrando || !api) return;
     evento.preventDefault();
     encerrando = true;
-    api.parar().finally(() => app.quit());
+    api
+      .parar()
+      // Deixa o painel do GNOME e o backup em dia; falhar aqui não pode impedir de fechar.
+      .then(() => executarManutencao(caminhoPadraoDoBanco()))
+      .catch((erro) => console.error("manutenção ao fechar falhou:", erro))
+      .finally(() => app.quit());
   });
 
   void app.whenReady().then(iniciar);
