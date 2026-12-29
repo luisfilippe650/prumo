@@ -14,6 +14,7 @@ import { Metas } from "./paginas/Metas";
 import { Sobre } from "./paginas/Sobre";
 import { Receber } from "./paginas/Receber";
 import { Resumo } from "./paginas/Resumo";
+import { t, usarIdioma } from "./i18n";
 
 const mesAtual = dataDeHoje().slice(0, 7);
 
@@ -38,6 +39,7 @@ const ABAS = [
 ];
 
 function Aplicativo() {
+  usarIdioma(); // redesenha tudo quando o idioma muda
   const [abaAtual, setAbaAtual] = useState(ABAS[0].id);
   const [cadastroAberto, setCadastroAberto] = useState(false);
   const [mensagem, setMensagem] = useState<MensagemFlutuante>();
@@ -56,6 +58,14 @@ function Aplicativo() {
     return () => window.removeEventListener("keydown", aoApertarTecla);
   }, []);
 
+  // O atalho "Adicionar gasto" do painel do GNOME abre o app direto no cadastro rápido.
+  useEffect(() => {
+    const app = window.financasApp;
+    if (!app) return;
+    void app.cadastroPendente().then((pendente) => pendente && setCadastroAberto(true));
+    return app.aoPedirNovoCadastro(() => setCadastroAberto(true));
+  }, []);
+
   const fecharMensagem = useCallback(() => setMensagem(undefined), []);
   const atualizarPagina = () => setVersaoDosDados((v) => v + 1);
 
@@ -63,13 +73,13 @@ function Aplicativo() {
     setCadastroAberto(false);
     atualizarPagina();
     setMensagem({
-      texto: `“${descricao}” cadastrada`,
+      texto: t("“{descricao}” cadastrada", { descricao }),
       acao: {
-        rotulo: "Desfazer",
+        rotulo: t("Desfazer"),
         aoClicar: async () => {
           await api.removerCompra(compraId);
           atualizarPagina();
-          setMensagem({ texto: "Cadastro desfeito" });
+          setMensagem({ texto: t("Cadastro desfeito") });
         },
       },
     });
@@ -79,13 +89,13 @@ function Aplicativo() {
     <div className="aplicativo">
       <nav className="menu">
         <button className="menu-novo" onClick={() => setCadastroAberto(true)}>
-          Novo
+          {t("Novo")}
           <kbd>Ctrl N</kbd>
         </button>
         {ABAS.map((a) => (
           <button key={a.id} className={a.id === abaAtual ? "ativa" : undefined} onClick={() => setAbaAtual(a.id)}>
             {a.icone}
-            {a.rotulo}
+            {t(a.rotulo)}
           </button>
         ))}
       </nav>
@@ -98,6 +108,7 @@ function Aplicativo() {
 
 /** Na primeira abertura (sem saldo inicial) mostra as boas-vindas; depois, o app. */
 export function App() {
+  usarIdioma();
   const { dados: saldo, carregando, erro, recarregar } = usarDados(() => api.obterSaldoInicial());
   if (carregando) return null;
   if (erro) return <p className="vazio" style={{ padding: 40 }}>{erro}</p>;

@@ -10,5 +10,9 @@ export interface PainelDoMes {
   sobraCentavos: Centavos;
   acumuladoCentavos: Centavos;
   recebiveisAtrasadosCentavos: Centavos;
+  /** Renda do mês e quanto dela já está comprometido (faturas + gastos fixos), para a barra "gasto do salário". */
+  rendasCentavos: Centavos;
+  faturasCentavos: Centavos;
+  gastosCentavos: Centavos;
   cartoes: Array<Pick<FaturaDaConta, "nome" | "diaVencimento" | "faturaCentavos" | "pendenteCentavos">>;
 }

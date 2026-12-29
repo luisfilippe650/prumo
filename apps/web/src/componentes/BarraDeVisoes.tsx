@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from "react";
 import type { Visoes } from "../api/usar-visoes";
 import { alternarColuna, moverColuna, type ColunaDefinida } from "../visoes";
+import { t } from "../i18n";
 
 interface Props<T> {
   visoes: Visoes;
@@ -31,15 +32,15 @@ export function BarraDeVisoes<T>({ visoes, colunas, escolherColunas = false, pla
         value={visao.filtro}
         onChange={(e) => visoes.mudar({ filtro: e.target.value })}
         placeholder={placeholderDoFiltro}
-        aria-label="Filtrar"
+        aria-label={t("Filtrar")}
       />
       <label className="ordenar">
-        Ordenar por
+        {t("Ordenar por")}
         <select
           value={visao.ordem?.coluna ?? ""}
           onChange={(e) => visoes.mudar({ ordem: e.target.value ? { coluna: e.target.value, direcao: visao.ordem?.direcao ?? "asc" } : null })}
         >
-          <option value="">Ordem de cadastro</option>
+          <option value="">{t("Ordem de cadastro")}</option>
           {colunas.map((c) => <option key={c.id} value={c.id}>{c.titulo}</option>)}
         </select>
       </label>
@@ -49,30 +50,30 @@ export function BarraDeVisoes<T>({ visoes, colunas, escolherColunas = false, pla
         </button>
       )}
       {escolherColunas && (
-        <button className="secundario" aria-expanded={painelAberto} onClick={() => setPainelAberto(!painelAberto)}>Colunas</button>
+        <button className="secundario" aria-expanded={painelAberto} onClick={() => setPainelAberto(!painelAberto)}>{t("Colunas")}</button>
       )}
 
       <span className="espaco" />
       {visoes.salvas.length > 0 && (
-        <select aria-label="Visões salvas" value="" onChange={(e) => e.target.value && visoes.usar(e.target.value)}>
-          <option value="">Minhas visões</option>
+        <select aria-label={t("Visões salvas")} value="" onChange={(e) => e.target.value && visoes.usar(e.target.value)}>
+          <option value="">{t("Minhas visões")}</option>
           {visoes.salvas.map((s) => <option key={s.nome} value={s.nome}>{s.nome}</option>)}
         </select>
       )}
       {nomeNovo === undefined ? (
-        <button className="secundario" onClick={() => setNomeNovo("")}>Salvar visão</button>
+        <button className="secundario" onClick={() => setNomeNovo("")}>{t("Salvar visão")}</button>
       ) : (
         <form className="nome-da-visao" onSubmit={salvar}>
-          <input autoFocus value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} placeholder="Nome da visão" maxLength={40} aria-label="Nome da visão" />
-          <button className="primario" type="submit">Salvar</button>
-          <button className="secundario" type="button" onClick={() => setNomeNovo(undefined)}>Cancelar</button>
+          <input autoFocus value={nomeNovo} onChange={(e) => setNomeNovo(e.target.value)} placeholder={t("Nome da visão")} maxLength={40} aria-label={t("Nome da visão")} />
+          <button className="primario" type="submit">{t("Salvar")}</button>
+          <button className="secundario" type="button" onClick={() => setNomeNovo(undefined)}>{t("Cancelar")}</button>
         </form>
       )}
-      <button className="secundario" onClick={visoes.restaurar}>Restaurar</button>
+      <button className="secundario" onClick={visoes.restaurar}>{t("Restaurar")}</button>
 
       {escolherColunas && painelAberto && (
         <div className="painel-colunas grupo">
-          <p className="ajuda">Marque as colunas que quer ver e use as setas para mudar a ordem.</p>
+          <p className="ajuda">{t("Marque as colunas que quer ver e use as setas para mudar a ordem.")}</p>
           <ul>
             {[...visao.colunas, ...todas.filter((id) => !visao.colunas.includes(id))].map((id) => {
               const visivel = visao.colunas.includes(id);
@@ -84,8 +85,8 @@ export function BarraDeVisoes<T>({ visoes, colunas, escolherColunas = false, pla
                   </label>
                   {visivel && (
                     <span>
-                      <button className="botao-icone" aria-label={`Mover ${titulo(id)} para a esquerda`} onClick={() => visoes.mudar({ colunas: moverColuna(visao.colunas, id, -1) })}>↑</button>
-                      <button className="botao-icone" aria-label={`Mover ${titulo(id)} para a direita`} onClick={() => visoes.mudar({ colunas: moverColuna(visao.colunas, id, 1) })}>↓</button>
+                      <button className="botao-icone" aria-label={t("Mover {nome} para a esquerda", { nome: titulo(id) })} onClick={() => visoes.mudar({ colunas: moverColuna(visao.colunas, id, -1) })}>↑</button>
+                      <button className="botao-icone" aria-label={t("Mover {nome} para a direita", { nome: titulo(id) })} onClick={() => visoes.mudar({ colunas: moverColuna(visao.colunas, id, 1) })}>↓</button>
                     </span>
                   )}
                 </li>
@@ -99,7 +100,7 @@ export function BarraDeVisoes<T>({ visoes, colunas, escolherColunas = false, pla
           {visoes.salvas.map((s) => (
             <span key={s.nome} className="chip situacao">
               {s.nome}
-              <button className="botao-icone" aria-label={`Apagar a visão ${s.nome}`} onClick={() => visoes.apagar(s.nome)}>×</button>
+              <button className="botao-icone" aria-label={t("Apagar a visão {nome}", { nome: s.nome })} onClick={() => visoes.apagar(s.nome)}>×</button>
             </span>
           ))}
         </div>

@@ -5,6 +5,7 @@ import { Aviso, Carregamento, Titulo } from "../componentes/basicos";
 import { CartoesDoMes } from "../componentes/CartoesDoMes";
 import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
 import { formatarReais } from "../formatacao";
+import { t } from "../i18n";
 
 export function Resumo({ mesAtual }: { mesAtual: string }) {
   const [mes, setMes] = useState(mesAtual);
@@ -12,25 +13,25 @@ export function Resumo({ mesAtual }: { mesAtual: string }) {
 
   return (
     <>
-      <Titulo acao={<NavegacaoDeMes mes={mes} aoMudar={setMes} />}>Resumo do mês</Titulo>
+      <Titulo acao={<NavegacaoDeMes mes={mes} aoMudar={setMes} />}>{t("Resumo do mês")}</Titulo>
       <Carregamento carregando={carregando} erro={erro}>
         {resumo && (
           <>
             <div className="destaque">
-              <span>Sobra do mês</span>
+              <span>{t("Sobra do mês")}</span>
               <strong className={resumo.sobra < 0 ? "negativo" : "positivo"}>{formatarReais(resumo.sobra)}</strong>
-              <small>Acumulado até aqui: {formatarReais(resumo.acumulado)}</small>
+              <small>{t("Acumulado até aqui: {valor}", { valor: formatarReais(resumo.acumulado) })}</small>
             </div>
             {resumo.recebiveisAtrasados > 0 && (
               <Aviso tipo="atencao">
-                {formatarReais(resumo.recebiveisAtrasados)} a receber está atrasado e não entra na sobra.
+                {t("{valor} a receber está atrasado e não entra na sobra.", { valor: formatarReais(resumo.recebiveisAtrasados) })}
               </Aviso>
             )}
             <dl className="linhas">
-              <Linha rotulo="Rendas" valor={resumo.rendas} />
-              <Linha rotulo="A receber de outras pessoas" valor={resumo.recebiveis} />
-              <Linha rotulo="Faturas das compras parceladas" valor={-resumo.faturas} />
-              <Linha rotulo="Gastos fixos" valor={-resumo.gastosFixos} />
+              <Linha rotulo={t("Rendas")} valor={resumo.rendas} />
+              <Linha rotulo={t("A receber de outras pessoas")} valor={resumo.recebiveis} />
+              <Linha rotulo={t("Faturas das compras parceladas")} valor={-resumo.faturas} />
+              <Linha rotulo={t("Gastos fixos")} valor={-resumo.gastosFixos} />
             </dl>
             <CartoesDoMes mes={mes} />
           </>

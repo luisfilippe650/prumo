@@ -46,10 +46,14 @@ Uma meta tem nome, valor, prazo e quanto já foi guardado. Depois de guardar din
 
 Contas e cartões, categorias (há sugestões prontas: Moradia, Alimentação, Transporte, Lazer, Saúde, Assinaturas), rendas e gastos fixos, saldo inicial e a seção **Exportar**.
 
+### Idioma
+
+Em **Sobre, Configurações** dá para trocar entre Português e English. A escolha vale para o app inteiro (textos, meses e formato de valores) e também para o painel do GNOME. Na primeira abertura, o app usa o idioma do sistema. Os nomes que você cadastra (compras, categorias, pessoas) não são traduzidos, e as mensagens de erro vindas das regras de negócio continuam em português.
+
 ### Claude, Ubuntu e Sobre
 
 - **Claude**: a configuração para conectar o Claude Desktop (veja abaixo).
-- **Ubuntu**: backup semanal automático e extensão do painel do GNOME.
+- **Ubuntu**: backup semanal automático e extensão do painel do GNOME. Em "Aparência no painel" você escolhe como o indicador aparece: só o valor, só o logo, logo e valor, ou uma barra que mostra quanto da renda do mês já foi gasto (faturas e gastos fixos). Também escolhe o que mostrar (sobra do mês, acumulado, faturas do mês ou % da renda gasta), se quer tudo em preto e branco e se o menu do painel traz o atalho **Adicionar gasto**, que abre o app direto no cadastro rápido. As mudanças aparecem na hora, sem reiniciar.
 - **Sobre**: versão, autor, créditos e onde ficam seus dados.
 
 ## Cadastro rápido (Ctrl+N)

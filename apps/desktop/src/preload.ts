@@ -15,6 +15,14 @@ contextBridge.exposeInMainWorld("financasApp", {
     desativarTimer: () => ipcRenderer.invoke("integracoes:desativar-timer"),
     instalarExtensao: () => ipcRenderer.invoke("integracoes:instalar-extensao"),
     removerExtensao: () => ipcRenderer.invoke("integracoes:remover-extensao"),
+    configuracaoDoPainel: () => ipcRenderer.invoke("integracoes:painel-configuracao"),
+    atualizarPainel: (mudancas: unknown) => ipcRenderer.invoke("integracoes:painel-atualizar", mudancas),
+  },
+  /** O painel do GNOME abre o app já no cadastro rápido ("prumo --novo"). */
+  cadastroPendente: () => ipcRenderer.invoke("app:cadastro-pendente"),
+  aoPedirNovoCadastro: (aoPedir: () => void) => {
+    ipcRenderer.on("app:novo-cadastro", aoPedir);
+    return () => ipcRenderer.removeListener("app:novo-cadastro", aoPedir);
   },
   configuracaoDoClaude: JSON.parse(decodeURIComponent(argumento("financas-claude")) || "{}"),
 });

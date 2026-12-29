@@ -5,6 +5,7 @@ import { Carregamento, Titulo, Vazio } from "../componentes/basicos";
 import { BarrasHorizontais, GraficoDeBarras, GraficoDoAcumulado } from "../componentes/Grafico";
 import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
 import { formatarMes, formatarReais } from "../formatacao";
+import { t } from "../i18n";
 
 const MESES_NOS_GRAFICOS = 12;
 
@@ -15,20 +16,20 @@ export function Graficos({ mesAtual }: { mesAtual: string }) {
 
   return (
     <>
-      <Titulo>Gráficos</Titulo>
+      <Titulo>{t("Gráficos")}</Titulo>
       <Carregamento carregando={carregando} erro={erro}>
         {meses && (
           <>
-            <h2 className="sem-margem-no-topo">Acumulado nos próximos {MESES_NOS_GRAFICOS} meses</h2>
+            <h2 className="sem-margem-no-topo">{t("Acumulado nos próximos {n} meses", { n: MESES_NOS_GRAFICOS })}</h2>
             <div className="grupo grupo-grafico"><GraficoDoAcumulado meses={meses} /></div>
 
-            <h2>Total das faturas por mês</h2>
+            <h2>{t("Total das faturas por mês")}</h2>
             <div className="grupo grupo-grafico">
-              <GraficoDeBarras meses={meses} valorDe={(m) => m.faturas} rotuloDoValor="Total das faturas por mês" />
+              <GraficoDeBarras meses={meses} valorDe={(m) => m.faturas} rotuloDoValor={t("Total das faturas por mês")} />
             </div>
 
             <div className="cabecalho-de-secao">
-              <h2>Gastos por categoria</h2>
+              <h2>{t("Gastos por categoria")}</h2>
               <NavegacaoDeMes mes={mesDasCategorias} aoMudar={setMesDasCategorias} />
             </div>
             <div className="grupo grupo-barras">
@@ -36,15 +37,15 @@ export function Graficos({ mesAtual }: { mesAtual: string }) {
                 {gastos.dados?.length ? (
                   <BarrasHorizontais itens={gastos.dados} />
                 ) : (
-                  <Vazio>Nenhum gasto em {formatarMes(mesDasCategorias)}.</Vazio>
+                  <Vazio>{t("Nenhum gasto em {mes}.", { mes: formatarMes(mesDasCategorias) })}</Vazio>
                 )}
               </Carregamento>
             </div>
 
-            <h2>Mês a mês</h2>
+            <h2>{t("Mês a mês")}</h2>
             <div className="grupo">
               <table>
-                <thead><tr><th>Mês</th><th>Faturas</th><th>Sobra</th><th>Acumulado</th></tr></thead>
+                <thead><tr><th>{t("Mês")}</th><th>{t("Faturas")}</th><th>{t("Sobra")}</th><th>{t("Acumulado")}</th></tr></thead>
                 <tbody>
                   {meses.map((m) => (
                     <tr key={m.mes}>

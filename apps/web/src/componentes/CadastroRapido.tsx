@@ -4,6 +4,7 @@ import { usarDados } from "../api/usar-dados";
 import { calcularImpacto, type Impacto } from "../impacto";
 import { formatarMes, formatarReais, reaisParaCentavos } from "../formatacao";
 import { Aviso, Campo } from "./basicos";
+import { t } from "../i18n";
 
 const MESES_NA_SIMULACAO = 12;
 const ESPERA_ANTES_DE_SIMULAR_MS = 250;
@@ -55,7 +56,7 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
           mesInicial: primeiroMes,
           mudanca: {
             tipo: "nova_compra",
-            compra: { contaId, categoriaId: categoriaEscolhida, descricao: descricao || "Nova compra", valorParcelaCentavos: valorEmCentavos, totalParcelas: totalDeParcelas, primeiroMes },
+            compra: { contaId, categoriaId: categoriaEscolhida, descricao: descricao || t("Nova compra"), valorParcelaCentavos: valorEmCentavos, totalParcelas: totalDeParcelas, primeiroMes },
             ...(pessoaDaDivisao ? { divisao: { pessoa: pessoaDaDivisao } } : {}),
           },
         });
@@ -78,9 +79,9 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
 
   async function cadastrar(evento: FormEvent) {
     evento.preventDefault();
-    if (valorEmCentavos === null || valorEmCentavos <= 0) return setProblema("Digite o valor da parcela, por exemplo 59,90");
-    if (!parcelasValidas) return setProblema("O número de parcelas vai de 1 a 120");
-    if (contaId === undefined) return setProblema("Cadastre uma conta em Cadastros antes de registrar compras");
+    if (valorEmCentavos === null || valorEmCentavos <= 0) return setProblema(t("Digite o valor da parcela, por exemplo 59,90"));
+    if (!parcelasValidas) return setProblema(t("O número de parcelas vai de 1 a 120"));
+    if (contaId === undefined) return setProblema(t("Cadastre uma conta em Cadastros antes de registrar compras"));
     try {
       const { compra } = await api.cadastrarCompra({
         contaId,
@@ -102,15 +103,15 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
   return (
     <div className="fundo-da-folha" onMouseDown={(evento) => evento.target === evento.currentTarget && aoFechar()}>
       <form className="folha" role="dialog" aria-modal="true" aria-labelledby="titulo-da-folha" onSubmit={cadastrar}>
-        <h2 id="titulo-da-folha">Nova compra</h2>
+        <h2 id="titulo-da-folha">{t("Nova compra")}</h2>
         {(problema ?? erroAoCarregar) && <Aviso>{problema ?? erroAoCarregar}</Aviso>}
-        {semContas && <Aviso tipo="atencao">Cadastre uma conta ou cartão em Cadastros antes de registrar compras.</Aviso>}
+        {semContas && <Aviso tipo="atencao">{t("Cadastre uma conta ou cartão em Cadastros antes de registrar compras.")}</Aviso>}
 
         <div className="folha-campos">
-          <Campo rotulo="Descrição"><input value={descricao} onChange={(e) => setDescricao(e.target.value)} autoFocus required maxLength={120} /></Campo>
-          <Campo rotulo="Valor da parcela (R$)"><input value={valor} onChange={(e) => setValor(e.target.value)} inputMode="decimal" placeholder="59,90" required /></Campo>
-          <Campo rotulo="Parcelas"><input value={parcelas} onChange={(e) => setParcelas(e.target.value)} type="number" min={1} max={120} required /></Campo>
-          <Campo rotulo="Conta">
+          <Campo rotulo={t("Descrição")}><input value={descricao} onChange={(e) => setDescricao(e.target.value)} autoFocus required maxLength={120} /></Campo>
+          <Campo rotulo={t("Valor da parcela (R$)")}><input value={valor} onChange={(e) => setValor(e.target.value)} inputMode="decimal" placeholder="59,90" required /></Campo>
+          <Campo rotulo={t("Parcelas")}><input value={parcelas} onChange={(e) => setParcelas(e.target.value)} type="number" min={1} max={120} required /></Campo>
+          <Campo rotulo={t("Conta")}>
             <select value={contaId ?? ""} onChange={(e) => setContaEscolhida(Number(e.target.value))} disabled={semContas}>
               {dados?.contas.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </select>
@@ -118,35 +119,35 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
         </div>
 
         <button type="button" className="link-discreto" aria-expanded={maisOpcoes} onClick={() => setMaisOpcoes(!maisOpcoes)}>
-          {maisOpcoes ? "Menos opções" : "Mais opções"}
+          {maisOpcoes ? t("Menos opções") : t("Mais opções")}
         </button>
         {maisOpcoes && (
           <div className="folha-campos">
-            <Campo rotulo="Primeira parcela em"><input type="month" value={primeiroMes} onChange={(e) => setPrimeiroMes(e.target.value)} required /></Campo>
-            <Campo rotulo="Categoria">
+            <Campo rotulo={t("Primeira parcela em")}><input type="month" value={primeiroMes} onChange={(e) => setPrimeiroMes(e.target.value)} required /></Campo>
+            <Campo rotulo={t("Categoria")}>
               <select value={categoriaEscolhida ?? ""} onChange={(e) => setCategoriaEscolhida(e.target.value ? Number(e.target.value) : null)}>
-                <option value="">Sem categoria</option>
+                <option value="">{t("Sem categoria")}</option>
                 {dados?.categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
               </select>
             </Campo>
-            <Campo rotulo="Dividir com"><input value={pessoa} onChange={(e) => setPessoa(e.target.value)} placeholder="Nome da pessoa" maxLength={120} /></Campo>
+            <Campo rotulo={t("Dividir com")}><input value={pessoa} onChange={(e) => setPessoa(e.target.value)} placeholder={t("Nome da pessoa")} maxLength={120} /></Campo>
           </div>
         )}
 
         {valorEmCentavos !== null && parcelasValidas && (
           <dl className="linhas impacto" aria-live="polite">
             <div className="linha">
-              <dt>Total da compra</dt>
+              <dt>{t("Total da compra")}</dt>
               <dd>{formatarReais(valorEmCentavos * totalDeParcelas)}</dd>
             </div>
             {impacto && (
               <>
                 <div className="linha">
-                  <dt>Sobra em {formatarMes(impacto.mesDaSobra)}</dt>
+                  <dt>{t("Sobra em {mes}", { mes: formatarMes(impacto.mesDaSobra) })}</dt>
                   <dd><ValorAntesDepois antes={impacto.sobraAntes} depois={impacto.sobraDepois} /></dd>
                 </div>
                 <div className="linha">
-                  <dt>Acumulado em {formatarMes(impacto.mesDoAcumulado)}</dt>
+                  <dt>{t("Acumulado em {mes}", { mes: formatarMes(impacto.mesDoAcumulado) })}</dt>
                   <dd><ValorAntesDepois antes={impacto.acumuladoAntes} depois={impacto.acumuladoDepois} /></dd>
                 </div>
               </>
@@ -155,8 +156,8 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
         )}
 
         <div className="folha-acoes">
-          <button type="button" className="secundario" onClick={aoFechar}>Cancelar</button>
-          <button type="submit" className="primario" disabled={semContas}>Cadastrar</button>
+          <button type="button" className="secundario" onClick={aoFechar}>{t("Cancelar")}</button>
+          <button type="submit" className="primario" disabled={semContas}>{t("Cadastrar")}</button>
         </div>
       </form>
     </div>
@@ -166,7 +167,7 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
 function ValorAntesDepois({ antes, depois }: { antes: number; depois: number }) {
   return (
     <>
-      <span className="antes">{formatarReais(antes)}</span> para <strong className={depois < 0 ? "negativo" : undefined}>{formatarReais(depois)}</strong>
+      <span className="antes">{formatarReais(antes)}</span> {t("para")} <strong className={depois < 0 ? "negativo" : undefined}>{formatarReais(depois)}</strong>
     </>
   );
 }

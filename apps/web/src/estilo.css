@@ -127,8 +127,8 @@ tbody tr:hover td { background: color-mix(in srgb, var(--selecao) 50%, transpare
 .lista li { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; }
 .formulario { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; padding: 18px; }
 .campo { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--texto-suave); }
-.campo input, .campo select, .guardei input { color: var(--texto); padding: 8px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--campo); min-width: 160px; }
-.campo input:focus, .campo select:focus { border-color: var(--azul); outline: 3px solid color-mix(in srgb, var(--azul) 25%, transparent); outline-offset: 0; }
+.campo input, .campo select, .guardei input, .lista select { color: var(--texto); padding: 8px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--campo); min-width: 160px; }
+.campo input:focus, .campo select:focus, .lista select:focus { border-color: var(--azul); outline: 3px solid color-mix(in srgb, var(--azul) 25%, transparent); outline-offset: 0; }
 .primario { background: var(--azul); color: #fff; border: 0; border-radius: 980px; padding: 9px 20px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
 .primario:hover { background: var(--azul-forte); }
 
@@ -267,3 +267,9 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 .opcao { display: flex; gap: 12px; align-items: flex-start; background: var(--superficie, #fff); border-radius: 14px; padding: 16px 18px; margin: 8px 0 20px; cursor: pointer; }
 .opcao input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
 .opcao small { display: block; color: var(--texto-suave, #6e6e73); font-size: 0.85em; margin-top: 4px; }
+
+/* A barra de rolagem nativa (branca) destoa do tema: a rolagem continua funcionando, só não aparece. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }
+
+.formulario .caixa-de-marcar { flex-basis: 100%; }

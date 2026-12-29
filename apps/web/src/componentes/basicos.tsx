@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { t } from "../i18n";
 
 export function Titulo({ children, acao }: { children: ReactNode; acao?: ReactNode }) {
   return (
@@ -29,6 +30,6 @@ export function Campo({ rotulo, children }: { rotulo: string; children: ReactNod
 /** Mostra o conteúdo de uma página enquanto carrega ou quando a API falha. */
 export function Carregamento({ carregando, erro, children }: { carregando: boolean; erro?: string; children: ReactNode }) {
   if (erro) return <Aviso>{erro}</Aviso>;
-  if (carregando) return <p className="vazio">Carregando…</p>;
+  if (carregando) return <p className="vazio">{t("Carregando…")}</p>;
   return <>{children}</>;
 }

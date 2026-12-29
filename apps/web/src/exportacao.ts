@@ -1,6 +1,7 @@
 import { api } from "./api/cliente";
 import { centavosParaPlanilha, paraCsv } from "./csv";
 import { formatarMes } from "./formatacao";
+import { t } from "./i18n-nucleo";
 
 export type TipoDeExportacao = "compras" | "a-receber" | "projecao";
 
@@ -9,15 +10,13 @@ interface Arquivo {
   conteudo: string;
 }
 
-const ROTULO_DO_STATUS = { pago: "pago", pendente: "pendente", atrasado: "atrasado" } as const;
-
 export async function montarExportacao(tipo: TipoDeExportacao, hoje: string): Promise<Arquivo> {
   if (tipo === "compras") {
     const parcelas = await api.listarParcelas();
     return {
-      nome: `compras-${hoje}.csv`,
+      nome: `${t("compras")}-${hoje}.csv`,
       conteudo: paraCsv(
-        ["Compra", "Categoria", "Conta", "Valor da parcela", "Total de parcelas", "Parcela atual", "Parcelas restantes", "Primeira parcela", "Última parcela"],
+        [t("Compra"), t("Categoria"), t("Conta"), t("Valor da parcela"), t("Total de parcelas"), t("Parcela atual"), t("Parcelas restantes"), t("Primeira parcela"), t("Última parcela")],
         parcelas.map((p) => [p.descricao, p.categoria ?? "", p.conta, centavosParaPlanilha(p.valorParcelaCentavos), p.totalParcelas, p.parcelaAtual ?? "", p.parcelasRestantes, formatarMes(p.primeiroMes), formatarMes(p.ultimoMes)]),
       ),
     };
@@ -25,18 +24,18 @@ export async function montarExportacao(tipo: TipoDeExportacao, hoje: string): Pr
   if (tipo === "a-receber") {
     const recebiveis = await api.listarRecebiveis();
     return {
-      nome: `a-receber-${hoje}.csv`,
+      nome: `${t("a-receber")}-${hoje}.csv`,
       conteudo: paraCsv(
-        ["Pessoa", "Descrição", "Parcela", "Mês", "Valor da parcela", "Situação"],
-        recebiveis.flatMap((r) => r.parcelas.map((p) => [r.pessoa, r.descricao, `${p.numero}/${r.totalParcelas}`, formatarMes(p.mes), centavosParaPlanilha(r.valorParcelaCentavos), ROTULO_DO_STATUS[p.status]])),
+        [t("Pessoa"), t("Descrição"), t("Parcela"), t("Mês"), t("Valor da parcela"), t("Situação")],
+        recebiveis.flatMap((r) => r.parcelas.map((p) => [r.pessoa, r.descricao, `${p.numero}/${r.totalParcelas}`, formatarMes(p.mes), centavosParaPlanilha(r.valorParcelaCentavos), t(p.status)])),
       ),
     };
   }
   const meses = await api.projecao(12);
   return {
-    nome: `projecao-${hoje}.csv`,
+    nome: `${t("projecao")}-${hoje}.csv`,
     conteudo: paraCsv(
-      ["Mês", "Rendas", "A receber", "Faturas", "Gastos fixos", "Sobra", "Acumulado"],
+      [t("Mês"), t("Rendas"), t("A receber"), t("Faturas"), t("Gastos fixos"), t("Sobra"), t("Acumulado")],
       meses.map((m) => [formatarMes(m.mes), m.rendas, m.recebiveis, m.faturas, m.gastosFixos, m.sobra, m.acumulado].map((v, i) => (i === 0 ? v : centavosParaPlanilha(v as number)))),
     ),
   };

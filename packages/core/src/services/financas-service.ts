@@ -74,6 +74,9 @@ export class FinancasService {
       sobraCentavos: resumo.sobra,
       acumuladoCentavos: resumo.acumulado,
       recebiveisAtrasadosCentavos: resumo.recebiveisAtrasados,
+      rendasCentavos: resumo.rendas,
+      faturasCentavos: resumo.faturas,
+      gastosCentavos: resumo.faturas + resumo.gastosFixos,
       cartoes: this.faturasPorConta(mes).map(({ nome, diaVencimento, faturaCentavos, pendenteCentavos }) => ({ nome, diaVencimento, faturaCentavos, pendenteCentavos })),
     };
   }

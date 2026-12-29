@@ -3,6 +3,7 @@ import { iniciarApi, type ApiEmExecucao } from "@financas/api";
 import { executarManutencao } from "@financas/core/manutencao";
 import { caminhoPadraoDoBanco } from "@financas/core/sqlite";
 import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell } from "electron";
+import { atualizarConfiguracaoDoPainel, lerConfiguracaoDoPainel } from "./painel-config";
 import { ativarTimer, desativarTimer, estadoDasIntegracoes, instalarExtensao, removerExtensao, type Caminhos } from "./integracoes";
 
 const empacotado = app.isPackaged;
@@ -33,6 +34,8 @@ const LINKS_EXTERNOS_PERMITIDOS = ["https://github.com/luisfilippe650", "https:/
 let api: ApiEmExecucao | undefined;
 let janela: BrowserWindow | undefined;
 let encerrando = false;
+// "prumo --novo" (atalho do painel do GNOME) abre o app já com o cadastro rápido.
+let cadastroPendente = process.argv.includes("--novo");
 
 function criarJanela(emExecucao: ApiEmExecucao): BrowserWindow {
   const origem = `http://127.0.0.1:${emExecucao.porta}`;
@@ -72,16 +75,23 @@ function criarJanela(emExecucao: ApiEmExecucao): BrowserWindow {
 /** Os comandos abaixo mexem no computador: só a nossa janela, vinda da nossa API, pode pedi-los. */
 function registrarIntegracoes(origemPermitida: () => string | undefined): void {
   const permitido = (url: string) => origemPermitida() !== undefined && new URL(url).origin === origemPermitida();
-  const comando = <T>(canal: string, fazer: () => Promise<T>) =>
-    ipcMain.handle(canal, (evento) => {
+  const comando = <T>(canal: string, fazer: (...argumentos: unknown[]) => T | Promise<T>) =>
+    ipcMain.handle(canal, (evento, ...argumentos) => {
       if (!evento.senderFrame || !permitido(evento.senderFrame.url)) throw new Error("Origem não permitida");
-      return fazer();
+      return fazer(...argumentos);
     });
   comando("integracoes:estado", estadoDasIntegracoes);
   comando("integracoes:ativar-timer", () => ativarTimer(caminhosDasIntegracoes));
   comando("integracoes:desativar-timer", desativarTimer);
   comando("integracoes:instalar-extensao", () => instalarExtensao(caminhosDasIntegracoes));
   comando("integracoes:remover-extensao", removerExtensao);
+  comando("integracoes:painel-configuracao", lerConfiguracaoDoPainel);
+  comando("integracoes:painel-atualizar", (mudancas) => atualizarConfiguracaoDoPainel(mudancas));
+  comando("app:cadastro-pendente", () => {
+    const pendente = cadastroPendente;
+    cadastroPendente = false;
+    return pendente;
+  });
 }
 
 function protegerSessao(): void {
@@ -106,9 +116,10 @@ if (!app.requestSingleInstanceLock()) {
   // Já existe um app aberto usando o mesmo banco: só traz aquele para a frente.
   app.quit();
 } else {
-  app.on("second-instance", () => {
+  app.on("second-instance", (_evento, argumentos) => {
     if (janela?.isMinimized()) janela.restore();
     janela?.focus();
+    if (argumentos.includes("--novo")) janela?.webContents.send("app:novo-cadastro");
   });
 
   // Fechar a janela encerra o app e a API junto. Nada fica rodando em segundo plano.

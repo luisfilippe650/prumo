@@ -1,5 +1,6 @@
 import type { GastoDaCategoria, ResumoMes } from "@financas/core";
 import { formatarMes, formatarReais } from "../formatacao";
+import { t } from "../i18n";
 
 const LARGURA = 720;
 const ALTURA = 260;
@@ -20,7 +21,7 @@ export function GraficoDoAcumulado({ meses }: { meses: ResumoMes[] }) {
   const pontos = meses.map((m, i) => `${x(i)},${y(m.acumulado)}`).join(" ");
 
   return (
-    <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="grafico" role="img" aria-label="Acumulado mês a mês">
+    <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="grafico" role="img" aria-label={t("Acumulado mês a mês")}>
       <line x1={MARGEM.esquerda} x2={LARGURA - MARGEM.direita} y1={y(0)} y2={y(0)} className="grafico-zero" />
       <polyline points={pontos} className="grafico-linha" />
       {meses.map((m, i) => (

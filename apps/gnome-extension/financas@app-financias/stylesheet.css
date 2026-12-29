@@ -1,3 +1,30 @@
 .financas-negativo {
     color: #ff6b6b;
 }
+
+.prumo-caixa {
+    spacing: 6px;
+}
+
+.prumo-trilho {
+    background-color: rgba(255, 255, 255, 0.28);
+    border-radius: 3px;
+}
+
+.prumo-preenchimento,
+.prumo-preenchimento-cor,
+.prumo-preenchimento-alerta {
+    border-radius: 3px;
+}
+
+.prumo-preenchimento {
+    background-color: #ffffff;
+}
+
+.prumo-preenchimento-cor {
+    background-color: #3aa0ff;
+}
+
+.prumo-preenchimento-alerta {
+    background-color: #ff6b61;
+}

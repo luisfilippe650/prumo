@@ -98,14 +98,14 @@ O Prumo inclui um servidor [MCP](https://modelcontextprotocol.io) local. Ele dei
 
 Exemplos de perguntas: "quanto sobra em março?", "quando terminam minhas parcelas?", "e se a parcela do notebook subir para 500?", "mostre minhas metas".
 
-> As conversas com o Claude passam pela Anthropic. Não digite número de cartão, senha ou CPF no Prumo nem no chat.
+> As conversas com o Claude passam pelo serviço do Claude, fora do seu computador. Não digite número de cartão, senha ou CPF no Prumo nem no chat.
 
 ## Integração com o Ubuntu (opcional)
 
 Na aba **Ubuntu**, dois botões (nada liga sozinho):
 
 - **Manutenção diária**: um timer do systemd (do seu usuário) atualiza o resumo para o painel e faz um backup do banco toda semana, guardando os 8 últimos em `~/.local/share/financas/backups`.
-- **Painel do GNOME**: uma extensão somente leitura mostra a sobra do mês na barra superior e a fatura de cada cartão.
+- **Painel do GNOME**: uma extensão somente leitura mostra na barra superior a sobra do mês, o acumulado, as faturas ou a barra de quanto da renda já foi gasta. Dá para trocar por só o logo, usar preto e branco e ter um atalho "Adicionar gasto" que abre o cadastro rápido.
 
 Faça uma cópia da pasta de backups de vez em quando para um pendrive ou para a nuvem. Um backup no mesmo disco não protege de um disco com defeito.
 

@@ -7,10 +7,11 @@ import { Aviso, Carregamento, Titulo, Vazio } from "../componentes/basicos";
 import { BarraDeVisoes } from "../componentes/BarraDeVisoes";
 import { formatarMes, formatarReais } from "../formatacao";
 import { filtrarEOrdenar, proximaOrdem, type ColunaDefinida } from "../visoes";
+import { t } from "../i18n";
 
 function descreverParcelaAtual(p: ParcelaDeCompra, mesAtual: string): string {
-  if (p.parcelaAtual !== null) return `${p.parcelaAtual} de ${p.totalParcelas}`;
-  return mesAtual < p.primeiroMes ? `Começa em ${formatarMes(p.primeiroMes)}` : "Concluída";
+  if (p.parcelaAtual !== null) return t("{atual} de {total}", { atual: p.parcelaAtual, total: p.totalParcelas });
+  return mesAtual < p.primeiroMes ? t("Começa em {mes}", { mes: formatarMes(p.primeiroMes) }) : t("Concluída");
 }
 
 export function Compras({ mesAtual }: { mesAtual: string }) {
@@ -22,13 +23,13 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
 
   const pagamentoDoMes = (compraId: number) => dados?.pagamentos.find((x) => x.origem === "compra" && x.origemId === compraId && x.mes === mesAtual);
   const colunas: Array<ColunaDefinida<ParcelaDeCompra>> = [
-    { id: "compra", titulo: "Compra", valor: (p) => p.descricao },
-    { id: "categoria", titulo: "Categoria", valor: (p) => p.categoria ?? "", texto: (p) => p.categoria ?? "sem categoria" },
-    { id: "conta", titulo: "Conta", valor: (p) => p.conta },
-    { id: "parcela", titulo: "Parcela", valor: (p) => p.valorParcelaCentavos, texto: (p) => formatarReais(p.valorParcelaCentavos) },
-    { id: "atual", titulo: "Parcela atual", valor: (p) => p.parcelaAtual ?? 0, texto: (p) => descreverParcelaAtual(p, mesAtual) },
-    { id: "termina", titulo: "Termina em", valor: (p) => p.ultimoMes, texto: (p) => formatarMes(p.ultimoMes) },
-    { id: "mes", titulo: "Este mês", valor: (p) => (pagamentoDoMes(p.compraId) ? 1 : 0), texto: (p) => (pagamentoDoMes(p.compraId) ? "paga" : "") },
+    { id: "compra", titulo: t("Compra"), valor: (p) => p.descricao },
+    { id: "categoria", titulo: t("Categoria"), valor: (p) => p.categoria ?? "", texto: (p) => p.categoria ?? t("sem categoria") },
+    { id: "conta", titulo: t("Conta"), valor: (p) => p.conta },
+    { id: "parcela", titulo: t("Parcela"), valor: (p) => p.valorParcelaCentavos, texto: (p) => formatarReais(p.valorParcelaCentavos) },
+    { id: "atual", titulo: t("Parcela atual"), valor: (p) => p.parcelaAtual ?? 0, texto: (p) => descreverParcelaAtual(p, mesAtual) },
+    { id: "termina", titulo: t("Termina em"), valor: (p) => p.ultimoMes, texto: (p) => formatarMes(p.ultimoMes) },
+    { id: "mes", titulo: t("Este mês"), valor: (p) => (pagamentoDoMes(p.compraId) ? 1 : 0), texto: (p) => (pagamentoDoMes(p.compraId) ? t("paga") : "") },
   ];
   const ids = colunas.map((c) => c.id);
   const visoes = usarVisoes("compras.tabela", ids, ids);
@@ -47,15 +48,15 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
 
   return (
     <>
-      <Titulo>Compras parceladas</Titulo>
+      <Titulo>{t("Compras parceladas")}</Titulo>
       {problema && <Aviso>{problema}</Aviso>}
       <Carregamento carregando={carregando} erro={erro}>
         {dados &&
           (dados.parcelas.length === 0 ? (
-            <Vazio>Nenhuma compra parcelada ainda. Use “Novo” (Ctrl+N) para cadastrar a primeira.</Vazio>
+            <Vazio>{t("Nenhuma compra parcelada ainda. Use “Novo” (Ctrl+N) para cadastrar a primeira.")}</Vazio>
           ) : (
             <>
-              <BarraDeVisoes visoes={visoes} colunas={colunas} escolherColunas placeholderDoFiltro="Filtrar compras" />
+              <BarraDeVisoes visoes={visoes} colunas={colunas} escolherColunas placeholderDoFiltro={t("Filtrar compras")} />
               <div className="grupo">
                 <table>
                   <thead>
@@ -85,23 +86,23 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
                         atual: descreverParcelaAtual(p, mesAtual),
                         termina: formatarMes(p.ultimoMes),
                         mes: !temParcelaNoMes ? "—" : pagamento ? (
-                          <button className="chip pago" onClick={() => executar(() => api.desfazerPagamento(pagamento.id))} title="Desfazer">Paga ✓</button>
+                          <button className="chip pago" onClick={() => executar(() => api.desfazerPagamento(pagamento.id))} title={t("Desfazer")}>{t("Paga ✓")}</button>
                         ) : (
-                          <button className="chip" onClick={() => executar(() => api.registrarPagamento({ origem: "compra", origemId: p.compraId, mes: mesAtual }))}>Marcar paga</button>
+                          <button className="chip" onClick={() => executar(() => api.registrarPagamento({ origem: "compra", origemId: p.compraId, mes: mesAtual }))}>{t("Marcar paga")}</button>
                         ),
                       };
                       return (
                         <tr key={p.compraId}>
                           {visoes.visao.colunas.map((id) => <td key={id}>{celulas[id]}</td>)}
                           <td>
-                            <button className="link-perigo" onClick={() => confirm(`Apagar "${p.descricao}"? Isso apaga também o valor a receber ligado a ela.`) && executar(() => api.removerCompra(p.compraId))}>Apagar</button>
+                            <button className="link-perigo" onClick={() => confirm(t("Apagar \"{nome}\"? Isso apaga também o valor a receber ligado a ela.", { nome: p.descricao })) && executar(() => api.removerCompra(p.compraId))}>{t("Apagar")}</button>
                           </td>
                         </tr>
                       );
                     })}
                   </tbody>
                 </table>
-                {linhas.length === 0 && <Vazio>Nenhuma compra com esse filtro.</Vazio>}
+                {linhas.length === 0 && <Vazio>{t("Nenhuma compra com esse filtro.")}</Vazio>}
               </div>
             </>
           ))}

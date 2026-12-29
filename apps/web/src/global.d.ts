@@ -1,3 +1,11 @@
+interface ConfiguracaoDoPainel {
+  idioma: "pt" | "en";
+  estilo: "texto" | "logo" | "logo_e_texto" | "barra";
+  mostrar: "sobra" | "acumulado" | "faturas" | "gasto_do_salario";
+  monocromatico: boolean;
+  adicaoRapida: boolean;
+}
+
 /** O que o Electron (preload) entrega à tela. Fora do app desktop, `window.financasApp` não existe. */
 interface Window {
   financasApp?: {
@@ -8,7 +16,12 @@ interface Window {
       desativarTimer(): Promise<string>;
       instalarExtensao(): Promise<string>;
       removerExtensao(): Promise<string>;
+      configuracaoDoPainel(): Promise<ConfiguracaoDoPainel>;
+      atualizarPainel(mudancas: Partial<ConfiguracaoDoPainel>): Promise<ConfiguracaoDoPainel>;
     };
+    /** O painel do GNOME pediu o cadastro rápido ("prumo --novo"). */
+    cadastroPendente(): Promise<boolean>;
+    aoPedirNovoCadastro(aoPedir: () => void): () => void;
     /** Trecho para colar no claude_desktop_config.json. */
     configuracaoDoClaude: { mcpServers: Record<string, unknown> };
   };

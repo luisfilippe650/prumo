@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { formatarReais } from "../formatacao";
+import { t } from "../i18n";
 
 const CHAVE = "resumo.cartoes";
 
@@ -36,16 +37,16 @@ export function CartoesDoMes({ mes }: { mes: string }) {
   const visiveis = faturas.filter((f) => !ocultos.includes(f.contaId));
 
   return (
-    <section className="cartoes-do-mes" aria-label="Faturas por cartão">
+    <section className="cartoes-do-mes" aria-label={t("Faturas por cartão")}>
       <div className="cartoes-cabecalho">
-        <h2>Cartões</h2>
+        <h2>{t("Cartões")}</h2>
         <button className="link-discreto" aria-expanded={escolhendo} onClick={() => setEscolhendo(!escolhendo)}>
-          {escolhendo ? "Pronto" : "Escolher cartões"}
+          {escolhendo ? t("Pronto") : t("Escolher cartões")}
         </button>
       </div>
       {escolhendo && (
         <div className="grupo painel-colunas">
-          <p className="ajuda">Marque os cartões que quer ver no início.</p>
+          <p className="ajuda">{t("Marque os cartões que quer ver no início.")}</p>
           <ul>
             {faturas.map((f) => (
               <li key={f.contaId}>
@@ -59,7 +60,7 @@ export function CartoesDoMes({ mes }: { mes: string }) {
         </div>
       )}
       {visiveis.length === 0 ? (
-        <p className="ajuda">Nenhum cartão selecionado.</p>
+        <p className="ajuda">{t("Nenhum cartão selecionado.")}</p>
       ) : (
         <div className="cartoes-lista">
           {visiveis.map((f) => (
@@ -68,10 +69,10 @@ export function CartoesDoMes({ mes }: { mes: string }) {
               <strong>{formatarReais(f.faturaCentavos)}</strong>
               <small>
                 {f.quantidadeDeCompras === 0
-                  ? "Sem parcelas neste mês"
+                  ? t("Sem parcelas neste mês")
                   : f.pendenteCentavos === 0
-                    ? "Fatura paga"
-                    : `Falta pagar ${formatarReais(f.pendenteCentavos)} · vence dia ${f.diaVencimento}`}
+                    ? t("Fatura paga")
+                    : t("Falta pagar {valor} · vence dia {dia}", { valor: formatarReais(f.pendenteCentavos), dia: f.diaVencimento })}
               </small>
             </article>
           ))}
