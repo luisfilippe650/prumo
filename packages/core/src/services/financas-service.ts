@@ -1,10 +1,11 @@
-import type { ConsultaDeProjecao, EntradaDeSimulacao, NovaCategoria, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel } from "../dtos/entradas";
+import type { ConsultaDeProjecao, GuardarNaMeta, NovaMeta, EntradaDeSimulacao, NovaCategoria, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel } from "../dtos/entradas";
 import type { Mes } from "../dominio/mes";
 import type { Categoria, Centavos, Compra, Conta, DadosFinanceiros, LancamentoFixo, Pagamento, Parcelado, Recebivel, SaldoInicial } from "../dominio/tipos";
 import { ErroDeNegocio } from "../erros";
 import type { Repositorios } from "../repositories/interfaces";
 import { dividirParcela } from "./divisao";
 import { parcelaFoiPaga, parcelasComStatus, resumirSituacao, type ParcelaComStatus, type SituacaoDoRecebivel } from "./pagamentos";
+import { progressoDaMeta, type MetaComProgresso } from "./metas";
 import { gastosPorCategoria, type GastoDaCategoria } from "./gastos-por-categoria";
 import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
@@ -175,6 +176,30 @@ export class FinancasService {
       this.repos.lancamentosFixos.listar().some((l) => l.categoriaId === id);
     if (emUso) throw new ErroDeNegocio("invalido", "Há compras ou gastos usando essa categoria");
     this.repos.categorias.remover(id);
+  }
+
+  listarMetas(): MetaComProgresso[] {
+    const mesAtual = this.mesAtual();
+    return this.repos.metas.listar().map((meta) => progressoDaMeta(meta, mesAtual));
+  }
+
+  criarMeta(entrada: NovaMeta): MetaComProgresso {
+    if (entrada.guardadoCentavos > entrada.valorAlvoCentavos) {
+      throw new ErroDeNegocio("invalido", "O valor guardado não pode passar do valor da meta");
+    }
+    return progressoDaMeta(this.repos.metas.criar(entrada), this.mesAtual());
+  }
+
+  /** "Guardei R$ X": soma o valor ao que já estava guardado. */
+  guardarNaMeta(id: number, entrada: GuardarNaMeta): MetaComProgresso {
+    const meta = this.exigir(this.repos.metas.buscar(id), "Meta não encontrada");
+    this.repos.metas.atualizarGuardado(id, meta.guardadoCentavos + entrada.valorCentavos);
+    return progressoDaMeta({ ...meta, guardadoCentavos: meta.guardadoCentavos + entrada.valorCentavos }, this.mesAtual());
+  }
+
+  removerMeta(id: number): void {
+    this.exigir(this.repos.metas.buscar(id), "Meta não encontrada");
+    this.repos.metas.remover(id);
   }
 
   listarLancamentosFixos(): LancamentoFixo[] {

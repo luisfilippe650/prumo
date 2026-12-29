@@ -27,7 +27,7 @@ describe("ferramentas expostas", () => {
   it("oferece ping, as consultas e duas alterações", async () => {
     const { tools } = await cliente.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["cadastrar_compra", "gastos_por_categoria", "listar_categorias", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
+      ["cadastrar_compra", "gastos_por_categoria", "listar_categorias", "listar_metas", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
     );
   });
 
@@ -73,6 +73,12 @@ describe("alterações pedem confirmação", () => {
     const antes = servico.listarParcelas().length;
     await chamar("cadastrar_compra", { ...compra, confirmado: true });
     expect(servico.listarParcelas()).toHaveLength(antes + 1);
+  });
+
+  it("lista as metas com o progresso", async () => {
+    servico.criarMeta({ nome: "Moto", valorAlvoCentavos: 10000, prazo: "2027-12", guardadoCentavos: 2500 });
+    const metas: Array<{ nome: string }> = JSON.parse((await chamar("listar_metas")).texto);
+    expect(metas.find((m) => m.nome === "Moto")).toMatchObject({ percentual: 25, faltaCentavos: 7500 });
   });
 
   it("mostra a categoria no que seria gravado e lista as categorias", async () => {

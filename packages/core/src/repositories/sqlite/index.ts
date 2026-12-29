@@ -2,8 +2,8 @@ import { mkdirSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import type { Categoria, Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial } from "../../dominio/tipos";
-import type { ConfiguracaoRepository, PagamentosRepository, Repositorios } from "../interfaces";
+import type { Categoria, Compra, Conta, LancamentoFixo, Meta, OrigemPagamento, Pagamento, Recebivel, SaldoInicial } from "../../dominio/tipos";
+import type { ConfiguracaoRepository, MetasRepository, PagamentosRepository, Repositorios } from "../interfaces";
 import { abrirBanco, executarEmTransacao } from "./banco";
 import { RepositorioSqlite } from "./repositorio-sqlite";
 
@@ -14,6 +14,16 @@ class PagamentosSqlite extends RepositorioSqlite<Pagamento> implements Pagamento
 
   removerDaOrigem(origem: OrigemPagamento, origemId: number): void {
     this.banco.prepare("DELETE FROM pagamentos WHERE origem = ? AND origem_id = ?").run(origem, origemId);
+  }
+}
+
+class MetasSqlite extends RepositorioSqlite<Meta> implements MetasRepository {
+  constructor(banco: DatabaseSync) {
+    super(banco, "metas", ["nome", "valorAlvoCentavos", "prazo", "guardadoCentavos"]);
+  }
+
+  atualizarGuardado(id: number, guardadoCentavos: number): void {
+    this.banco.prepare("UPDATE metas SET guardado_centavos = ? WHERE id = ?").run(guardadoCentavos, id);
   }
 }
 
@@ -53,6 +63,7 @@ export function abrirRepositoriosSqlite(caminho: string): BancoAberto {
   const repositorios: Repositorios = {
     contas: new RepositorioSqlite<Conta>(banco, "contas", ["nome", "diaVencimento"]),
     categorias: new RepositorioSqlite<Categoria>(banco, "categorias", ["nome"]),
+    metas: new MetasSqlite(banco),
     lancamentosFixos: new RepositorioSqlite<LancamentoFixo>(banco, "lancamentos_fixos", ["nome", "tipo", "valorCentavos", "mesInicio", "mesFim", "categoriaId"]),
     compras: new RepositorioSqlite<Compra>(banco, "compras", ["contaId", "categoriaId", "descricao", "valorParcelaCentavos", "totalParcelas", "primeiroMes"]),
     recebiveis: new RepositorioSqlite<Recebivel>(banco, "recebiveis", ["pessoa", "descricao", "valorParcelaCentavos", "totalParcelas", "primeiroMes", "compraId"]),

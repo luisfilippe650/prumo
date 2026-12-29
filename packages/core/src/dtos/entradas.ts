@@ -13,6 +13,16 @@ export const novaContaSchema = z.object({
 
 export const novaCategoriaSchema = z.object({ nome: texto });
 
+export const novaMetaSchema = z.object({
+  nome: texto,
+  valorAlvoCentavos: centavos,
+  prazo: mes,
+  /** Quanto já está guardado ao criar a meta. */
+  guardadoCentavos: z.number().int().min(0).default(0),
+});
+
+export const guardarNaMetaSchema = z.object({ valorCentavos: centavos });
+
 const categoriaOpcional = z.number().int().nullable().default(null);
 
 export const novoLancamentoFixoSchema = z
@@ -83,6 +93,8 @@ export const mudancaSchema = z.discriminatedUnion("tipo", [
 
 export const simulacaoSchema = consultaDeProjecaoSchema.extend({ mudanca: mudancaSchema });
 
+export type NovaMeta = z.output<typeof novaMetaSchema>;
+export type GuardarNaMeta = z.output<typeof guardarNaMetaSchema>;
 export type NovaCategoria = z.output<typeof novaCategoriaSchema>;
 export type NovaConta = z.output<typeof novaContaSchema>;
 export type NovoLancamentoFixo = z.output<typeof novoLancamentoFixoSchema>;

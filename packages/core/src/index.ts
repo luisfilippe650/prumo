@@ -8,6 +8,7 @@ export * from "./services/pagamentos";
 export * from "./services/divisao";
 export * from "./services/projecao";
 export * from "./services/gastos-por-categoria";
+export * from "./services/metas";
 export * from "./services/simulacao";
 export * from "./services/financas-service";
 export * from "./categorias-sugeridas";

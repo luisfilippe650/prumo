@@ -83,6 +83,23 @@ describe("categorias", () => {
   });
 });
 
+describe("metas", () => {
+  it("cria, soma o que foi guardado, valida e apaga", async () => {
+    const criada = await requisitar("POST", "/metas", { nome: "Viagem", valorAlvoCentavos: 100000, prazo: "2027-03" });
+    expect(criada.statusCode).toBe(201);
+    expect(criada.json()).toMatchObject({ id: 1, percentual: 0, faltaCentavos: 100000 });
+
+    const guardou = await requisitar("POST", "/metas/1/guardar", { valorCentavos: 30000 });
+    expect(guardou.statusCode).toBe(200);
+    expect(guardou.json()).toMatchObject({ guardadoCentavos: 30000, percentual: 30 });
+
+    expect((await requisitar("POST", "/metas/1/guardar", { valorCentavos: -5 })).statusCode).toBe(400);
+    expect((await requisitar("POST", "/metas/99/guardar", { valorCentavos: 5 })).statusCode).toBe(404);
+    expect((await requisitar("DELETE", "/metas/1")).statusCode).toBe(204);
+    expect((await requisitar("GET", "/metas")).json()).toEqual([]);
+  });
+});
+
 describe("gastos por categoria", () => {
   it("soma parcelas e gastos fixos por categoria, do maior para o menor", async () => {
     await requisitar("POST", "/categorias", { nome: "Lazer" });

@@ -166,3 +166,39 @@ describe("organização das parcelas", () => {
     expect(emDia.id).not.toBe(atrasado.id);
   });
 });
+
+describe("metas", () => {
+  it("calcula progresso, quanto falta e quanto guardar por mês (mês atual conta)", () => {
+    const meta = servico.criarMeta({ nome: "Viagem", valorAlvoCentavos: 100000, prazo: "2027-03", guardadoCentavos: 25000 });
+    expect(meta).toMatchObject({ percentual: 25, faltaCentavos: 75000, mesesRestantes: 4, guardarPorMesCentavos: 18750, concluida: false });
+  });
+
+  it("arredonda para cima o valor mensal, para não chegar ao prazo faltando centavos", () => {
+    const meta = servico.criarMeta({ nome: "X", valorAlvoCentavos: 1000, prazo: "2027-02", guardadoCentavos: 0 });
+    expect(meta.guardarPorMesCentavos).toBe(334);
+  });
+
+  it("'guardei' soma ao que já estava guardado e conclui a meta", () => {
+    const { id } = servico.criarMeta({ nome: "Viagem", valorAlvoCentavos: 50000, prazo: "2027-06", guardadoCentavos: 10000 });
+    servico.guardarNaMeta(id, { valorCentavos: 15000 });
+    const final = servico.guardarNaMeta(id, { valorCentavos: 25000 });
+    expect(final).toMatchObject({ guardadoCentavos: 50000, percentual: 100, concluida: true, guardarPorMesCentavos: 0 });
+    expect(servico.listarMetas()).toHaveLength(1);
+  });
+
+  it("avisa quando o prazo passou sem completar", () => {
+    const meta = servico.criarMeta({ nome: "Antiga", valorAlvoCentavos: 10000, prazo: "2026-10", guardadoCentavos: 0 });
+    expect(meta).toMatchObject({ prazoPassou: true, mesesRestantes: 0, guardarPorMesCentavos: 0 });
+  });
+
+  it("recusa valor guardado maior que a meta e meta inexistente", () => {
+    expect(() => servico.criarMeta({ nome: "X", valorAlvoCentavos: 100, prazo: "2027-01", guardadoCentavos: 200 })).toThrow(ErroDeNegocio);
+    expect(() => servico.guardarNaMeta(99, { valorCentavos: 1 })).toThrow("Meta não encontrada");
+  });
+
+  it("apaga a meta", () => {
+    const { id } = servico.criarMeta({ nome: "X", valorAlvoCentavos: 100, prazo: "2027-01", guardadoCentavos: 0 });
+    servico.removerMeta(id);
+    expect(servico.listarMetas()).toEqual([]);
+  });
+});

@@ -1,5 +1,5 @@
 import type {
-  Categoria, Conta, LancamentoFixo, NovaCategoria, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel,
+  Categoria, Conta, LancamentoFixo, MetaComProgresso, NovaCategoria, NovaMeta, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel,
   EntradaDeSimulacao, GastoDaCategoria, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
 } from "@financas/core";
 
@@ -44,6 +44,10 @@ export const api = {
   registrarPagamento: (pagamento: NovoPagamento) => chamar<Pagamento>("POST", "/pagamentos", pagamento),
   desfazerPagamento: (id: number) => chamar<void>("DELETE", `/pagamentos/${id}`),
 
+  listarMetas: () => chamar<MetaComProgresso[]>("GET", "/metas"),
+  criarMeta: (meta: Omit<NovaMeta, "guardadoCentavos"> & { guardadoCentavos?: number }) => chamar<MetaComProgresso>("POST", "/metas", meta),
+  guardarNaMeta: (id: number, valorCentavos: number) => chamar<MetaComProgresso>("POST", `/metas/${id}/guardar`, { valorCentavos }),
+  removerMeta: (id: number) => chamar<void>("DELETE", `/metas/${id}`),
   listarCategorias: () => chamar<Categoria[]>("GET", "/categorias"),
   criarCategoria: (categoria: NovaCategoria) => chamar<Categoria>("POST", "/categorias", categoria),
   removerCategoria: (id: number) => chamar<void>("DELETE", `/categorias/${id}`),

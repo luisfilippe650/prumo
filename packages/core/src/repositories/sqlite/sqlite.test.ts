@@ -78,6 +78,15 @@ describe("banco SQLite", () => {
     fechar();
   });
 
+  it("guarda metas e atualiza o valor guardado", () => {
+    const { repositorios, fechar } = abrirRepositoriosSqlite(caminho);
+    const meta = repositorios.metas.criar({ nome: "Viagem", valorAlvoCentavos: 5000, prazo: "2027-06", guardadoCentavos: 100 });
+    repositorios.metas.atualizarGuardado(meta.id, 900);
+    expect(repositorios.metas.buscar(meta.id)).toEqual({ ...meta, guardadoCentavos: 900 });
+    expect(() => repositorios.metas.atualizarGuardado(meta.id, -1)).toThrow();
+    fechar();
+  });
+
   it("o banco recusa compra com categoria que não existe", () => {
     const { repositorios, fechar } = abrirRepositoriosSqlite(caminho);
     repositorios.contas.criar({ nome: "Cartão", diaVencimento: 5 });

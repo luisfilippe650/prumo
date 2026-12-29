@@ -1,3 +1,4 @@
+import { somarMeses } from "./dominio/mes";
 import { CATEGORIAS_SUGERIDAS } from "./categorias-sugeridas";
 import { FinancasService } from "./services/financas-service";
 
@@ -16,5 +17,6 @@ export function popularDadosFicticios(servico: FinancasService, mesAtual: string
 
   servico.cadastrarCompra({ contaId: cartaoRoxo.id, categoriaId: null, descricao: "Notebook", valorParcelaCentavos: 37499, totalParcelas: 6, primeiroMes: mesAtual, divisao: { pessoa: "Ana" } });
   servico.cadastrarCompra({ contaId: cartaoAzul.id, categoriaId: moradia, descricao: "Geladeira", valorParcelaCentavos: 21000, totalParcelas: 10, primeiroMes: mesAtual });
+  servico.criarMeta({ nome: "Reserva de emergência", valorAlvoCentavos: 600000, prazo: somarMeses(mesAtual, 11), guardadoCentavos: 150000 });
   servico.cadastrarRecebivel({ pessoa: "Bruno", descricao: "Viagem", valorParcelaCentavos: 15000, totalParcelas: 3, primeiroMes: mesAtual });
 }

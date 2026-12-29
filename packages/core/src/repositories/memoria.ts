@@ -1,5 +1,5 @@
-import type { Categoria, Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial, SemId } from "../dominio/tipos";
-import type { PagamentosRepository, Repositorio, Repositorios } from "./interfaces";
+import type { Categoria, Compra, Conta, LancamentoFixo, Meta, OrigemPagamento, Pagamento, Recebivel, SaldoInicial, SemId } from "../dominio/tipos";
+import type { MetasRepository, PagamentosRepository, Repositorio, Repositorios } from "./interfaces";
 
 /** Repositórios em memória: servem para testar os services sem banco. */
 class RepositorioMemoria<T extends { id: number }> implements Repositorio<T> {
@@ -31,11 +31,18 @@ class PagamentosMemoria extends RepositorioMemoria<Pagamento> implements Pagamen
   }
 }
 
+class MetasMemoria extends RepositorioMemoria<Meta> implements MetasRepository {
+  atualizarGuardado(id: number, guardadoCentavos: number): void {
+    this.itens = this.itens.map((meta) => (meta.id === id ? { ...meta, guardadoCentavos } : meta));
+  }
+}
+
 export function criarRepositoriosEmMemoria(): Repositorios {
   let saldoInicial: SaldoInicial | undefined;
   return {
     contas: new RepositorioMemoria<Conta>(),
     categorias: new RepositorioMemoria<Categoria>(),
+    metas: new MetasMemoria(),
     lancamentosFixos: new RepositorioMemoria<LancamentoFixo>(),
     compras: new RepositorioMemoria<Compra>(),
     recebiveis: new RepositorioMemoria<Recebivel>(),

@@ -9,6 +9,7 @@ import { usarDados } from "./api/usar-dados";
 import { Cadastros } from "./paginas/Cadastros";
 import { Compras } from "./paginas/Compras";
 import { Graficos } from "./paginas/Graficos";
+import { Metas } from "./paginas/Metas";
 import { Receber } from "./paginas/Receber";
 import { Resumo } from "./paginas/Resumo";
 
@@ -27,6 +28,7 @@ const ABAS = [
   { id: "compras", rotulo: "Compras", icone: <Icone><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M3 10.5h18" /></Icone>, pagina: () => <Compras mesAtual={mesAtual} /> },
   { id: "receber", rotulo: "A receber", icone: <Icone><path d="M12 4v11" /><path d="m7.5 11 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></Icone>, pagina: () => <Receber mesAtual={mesAtual} /> },
   { id: "graficos", rotulo: "Gráficos", icone: <Icone><path d="M4 18 9 12l4 3 7-9" /></Icone>, pagina: () => <Graficos mesAtual={mesAtual} /> },
+  { id: "metas", rotulo: "Metas", icone: <Icone><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.5" /></Icone>, pagina: () => <Metas mesAtual={mesAtual} /> },
   { id: "claude", rotulo: "Claude", icone: <Icone><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" /></Icone>, pagina: () => <Claude /> },
   { id: "cadastros", rotulo: "Cadastros", icone: <Icone><path d="M5 7h14M5 12h14M5 17h14" /></Icone>, pagina: () => <Cadastros mesAtual={mesAtual} /> },
 ];

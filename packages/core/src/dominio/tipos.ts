@@ -9,6 +9,16 @@ export interface Conta {
   diaVencimento: number;
 }
 
+export interface Meta {
+  id: number;
+  nome: string;
+  valorAlvoCentavos: Centavos;
+  /** Mês em que a meta deve estar completa. */
+  prazo: Mes;
+  /** Quanto já foi guardado, somando os "guardei R$ X". */
+  guardadoCentavos: Centavos;
+}
+
 export interface Categoria {
   id: number;
   nome: string;

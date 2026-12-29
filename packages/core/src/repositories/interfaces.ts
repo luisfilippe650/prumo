@@ -5,6 +5,7 @@ import type {
   LancamentoFixo,
   OrigemPagamento,
   Pagamento,
+  Meta,
   Recebivel,
   SaldoInicial,
   SemId,
@@ -21,6 +22,10 @@ export interface PagamentosRepository extends Repositorio<Pagamento> {
   removerDaOrigem(origem: OrigemPagamento, origemId: number): void;
 }
 
+export interface MetasRepository extends Repositorio<Meta> {
+  atualizarGuardado(id: number, guardadoCentavos: number): void;
+}
+
 export interface ConfiguracaoRepository {
   obterSaldoInicial(): SaldoInicial | undefined;
   salvarSaldoInicial(saldo: SaldoInicial): void;
@@ -29,6 +34,7 @@ export interface ConfiguracaoRepository {
 export interface Repositorios {
   contas: Repositorio<Conta>;
   categorias: Repositorio<Categoria>;
+  metas: MetasRepository;
   lancamentosFixos: Repositorio<LancamentoFixo>;
   compras: Repositorio<Compra>;
   recebiveis: Repositorio<Recebivel>;

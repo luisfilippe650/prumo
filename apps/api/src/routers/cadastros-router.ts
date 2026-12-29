@@ -17,6 +17,11 @@ export function registrarRotasDeCadastro(app: FastifyInstance, controller: Retur
   app.post("/categorias", async (req, resposta) => resposta.code(201).send(controller.criarCategoria(req)));
   app.delete("/categorias/:id", async (req, resposta) => resposta.code(204).send(controller.removerCategoria(req)));
 
+  app.get("/metas", controller.listarMetas);
+  app.post("/metas", async (req, resposta) => resposta.code(201).send(controller.criarMeta(req)));
+  app.post("/metas/:id/guardar", async (req, resposta) => resposta.code(200).send(controller.guardarNaMeta(req)));
+  app.delete("/metas/:id", async (req, resposta) => resposta.code(204).send(controller.removerMeta(req)));
+
   app.get("/lancamentos-fixos", controller.listarLancamentosFixos);
   app.post("/lancamentos-fixos", async (req, resposta) => resposta.code(201).send(controller.criarLancamentoFixo(req)));
   app.delete("/lancamentos-fixos/:id", async (req, resposta) => resposta.code(204).send(controller.removerLancamentoFixo(req)));

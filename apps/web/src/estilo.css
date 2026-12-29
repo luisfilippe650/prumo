@@ -127,7 +127,7 @@ tbody tr:hover td { background: color-mix(in srgb, var(--selecao) 50%, transpare
 .lista li { display: flex; justify-content: space-between; align-items: center; padding: 12px 18px; }
 .formulario { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-end; padding: 18px; }
 .campo { display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: var(--texto-suave); }
-.campo input, .campo select { color: var(--texto); padding: 8px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--campo); min-width: 160px; }
+.campo input, .campo select, .guardei input { color: var(--texto); padding: 8px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--campo); min-width: 160px; }
 .campo input:focus, .campo select:focus { border-color: var(--azul); outline: 3px solid color-mix(in srgb, var(--azul) 25%, transparent); outline-offset: 0; }
 .primario { background: var(--azul); color: #fff; border: 0; border-radius: 980px; padding: 9px 20px; font-weight: 500; cursor: pointer; transition: background 0.15s; }
 .primario:hover { background: var(--azul-forte); }
@@ -207,3 +207,10 @@ h2.sem-margem-no-topo { margin-top: 0; }
 code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-size: 13px; }
 .codigo { margin: 16px 0; padding: 16px 18px; }
 .codigo pre { margin: 0; font-size: 13px; line-height: 1.5; overflow-x: auto; }
+
+/* Metas */
+.meta-corpo { display: flex; align-items: center; gap: 18px; padding: 4px 18px 16px; }
+.meta-corpo .barra-trilho { flex: 1; }
+.barra-preenchimento.completa { background: var(--positivo); }
+.guardei { display: flex; gap: 8px; }
+.guardei input { min-width: 0; width: 160px; }

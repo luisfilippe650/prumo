@@ -52,6 +52,15 @@ export function registrarConsultas(servidor: McpServer, servico: FinancasService
   );
 
   servidor.registerTool(
+    "listar_metas",
+    {
+      description: `Lista as metas de economia com quanto já foi guardado, quanto falta, o prazo e quanto guardar por mês. ${AVISO_CENTAVOS}`,
+      annotations: SOMENTE_LEITURA,
+    },
+    comTratamentoDeErro(() => respostaComDados(servico.listarMetas())),
+  );
+
+  servidor.registerTool(
     "listar_parcelas",
     {
       description: `Lista as compras parceladas com valor da parcela, mês da última parcela e parcelas restantes. ${AVISO_CENTAVOS}`,
