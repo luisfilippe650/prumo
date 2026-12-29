@@ -80,6 +80,21 @@ describe("categorias", () => {
   });
 });
 
+describe("gastos por categoria", () => {
+  it("soma parcelas e gastos fixos por categoria, do maior para o menor", async () => {
+    await requisitar("POST", "/categorias", { nome: "Lazer" });
+    await requisitar("POST", "/categorias", { nome: "Moradia" });
+    await requisitar("POST", "/compras", { contaId: 1, categoriaId: 1, descricao: "Cinema", valorParcelaCentavos: 8000, totalParcelas: 1, primeiroMes: "2026-12" });
+    await requisitar("POST", "/lancamentos-fixos", { nome: "Aluguel", tipo: "gasto", valorCentavos: 100000, mesInicio: "2026-12", categoriaId: 2 });
+
+    const resposta = (await requisitar("GET", "/gastos-por-categoria/2026-12")).json();
+    expect(resposta).toEqual([
+      { categoriaId: 2, nome: "Moradia", valorCentavos: 100000 },
+      { categoriaId: 1, nome: "Lazer", valorCentavos: 8000 },
+    ]);
+  });
+});
+
 describe("erros padronizados", () => {
   it("entrada inválida vira 400 com detalhes", async () => {
     const resposta = await requisitar("POST", "/compras", { contaId: 1, descricao: "", valorParcelaCentavos: 12.5 });

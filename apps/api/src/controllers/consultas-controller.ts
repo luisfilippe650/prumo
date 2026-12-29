@@ -11,6 +11,7 @@ const consultaPelaUrl = consultaDeProjecaoSchema.extend({
 export function criarConsultasController(servico: FinancasService) {
   return {
     resumoDoMes: (requisicao: FastifyRequest) => servico.resumoDoMes(lerMes(requisicao)),
+    gastosPorCategoria: (requisicao: FastifyRequest) => servico.gastosPorCategoria(lerMes(requisicao)),
     projetar: (requisicao: FastifyRequest) => servico.projetarMeses(consultaPelaUrl.parse(requisicao.query)),
     listarParcelas: () => servico.listarParcelas(),
     simular: (requisicao: FastifyRequest) => servico.simularMudanca(simulacaoSchema.parse(requisicao.body)),

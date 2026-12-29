@@ -1,4 +1,4 @@
-import type { ResumoMes } from "@financas/core";
+import type { GastoDaCategoria, ResumoMes } from "@financas/core";
 import { formatarMes, formatarReais } from "../formatacao";
 
 const LARGURA = 720;
@@ -34,5 +34,51 @@ export function GraficoDoAcumulado({ meses }: { meses: ResumoMes[] }) {
         </g>
       ))}
     </svg>
+  );
+}
+
+/** Uma barra por mês. O valor exato aparece ao passar o mouse e na tabela da página. */
+export function GraficoDeBarras({ meses, valorDe, rotuloDoValor }: { meses: ResumoMes[]; valorDe: (m: ResumoMes) => number; rotuloDoValor: string }) {
+  const maximo = Math.max(1, ...meses.map(valorDe));
+  const larguraUtil = LARGURA - MARGEM.esquerda - MARGEM.direita;
+  const alturaUtil = ALTURA - MARGEM.topo - MARGEM.base;
+  const largura = larguraUtil / meses.length;
+  const larguraDaBarra = largura * 0.58;
+
+  return (
+    <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="grafico" role="img" aria-label={rotuloDoValor}>
+      <text x={MARGEM.esquerda} y={MARGEM.topo - 4} className="grafico-rotulo">{formatarReais(maximo)}</text>
+      <line x1={MARGEM.esquerda} x2={LARGURA - MARGEM.direita} y1={ALTURA - MARGEM.base} y2={ALTURA - MARGEM.base} className="grafico-zero" />
+      {meses.map((m, i) => {
+        const altura = (valorDe(m) / maximo) * alturaUtil;
+        const x = MARGEM.esquerda + i * largura + (largura - larguraDaBarra) / 2;
+        return (
+          <g key={m.mes}>
+            <rect x={x} y={ALTURA - MARGEM.base - altura} width={larguraDaBarra} height={altura} rx={5} className="grafico-barra">
+              <title>{`${formatarMes(m.mes)}: ${formatarReais(valorDe(m))}`}</title>
+            </rect>
+            <text x={x + larguraDaBarra / 2} y={ALTURA - 10} textAnchor="middle" className="grafico-rotulo">{formatarMes(m.mes).slice(0, 3)}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+/** Uma linha por categoria, da maior para a menor. */
+export function BarrasHorizontais({ itens }: { itens: GastoDaCategoria[] }) {
+  const maior = Math.max(1, ...itens.map((i) => i.valorCentavos));
+  return (
+    <ul className="barras-horizontais">
+      {itens.map((item) => (
+        <li key={item.categoriaId ?? "sem-categoria"}>
+          <span className="barra-nome">{item.nome}</span>
+          <span className="barra-trilho">
+            <span className={item.categoriaId === null ? "barra-preenchimento neutra" : "barra-preenchimento"} style={{ width: `${(item.valorCentavos / maior) * 100}%` }} />
+          </span>
+          <span className="barra-valor">{formatarReais(item.valorCentavos)}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

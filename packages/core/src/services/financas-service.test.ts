@@ -123,3 +123,20 @@ describe("categorias", () => {
     expect(servico.listarCategorias().map((c) => c.nome)).toEqual(["Usada"]);
   });
 });
+
+describe("gastos por categoria", () => {
+  it("soma parcelas e gastos fixos, junta o que não tem categoria e ordena do maior para o menor", () => {
+    popularDadosFicticios(servico, "2026-12");
+    expect(servico.gastosPorCategoria("2026-12")).toEqual([
+      { categoriaId: 1, nome: "Moradia", valorCentavos: 171000 }, // aluguel + internet + geladeira
+      { categoriaId: null, nome: "Sem categoria", valorCentavos: 37499 }, // notebook
+      { categoriaId: 6, nome: "Assinaturas", valorCentavos: 3990 },
+    ]);
+  });
+
+  it("ignora o que ainda não começou ou já acabou", () => {
+    popularDadosFicticios(servico, "2026-12");
+    expect(servico.gastosPorCategoria("2026-11")).toEqual([]);
+    expect(servico.gastosPorCategoria("2027-07").map((g) => g.nome)).toEqual(["Moradia", "Assinaturas"]);
+  });
+});

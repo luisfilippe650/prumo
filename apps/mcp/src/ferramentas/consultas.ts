@@ -33,6 +33,16 @@ export function registrarConsultas(servidor: McpServer, servico: FinancasService
   );
 
   servidor.registerTool(
+    "gastos_por_categoria",
+    {
+      description: `Mostra quanto cada categoria pesa em um mês (parcelas das compras mais gastos fixos), do maior para o menor. ${AVISO_CENTAVOS}`,
+      inputSchema: { mes: mesSchema.describe("Mês no formato AAAA-MM") },
+      annotations: SOMENTE_LEITURA,
+    },
+    comTratamentoDeErro(({ mes }) => respostaComDados(servico.gastosPorCategoria(mes))),
+  );
+
+  servidor.registerTool(
     "listar_categorias",
     {
       description: "Lista as categorias (id e nome). Use o id em `categoriaId` ao cadastrar uma compra.",

@@ -20,14 +20,14 @@ type ResumoSemAcumulado = Omit<ResumoMes, "acumulado">;
 
 const somar = (valores: Centavos[]): Centavos => valores.reduce((total, valor) => total + valor, 0);
 
-function estaAtivo(lancamento: LancamentoFixo, mes: Mes): boolean {
+export function lancamentoEstaAtivo(lancamento: LancamentoFixo, mes: Mes): boolean {
   const jaComecou = lancamento.mesInicio <= mes;
   const aindaNaoAcabou = lancamento.mesFim === null || mes <= lancamento.mesFim;
   return jaComecou && aindaNaoAcabou;
 }
 
 function somarFixos(dados: DadosFinanceiros, mes: Mes, tipo: TipoLancamento): Centavos {
-  const doTipo = dados.lancamentosFixos.filter((l) => l.tipo === tipo && estaAtivo(l, mes));
+  const doTipo = dados.lancamentosFixos.filter((l) => l.tipo === tipo && lancamentoEstaAtivo(l, mes));
   return somar(doTipo.map((l) => l.valorCentavos));
 }
 

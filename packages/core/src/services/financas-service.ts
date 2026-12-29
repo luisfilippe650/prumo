@@ -5,6 +5,7 @@ import { ErroDeNegocio } from "../erros";
 import type { Repositorios } from "../repositories/interfaces";
 import { dividirParcela } from "./divisao";
 import { parcelaFoiPaga, parcelasComStatus, type ParcelaComStatus } from "./pagamentos";
+import { gastosPorCategoria, type GastoDaCategoria } from "./gastos-por-categoria";
 import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
 import { simular, type Simulacao } from "./simulacao";
@@ -52,6 +53,10 @@ export class FinancasService {
   projetarMeses(consulta: ConsultaDeProjecao): ResumoMes[] {
     const mesInicial = consulta.mesInicial ?? this.mesAtual();
     return projetar(this.carregarDados(), mesInicial, consulta.quantidade, this.mesAtual());
+  }
+
+  gastosPorCategoria(mes: Mes): GastoDaCategoria[] {
+    return gastosPorCategoria(this.carregarDados(), this.repos.categorias.listar(), mes);
   }
 
   listarParcelas(): ParcelaDeCompra[] {

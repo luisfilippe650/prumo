@@ -1,25 +1,17 @@
-import { somarMeses } from "@financas/core";
 import { useState } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Aviso, Carregamento, Titulo } from "../componentes/basicos";
-import { formatarMes, formatarReais } from "../formatacao";
+import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
+import { formatarReais } from "../formatacao";
 
 export function Resumo({ mesAtual }: { mesAtual: string }) {
   const [mes, setMes] = useState(mesAtual);
   const { dados: resumo, carregando, erro } = usarDados(() => api.resumoDoMes(mes), [mes]);
 
-  const navegacao = (
-    <div className="navegacao-de-mes">
-      <button onClick={() => setMes(somarMeses(mes, -1))} aria-label="Mês anterior">‹</button>
-      <span>{formatarMes(mes)}</span>
-      <button onClick={() => setMes(somarMeses(mes, 1))} aria-label="Próximo mês">›</button>
-    </div>
-  );
-
   return (
     <>
-      <Titulo acao={navegacao}>Resumo do mês</Titulo>
+      <Titulo acao={<NavegacaoDeMes mes={mes} aoMudar={setMes} />}>Resumo do mês</Titulo>
       <Carregamento carregando={carregando} erro={erro}>
         {resumo && (
           <>

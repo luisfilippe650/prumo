@@ -1,6 +1,6 @@
 import type {
   Categoria, Conta, LancamentoFixo, NovaCategoria, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel,
-  EntradaDeSimulacao, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
+  EntradaDeSimulacao, GastoDaCategoria, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
 } from "@financas/core";
 
 declare global {
@@ -33,6 +33,7 @@ function descreverErro(erro?: { mensagem?: string; detalhes?: Array<{ message: s
 
 export const api = {
   resumoDoMes: (mes: string) => chamar<ResumoMes>("GET", `/resumo/${mes}`),
+  gastosPorCategoria: (mes: string) => chamar<GastoDaCategoria[]>("GET", `/gastos-por-categoria/${mes}`),
   projecao: (quantidade: number, mesInicial?: string) =>
     chamar<ResumoMes[]>("GET", `/projecao?quantidade=${quantidade}${mesInicial ? `&mesInicial=${mesInicial}` : ""}`),
 

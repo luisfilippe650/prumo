@@ -24,10 +24,10 @@ async function chamar(name: string, args: Record<string, unknown> = {}) {
 }
 
 describe("ferramentas expostas", () => {
-  it("oferece ping, quatro consultas e duas alterações", async () => {
+  it("oferece ping, as consultas e duas alterações", async () => {
     const { tools } = await cliente.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["cadastrar_compra", "listar_categorias", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
+      ["cadastrar_compra", "gastos_por_categoria", "listar_categorias", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
     );
   });
 
@@ -40,6 +40,11 @@ describe("consultas dão a mesma resposta que o service (e portanto a API)", () 
   it("quanto sobra em março", async () => {
     const { texto } = await chamar("resumo_do_mes", { mes: "2026-03" });
     expect(JSON.parse(texto)).toEqual(servico.resumoDoMes("2026-03"));
+  });
+
+  it("gastos por categoria", async () => {
+    const { texto } = await chamar("gastos_por_categoria", { mes: "2026-03" });
+    expect(JSON.parse(texto)).toEqual(servico.gastosPorCategoria("2026-03"));
   });
 
   it("projeção, parcelas e simulação", async () => {

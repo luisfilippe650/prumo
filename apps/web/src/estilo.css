@@ -172,3 +172,19 @@ tbody tr:hover td { background: color-mix(in srgb, var(--selecao) 50%, transpare
 @keyframes abrir { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
 @media (prefers-reduced-motion: reduce) { .fundo-da-folha, .folha, .toast { animation: none; } }
 @media (max-width: 720px) { .menu .menu-novo { font-size: 0; } .menu-novo kbd { display: none; } .menu .menu-novo::before { content: "+"; font-size: 20px; } .folha-campos { grid-template-columns: 1fr; } }
+
+/* Gráficos de barras */
+.grafico-barra { fill: var(--azul); }
+.grafico-barra:hover { fill: var(--azul-forte); }
+.cabecalho-de-secao { display: flex; align-items: center; justify-content: space-between; margin: 40px 0 12px; }
+.cabecalho-de-secao h2 { margin: 0; }
+h2.sem-margem-no-topo { margin-top: 0; }
+.grupo-barras { padding: 8px 18px; }
+.barras-horizontais { list-style: none; margin: 0; padding: 0; }
+.barras-horizontais li { display: grid; grid-template-columns: 130px 1fr 110px; align-items: center; gap: 14px; padding: 10px 0; }
+.barras-horizontais li + li { border-top: 1px solid var(--filete); }
+.barra-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.barra-trilho { height: 10px; border-radius: 980px; background: var(--selecao); overflow: hidden; }
+.barra-preenchimento { display: block; height: 100%; border-radius: 980px; background: var(--azul); }
+.barra-preenchimento.neutra { background: var(--texto-suave); }
+.barra-valor { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }

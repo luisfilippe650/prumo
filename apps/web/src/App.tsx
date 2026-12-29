@@ -3,9 +3,9 @@ import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { api } from "./api/cliente";
 import { CadastroRapido } from "./componentes/CadastroRapido";
 import { Toast, type MensagemFlutuante } from "./componentes/Toast";
-import { Acumulado } from "./paginas/Acumulado";
 import { Cadastros } from "./paginas/Cadastros";
 import { Compras } from "./paginas/Compras";
+import { Graficos } from "./paginas/Graficos";
 import { Receber } from "./paginas/Receber";
 import { Resumo } from "./paginas/Resumo";
 
@@ -23,7 +23,7 @@ const ABAS = [
   { id: "resumo", rotulo: "Resumo", icone: <Icone><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></Icone>, pagina: () => <Resumo mesAtual={mesAtual} /> },
   { id: "compras", rotulo: "Compras", icone: <Icone><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M3 10.5h18" /></Icone>, pagina: () => <Compras mesAtual={mesAtual} /> },
   { id: "receber", rotulo: "A receber", icone: <Icone><path d="M12 4v11" /><path d="m7.5 11 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></Icone>, pagina: () => <Receber mesAtual={mesAtual} /> },
-  { id: "acumulado", rotulo: "Acumulado", icone: <Icone><path d="M4 18 9 12l4 3 7-9" /></Icone>, pagina: () => <Acumulado /> },
+  { id: "graficos", rotulo: "Gráficos", icone: <Icone><path d="M4 18 9 12l4 3 7-9" /></Icone>, pagina: () => <Graficos mesAtual={mesAtual} /> },
   { id: "cadastros", rotulo: "Cadastros", icone: <Icone><path d="M5 7h14M5 12h14M5 17h14" /></Icone>, pagina: () => <Cadastros mesAtual={mesAtual} /> },
 ];
 
