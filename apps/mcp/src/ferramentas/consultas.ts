@@ -63,6 +63,16 @@ export function registrarConsultas(servidor: McpServer, servico: FinancasService
   );
 
   servidor.registerTool(
+    "sugestoes_para_melhorar",
+    {
+      description: `Diagnóstico do mês com sugestões para melhorar a saúde financeira: detecta parcelamentos demais, gastos fixos altos, categoria ou cartão dominando, mês acima da média, reserva baixa e recebíveis atrasados. Cada item traz código, tipo (alerta, dica ou positivo), gravidade, uma mensagem e os números. Use como base para montar um plano. ${AVISO_CENTAVOS}`,
+      inputSchema: { mes: mesSchema.describe("Mês no formato AAAA-MM") },
+      annotations: SOMENTE_LEITURA,
+    },
+    comTratamentoDeErro(({ mes }) => respostaComDados(servico.sugestoes(mes))),
+  );
+
+  servidor.registerTool(
     "o_que_pesou",
     {
       description: `Mostra o que fez um mês pesar mais que o costume: compara com a média dos 3 meses anteriores e lista categorias e cartões que passaram da média, compras novas e as maiores parcelas. ${AVISO_CENTAVOS}`,

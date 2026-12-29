@@ -59,6 +59,11 @@ function AparenciaDoPainel({ ponte }: { ponte: Ponte }) {
       <Carregamento carregando={carregando} erro={erro}>
         {configuracao && (
           <div className="formulario">
+            <div className="estilos-prontos">
+              <span>{t("Estilos prontos")}</span>
+              <button className="secundario" onClick={() => void mudar({ exibicao: "ambos", valor: "gasto_do_salario", percentual: "gasto", mostrarIcone: true })}>{t("Logo, barra e %")}</button>
+              <button className="secundario" onClick={() => void mudar({ exibicao: "texto", valor: "sobra", mostrarIcone: false })}>{t("Só o valor")}</button>
+            </div>
             <Campo rotulo={t("Como aparece")}>
               <select value={configuracao.exibicao} onChange={(e) => void mudar({ exibicao: e.target.value as ConfiguracaoDoPainel["exibicao"] })}>
                 {EXIBICOES.map(([valor, rotulo]) => <option key={valor} value={valor}>{t(rotulo)}</option>)}

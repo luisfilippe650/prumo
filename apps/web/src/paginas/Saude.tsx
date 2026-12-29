@@ -4,6 +4,7 @@ import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Carregamento, Titulo, Vazio } from "../componentes/basicos";
 import { BarrasHorizontais } from "../componentes/Grafico";
+import { Sugestoes } from "../componentes/Sugestoes";
 import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
 import { formatarMes, formatarReais } from "../formatacao";
 import { t } from "../i18n";
@@ -37,6 +38,7 @@ export function Saude({ mesAtual }: { mesAtual: string }) {
               <strong className={classeDoNivel[s.nivel]}>{s.comprometidoPercentual === null ? "—" : `${s.comprometidoPercentual}%`}</strong>
               <small>{s.comprometidoPercentual === null ? t("Cadastre uma renda para ver este indicador.") : descricaoDoNivel(s.nivel)}</small>
             </div>
+            <Sugestoes mes={mes} />
             <dl className="linhas">
               <Linha rotulo={t("Renda do mês")} valor={formatarReais(s.rendaCentavos)} />
               <Linha rotulo={t("Gastos do mês (faturas e fixos)")} valor={formatarReais(s.gastosCentavos)} />

@@ -27,7 +27,7 @@ describe("ferramentas expostas", () => {
   it("oferece ping, as consultas e as alterações", async () => {
     const { tools } = await cliente.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["cadastrar_compra", "criar_meta", "faturas_por_cartao", "gastos_por_categoria", "guardar_na_meta", "listar_categorias", "listar_metas", "listar_parcelas", "o_que_pesou", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "saude_financeira", "simular_mudanca"],
+      ["cadastrar_compra", "criar_meta", "faturas_por_cartao", "gastos_por_categoria", "guardar_na_meta", "listar_categorias", "listar_metas", "listar_parcelas", "o_que_pesou", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "saude_financeira", "simular_mudanca", "sugestoes_para_melhorar"],
     );
   });
 
@@ -50,6 +50,7 @@ describe("consultas dão a mesma resposta que o service (e portanto a API)", () 
   it("saude_financeira e o_que_pesou devolvem o que o serviço calcula", async () => {
     expect(JSON.parse((await chamar("saude_financeira", { mes: "2026-03" })).texto)).toEqual(servico.saudeFinanceira("2026-03"));
     expect(JSON.parse((await chamar("o_que_pesou", { mes: "2026-03" })).texto)).toEqual(servico.agravantes("2026-03"));
+    expect(JSON.parse((await chamar("sugestoes_para_melhorar", { mes: "2026-03" })).texto)).toEqual(servico.sugestoes("2026-03"));
   });
 
   it("projeção, parcelas e simulação", async () => {

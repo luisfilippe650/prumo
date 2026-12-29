@@ -8,7 +8,7 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {aplicarMudancas, CONFIGURACAO_PADRAO, lerConfiguracao, textosDasPreferencias} from './formato.js';
+import {aplicarMudancas, CONFIGURACAO_PADRAO, lerConfiguracao, PREDEFINICOES, textosDasPreferencias} from './formato.js';
 
 const PASTA = GLib.build_filenamev([GLib.get_home_dir(), '.local', 'share', 'financas']);
 const ARQUIVO = Gio.File.new_for_path(GLib.build_filenamev([PASTA, 'painel-config.json']));
@@ -61,6 +61,19 @@ export default class PrumoPreferences extends ExtensionPreferences {
     _montarPagina(configuracao, remontar) {
         const T = textosDasPreferencias(configuracao.idioma);
         const pagina = new Adw.PreferencesPage({title: T.pagina, icon_name: 'preferences-system-symbolic'});
+
+        const prontos = new Adw.PreferencesGroup({title: T.prontos});
+        pagina.add(prontos);
+        for (const [id, titulo, subtitulo] of [['barra', T.prontoBarra, T.prontoBarraSub], ['valor', T.prontoValor, T.prontoValorSub]]) {
+            const linha = new Adw.ActionRow({title: titulo, subtitle: subtitulo});
+            const botao = new Gtk.Button({label: T.aplicar, valign: Gtk.Align.CENTER});
+            botao.connect('clicked', () => {
+                gravar(PREDEFINICOES[id]);
+                remontar();
+            });
+            linha.add_suffix(botao);
+            prontos.add(linha);
+        }
 
         const painel = new Adw.PreferencesGroup({title: T.painel, description: T.painelDescricao});
         pagina.add(painel);

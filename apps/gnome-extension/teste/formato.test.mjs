@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {CONFIGURACAO_PADRAO, lerConfiguracao, montarTextos, nomeDoMes, nivelDoGasto, percentualGasto, reais} from '../financas@app-financias/formato.js';
+import {aplicarMudancas, CONFIGURACAO_PADRAO, lerConfiguracao, PREDEFINICOES, montarTextos, nomeDoMes, nivelDoGasto, percentualGasto, reais} from '../financas@app-financias/formato.js';
 
 const painel = {
     atualizadoEm: '2026-12-15T12:00:00.000Z',
@@ -94,6 +94,16 @@ test('em inglês, textos e valores seguem o idioma', () => {
     assert.equal(textos.cartoes[1].legenda, 'statement paid');
     assert.equal(textos.renda.texto, '47% spent');
     assert.equal(textos.menu.novoGasto, 'Add expense');
+});
+
+test('o estilo pronto "barra" liga logo, barra e percentual numa só escolha', () => {
+    const config = aplicarMudancas(CONFIGURACAO_PADRAO, PREDEFINICOES.barra);
+    assert.deepEqual([config.exibicao, config.valor, config.mostrarIcone], ['ambos', 'gasto_do_salario', true]);
+    const textos = montarTextos(painel, config, doisMinutosDepois);
+    assert.equal(textos.rotulo, '47%');
+    assert.equal(textos.renda.percentual, 47);
+    const soValor = aplicarMudancas(config, PREDEFINICOES.valor);
+    assert.deepEqual([soValor.exibicao, soValor.valor, soValor.mostrarIcone], ['texto', 'sobra', false]);
 });
 
 test('configuração inválida volta ao padrão, campo a campo', () => {

@@ -27,38 +27,49 @@ function AreaClicavel({ mes, x, largura, altura, selecionado, aoSelecionar, desc
   );
 }
 
-/** Linha do acumulado mês a mês, com a linha do zero para mostrar quando fica negativo. */
-export function GraficoDoAcumulado({ meses, selecionado, aoSelecionar }: { meses: ResumoMes[] } & InteracaoPorMes) {
-  const valores = meses.map((m) => m.acumulado);
+/** Linha (ou área) de qualquer valor mês a mês, com a linha do zero para mostrar quando fica negativo. */
+export function GraficoDeLinha({ meses, valorDe, rotuloDoValor, formatar = formatarReais, area = false, selecionado, aoSelecionar }: { meses: ResumoMes[]; valorDe: (m: ResumoMes) => number; rotuloDoValor: string; formatar?: (valor: number) => string; area?: boolean } & InteracaoPorMes) {
+  const valores = meses.map(valorDe);
   const minimo = Math.min(0, ...valores);
   const maximo = Math.max(0, ...valores);
   const intervalo = maximo - minimo || 1;
 
   const larguraUtil = LARGURA - MARGEM.esquerda - MARGEM.direita;
   const alturaUtil = ALTURA - MARGEM.topo - MARGEM.base;
+  const largura = larguraUtil / meses.length;
   const x = (indice: number) => MARGEM.esquerda + (meses.length === 1 ? larguraUtil / 2 : (indice / (meses.length - 1)) * larguraUtil);
   const y = (valor: number) => MARGEM.topo + ((maximo - valor) / intervalo) * alturaUtil;
 
-  const pontos = meses.map((m, i) => `${x(i)},${y(m.acumulado)}`).join(" ");
+  const pontos = meses.map((m, i) => `${x(i)},${y(valorDe(m))}`).join(" ");
+  const preenchimento = `${x(0)},${y(0)} ${pontos} ${x(meses.length - 1)},${y(0)}`;
 
   return (
-    <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="grafico" role="img" aria-label={t("Acumulado mês a mês")}>
+    <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="grafico" role="img" aria-label={rotuloDoValor}>
       <line x1={MARGEM.esquerda} x2={LARGURA - MARGEM.direita} y1={y(0)} y2={y(0)} className="grafico-zero" />
+      {area && <polygon points={preenchimento} className="grafico-area-preenchida" />}
       <polyline points={pontos} className="grafico-linha" />
-      {meses.map((m, i) => (
-        <g key={m.mes} className={selecionado === m.mes ? "grafico-coluna selecionada" : "grafico-coluna"}>
-          <circle cx={x(i)} cy={y(m.acumulado)} r={selecionado === m.mes ? 6 : 4} className={m.acumulado < 0 ? "grafico-ponto negativo" : "grafico-ponto"}>
-            <title>{`${formatarMes(m.mes)}: ${formatarReais(m.acumulado)}`}</title>
-          </circle>
-          <AreaClicavel mes={m.mes} x={x(i) - larguraUtil / meses.length / 2} largura={larguraUtil / meses.length} altura={ALTURA} selecionado={selecionado} aoSelecionar={aoSelecionar} descricao={`${formatarMes(m.mes)}: ${formatarReais(m.acumulado)}`} />
-          <text x={x(i)} y={ALTURA - 10} textAnchor="middle" className="grafico-rotulo">
-            {formatarMes(m.mes).slice(0, 3)}
-          </text>
-        </g>
-      ))}
+      {meses.map((m, i) => {
+        const valor = valorDe(m);
+        return (
+          <g key={m.mes} className={selecionado === m.mes ? "grafico-coluna selecionada" : "grafico-coluna"}>
+            <circle cx={x(i)} cy={y(valor)} r={selecionado === m.mes ? 6 : 4} className={valor < 0 ? "grafico-ponto negativo" : "grafico-ponto"}>
+              <title>{`${formatarMes(m.mes)}: ${formatar(valor)}`}</title>
+            </circle>
+            <AreaClicavel mes={m.mes} x={x(i) - largura / 2} largura={largura} altura={ALTURA} selecionado={selecionado} aoSelecionar={aoSelecionar} descricao={`${formatarMes(m.mes)}: ${formatar(valor)}`} />
+            <text x={x(i)} y={ALTURA - 10} textAnchor="middle" className="grafico-rotulo">
+              {formatarMes(m.mes).slice(0, 3)}
+            </text>
+          </g>
+        );
+      })}
     </svg>
   );
 }
+
+/** O acumulado mês a mês, o gráfico de linha de sempre. */
+export const GraficoDoAcumulado = (props: { meses: ResumoMes[] } & InteracaoPorMes) => (
+  <GraficoDeLinha {...props} valorDe={(m) => m.acumulado} rotuloDoValor={t("Acumulado mês a mês")} />
+);
 
 /** Uma barra por mês. O valor exato aparece ao passar o mouse e na tabela da página. */
 export function GraficoDeBarras({ meses, valorDe, rotuloDoValor, formatar = formatarReais, selecionado, aoSelecionar }: { meses: ResumoMes[]; valorDe: (m: ResumoMes) => number; rotuloDoValor: string; formatar?: (valor: number) => string } & InteracaoPorMes) {

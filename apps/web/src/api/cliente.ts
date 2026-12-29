@@ -1,6 +1,6 @@
 import type {
   Categoria, Conta, FaturaDaConta, LancamentoFixo, MetaComProgresso, NovaCategoria, NovaMeta, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel,
-  Agravantes, EntradaDeSimulacao, GastoDaCategoria, SaudeFinanceira, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
+  Agravantes, Sugestao, EntradaDeSimulacao, GastoDaCategoria, SaudeFinanceira, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
 } from "@financas/core";
 
 const token = window.financasApp?.token ?? import.meta.env.VITE_API_TOKEN ?? "dev";
@@ -29,6 +29,7 @@ export const api = {
   faturasPorConta: (mes: string) => chamar<FaturaDaConta[]>("GET", `/faturas-por-conta/${mes}`),
   gastosPorCategoria: (mes: string) => chamar<GastoDaCategoria[]>("GET", `/gastos-por-categoria/${mes}`),
   saude: (mes: string) => chamar<SaudeFinanceira>("GET", `/saude/${mes}`),
+  sugestoes: (mes: string) => chamar<Sugestao[]>("GET", `/sugestoes/${mes}`),
   agravantes: (mes: string) => chamar<Agravantes>("GET", `/agravantes/${mes}`),
   projecao: (quantidade: number, mesInicial?: string) =>
     chamar<ResumoMes[]>("GET", `/projecao?quantidade=${quantidade}${mesInicial ? `&mesInicial=${mesInicial}` : ""}`),

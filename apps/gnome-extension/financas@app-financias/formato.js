@@ -20,6 +20,14 @@ export const CONFIGURACAO_PADRAO = {
     adicaoRapida: true,
 };
 
+/** Combinações prontas, aplicadas com um clique (no app e nas preferências da extensão). */
+export const PREDEFINICOES = {
+    // Logo, barra de quanto da renda foi gasta e o percentual ao lado.
+    barra: {exibicao: 'ambos', valor: 'gasto_do_salario', percentual: 'gasto', mostrarIcone: true},
+    // Só o valor que sobra, sem barra e sem logo.
+    valor: {exibicao: 'texto', valor: 'sobra', mostrarIcone: false},
+};
+
 const BOOLEANOS = ['mostrarIcone', 'monocromatico', 'adicaoRapida'];
 
 /** Junta uma base com o que veio, descartando qualquer campo ou valor desconhecido. */
@@ -199,6 +207,9 @@ const PREFERENCIAS = {
         gasto: 'Gasto', restante: 'Livre',
         mostrarIcone: 'Mostrar o logo', mostrarIconeSub: 'O logo do Prumo ao lado do valor',
         monocromatico: 'Preto e branco', monocromaticoSub: 'Logo monocromático e sem cores no painel e no menu',
+        prontos: 'Estilos prontos', aplicar: 'Aplicar',
+        prontoBarra: 'Logo, barra e %', prontoBarraSub: 'Quanto da renda do mês já foi gasto, em barra e em percentual',
+        prontoValor: 'Só o valor', prontoValorSub: 'A sobra do mês, sem barra e sem logo',
         menu: 'Menu', adicaoRapida: 'Atalho “Adicionar gasto”', adicaoRapidaSub: 'Abre o app direto no cadastro rápido',
         geral: 'Geral', idioma: 'Idioma', idiomaSub: 'Segue o idioma escolhido no app, e pode ser mudado aqui',
         sobre: 'Sobre', creditos: 'Criado por Luis Filippe', creditosSub: 'Os dados vêm do app Prumo; a extensão só lê.',
@@ -215,6 +226,9 @@ const PREFERENCIAS = {
         gasto: 'Spent', restante: 'Free',
         mostrarIcone: 'Show the logo', mostrarIconeSub: 'The Prumo logo next to the value',
         monocromatico: 'Black and white', monocromaticoSub: 'Monochrome logo and no colors in the panel and menu',
+        prontos: 'Ready-made styles', aplicar: 'Apply',
+        prontoBarra: 'Logo, bar and %', prontoBarraSub: 'How much of this month’s income is spent, as a bar and a percentage',
+        prontoValor: 'Value only', prontoValorSub: 'This month’s leftover, with no bar and no logo',
         menu: 'Menu', adicaoRapida: '“Add expense” shortcut', adicaoRapidaSub: 'Opens the app right on quick entry',
         geral: 'General', idioma: 'Language', idiomaSub: 'Follows the language chosen in the app, and can be changed here',
         sobre: 'About', creditos: 'Created by Luis Filippe', creditosSub: 'The data comes from the Prumo app; the extension only reads.',

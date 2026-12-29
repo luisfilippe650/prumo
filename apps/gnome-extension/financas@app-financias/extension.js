@@ -15,7 +15,7 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {lerConfiguracao, montarTextos, textosDoMenu} from './formato.js';
 
 const SEGUNDOS_ENTRE_LEITURAS = 300;
-const LARGURA_DA_BARRA_NO_PAINEL = 48;
+const LARGURA_DA_BARRA_NO_PAINEL = 64;
 const LARGURA_DA_BARRA_NO_MENU = 240;
 
 function lerJson(arquivo) {

@@ -128,6 +128,7 @@ describe("gastos por categoria", () => {
 
     expect((await requisitar("GET", "/saude/2026-12")).json()).toMatchObject({ mes: "2026-12" });
     expect((await requisitar("GET", "/agravantes/2026-12")).json()).toMatchObject({ mes: "2026-12" });
+    expect(Array.isArray((await requisitar("GET", "/sugestoes/2026-12")).json())).toBe(true);
     const resposta = (await requisitar("GET", "/gastos-por-categoria/2026-12")).json();
     expect(resposta).toEqual([
       { categoriaId: 2, nome: "Moradia", valorCentavos: 100000 },

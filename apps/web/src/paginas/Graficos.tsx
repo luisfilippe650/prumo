@@ -4,7 +4,7 @@ import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Carregamento, Titulo, Vazio } from "../componentes/basicos";
 import { DetalheDoMes } from "../componentes/DetalheDoMes";
-import { BarrasHorizontais, GraficoDeBarras, GraficoDoAcumulado } from "../componentes/Grafico";
+import { BarrasHorizontais, GraficoDeBarras, GraficoDeLinha, GraficoDoAcumulado } from "../componentes/Grafico";
 import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
 import { formatarMes, formatarReais } from "../formatacao";
 import { t } from "../i18n";
@@ -33,19 +33,28 @@ const METRICAS = {
   rendas: { nome: "Rendas", valorDe: (m: ResumoMes) => m.rendas, formatar: formatarReais },
   recebiveis: { nome: "A receber de outras pessoas", valorDe: (m: ResumoMes) => m.recebiveis, formatar: formatarReais },
   renda_gasta: { nome: "Parte da renda gasta", valorDe: rendaGasta, formatar: (v: number) => `${v}%` },
+  sobra: { nome: "Sobra do mês", valorDe: (m: ResumoMes) => m.sobra, formatar: formatarReais },
+  acumulado: { nome: "Acumulado", valorDe: (m: ResumoMes) => m.acumulado, formatar: formatarReais },
 } as const;
+
+const ESTILOS = [
+  ["barras", "Barras"],
+  ["linha", "Linha"],
+  ["area", "Área"],
+] as const;
+type Estilo = (typeof ESTILOS)[number][0];
 
 type Metrica = keyof typeof METRICAS;
 const PERIODOS = [6, 12, 24];
 
 interface Escolha {
   visiveis: IdDoGrafico[];
-  personalizado: { metrica: Metrica; meses: number };
+  personalizado: { metrica: Metrica; meses: number; estilo: Estilo };
 }
 
 const ESCOLHA_PADRAO: Escolha = {
   visiveis: CATALOGO.filter((g) => g.padrao).map((g) => g.id),
-  personalizado: { metrica: "gastos", meses: MESES_PADRAO },
+  personalizado: { metrica: "gastos", meses: MESES_PADRAO, estilo: "barras" },
 };
 
 function rendaGasta(m: ResumoMes): number {
@@ -65,7 +74,7 @@ export function Graficos({ mesAtual }: { mesAtual: string }) {
   useEffect(() => {
     void api
       .obterPreferencia<Partial<Escolha>>(CHAVE_DA_PREFERENCIA)
-      .then((guardado) => guardado && setEscolha({ ...ESCOLHA_PADRAO, ...guardado }))
+      .then((guardado) => guardado && setEscolha({ ...ESCOLHA_PADRAO, ...guardado, personalizado: { ...ESCOLHA_PADRAO.personalizado, ...guardado.personalizado } }))
       .catch(() => undefined);
   }, []);
 
@@ -163,13 +172,20 @@ export function Graficos({ mesAtual }: { mesAtual: string }) {
             <select aria-label={t("O que mostrar")} value={personalizado.metrica} onChange={(e) => mudar({ personalizado: { ...personalizado, metrica: e.target.value as Metrica } })}>
               {(Object.keys(METRICAS) as Metrica[]).map((id) => <option key={id} value={id}>{t(METRICAS[id].nome)}</option>)}
             </select>
+            <select aria-label={t("Estilo")} value={personalizado.estilo} onChange={(e) => mudar({ personalizado: { ...personalizado, estilo: e.target.value as Estilo } })}>
+              {ESTILOS.map(([id, nome]) => <option key={id} value={id}>{t(nome)}</option>)}
+            </select>
             <select aria-label={t("Período")} value={personalizado.meses} onChange={(e) => mudar({ personalizado: { ...personalizado, meses: Number(e.target.value) } })}>
               {PERIODOS.map((n) => <option key={n} value={n}>{t("{n} meses", { n })}</option>)}
             </select>
           </div>
         </div>
         <div className="grupo grupo-grafico">
-          <GraficoDeBarras meses={mesesDoPersonalizado} valorDe={metrica.valorDe} formatar={metrica.formatar} rotuloDoValor={t(metrica.nome)} {...selecionarEm("personalizado")} />
+          {personalizado.estilo === "barras" ? (
+            <GraficoDeBarras meses={mesesDoPersonalizado} valorDe={(m) => Math.max(0, metrica.valorDe(m))} formatar={metrica.formatar} rotuloDoValor={t(metrica.nome)} {...selecionarEm("personalizado")} />
+          ) : (
+            <GraficoDeLinha meses={mesesDoPersonalizado} valorDe={metrica.valorDe} formatar={metrica.formatar} area={personalizado.estilo === "area"} rotuloDoValor={t(metrica.nome)} {...selecionarEm("personalizado")} />
+          )}
         </div>
         {detalheDe("personalizado", mesesDoPersonalizado)}
       </>

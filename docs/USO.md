@@ -36,13 +36,13 @@ Quando você cadastra uma compra e escolhe dividir com alguém, o Prumo cria o v
 
 ### Saúde
 
-Mostra quanto da renda do mês já está comprometida (faturas e gastos fixos), com o nível do mês: saudável (até 70%), atenção (70% a 90%) ou crítico (a partir de 90% ou sobra negativa). Traz também a parte da renda que sobra, quanto as parcelas pesam, quantos meses o acumulado cobre e os gastos dos últimos meses. A seção **O que mais pesou** compara o mês com a média dos 3 anteriores e aponta as categorias e cartões que passaram da média, o que começou neste mês e as maiores parcelas. Na aba **Claude** há pedidos prontos para o Claude transformar esses números num plano.
+Mostra quanto da renda do mês já está comprometida (faturas e gastos fixos), com o nível do mês: saudável (até 70%), atenção (70% a 90%) ou crítico (a partir de 90% ou sobra negativa). Traz também a parte da renda que sobra, quanto as parcelas pesam, quantos meses o acumulado cobre e os gastos dos últimos meses. No topo, **Sugestões para melhorar** aponta a causa e o caminho, em ordem de gravidade: parcelamentos pesando 30% da renda ou mais, gastos fixos acima de 50%, uma categoria com mais de 35% dos gastos, um cartão com mais de 60% das faturas, mês 15% acima da média, reserva menor que um mês, valores a receber atrasados e, como boa notícia, parcelamentos que terminam logo. São regras fixas e explicáveis, calculadas no seu computador. A seção **O que mais pesou** compara o mês com a média dos 3 anteriores e aponta as categorias e cartões que passaram da média, o que começou neste mês e as maiores parcelas. Na aba **Claude** há pedidos prontos para o Claude transformar esses números num plano.
 
 ### Gráficos
 
 Os gráficos são **interativos**: passe o mouse para destacar e **clique numa barra ou ponto** (ou use Tab e Enter) para abrir os detalhes daquele mês, com rendas, faturas, gastos fixos, parte da renda gasta, sobra, acumulado e o peso de cada categoria. Clicar numa categoria ou cartão mostra a participação dela no mês.
 
-Com **Escolher gráficos** você liga e desliga o que aparece. Vêm ligados o acumulado (linha), o total das faturas por mês, os gastos por categoria e a tabela mês a mês. Dá para acrescentar: gastos por mês (faturas e fixos), parte da renda gasta por mês, faturas por cartão e um **gráfico personalizado**, em que você escolhe o que mostrar (faturas, gastos, rendas, a receber ou % da renda gasta) e o período (6, 12 ou 24 meses). A escolha fica guardada.
+Com **Escolher gráficos** você liga e desliga o que aparece. Vêm ligados o acumulado (linha), o total das faturas por mês, os gastos por categoria e a tabela mês a mês. Dá para acrescentar: gastos por mês (faturas e fixos), parte da renda gasta por mês, faturas por cartão e um **gráfico personalizado**, em que você escolhe o que mostrar (faturas, gastos, rendas, a receber, % da renda gasta, sobra ou acumulado), o estilo (barras, linha ou área) e o período (6, 12 ou 24 meses). A escolha fica guardada.
 
 ### Metas
 
@@ -71,7 +71,7 @@ Em **Sobre, Configurações** dá para trocar entre Português e English. A esco
 ### Claude, Ubuntu e Sobre
 
 - **Claude**: a configuração para conectar o Claude Desktop (veja abaixo).
-- **Ubuntu**: backup semanal automático e extensão do painel do GNOME. Em "Aparência no painel" você escolhe como o indicador aparece: texto, barra ou os dois. A barra mostra quanto da renda do mês já foi gasto (faturas e gastos fixos) e muda de verde para vermelho conforme se aproxima de 100%. Dá para escolher o que mostrar no texto (sobra do mês, acumulado, faturas ou % da renda), se o percentual é "já gasto" ou "ainda livre", se o logo do Prumo aparece, se tudo fica em preto e branco e se o menu traz o atalho **Adicionar gasto**, que abre o app direto no cadastro rápido. O menu do indicador também mostra a barra de renda e uma barra por cartão (quanto da fatura já foi paga).
+- **Ubuntu**: backup semanal automático e extensão do painel do GNOME. Em "Aparência no painel" você escolhe como o indicador aparece: texto, barra ou os dois. A barra mostra quanto da renda do mês já foi gasto (faturas e gastos fixos) e muda de verde para vermelho conforme se aproxima de 100%. Dá para escolher o que mostrar no texto (sobra do mês, acumulado, faturas ou % da renda), se o percentual é "já gasto" ou "ainda livre", se o logo do Prumo aparece, se tudo fica em preto e branco e se o menu traz o atalho **Adicionar gasto**, que abre o app direto no cadastro rápido. Em **Estilos prontos** há atalhos de um clique: "Logo, barra e %" (o logo, a barra de quanto da renda foi gasta e o percentual ao lado) e "Só o valor". O menu do indicador também mostra a barra de renda e uma barra por cartão (quanto da fatura já foi paga).
 
 As mesmas opções existem no **Gerenciador de Extensões** do Ubuntu (botão de configurações da extensão Prumo). As duas telas gravam o mesmo arquivo, então ficam sempre iguais, e as mudanças aparecem na hora, sem reiniciar.
 - **Sobre**: versão, autor, créditos e onde ficam seus dados.
@@ -95,6 +95,7 @@ Depois de configurar (README, seção "Usando com o Claude"), o Claude Desktop g
 | `simular_mudanca` | Efeito de uma mudança, sem salvar | não |
 | `gastos_por_categoria` | Peso de cada categoria no mês | não |
 | `saude_financeira` | Indicadores do mês (renda comprometida, taxa de poupança, meses de folga, tendência) para montar um plano | não |
+| `sugestoes_para_melhorar` | Diagnóstico do mês: parcelamentos demais, gastos fixos altos, categoria ou cartão dominando, mês acima da média, reserva baixa | não |
 | `o_que_pesou` | Compara o mês com a média dos 3 anteriores e mostra categorias, cartões e compras que pesaram | não |
 | `faturas_por_cartao` | Fatura de cada cartão no mês | não |
 | `listar_parcelas`, `listar_categorias`, `listar_metas` | Listas | não |

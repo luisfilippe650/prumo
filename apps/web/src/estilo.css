@@ -290,6 +290,10 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
 
+.sugestoes li { gap: 14px; justify-content: flex-start; align-items: flex-start; }
+.sugestoes .chip.situacao { margin: 0; flex: none; }
+.estilos-prontos { flex-basis: 100%; display: flex; align-items: center; gap: 10px; }
+.estilos-prontos span { color: var(--texto-suave); margin-right: 4px; }
 .formulario .caixa-de-marcar { flex-basis: 100%; }
 .opcoes-em-linha { display: flex; gap: 18px; padding-top: 6px; }
 .opcoes-em-linha .caixa-de-marcar { flex-basis: auto; }
@@ -309,3 +313,4 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 .detalhe-do-mes header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 4px; }
 .detalhe-do-mes .linhas { box-shadow: none; }
 .seletor-de-graficos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; padding: 14px 18px; margin-bottom: 8px; }
+.grafico-area-preenchida { fill: color-mix(in srgb, var(--azul) 18%, transparent); stroke: none; }
