@@ -146,6 +146,6 @@ docs/                guias, arquitetura, plano e marca
 
 ## Licença e créditos
 
-Licença [MIT](LICENSE). Criado por [Luis Filippe](https://github.com/luisfilippe650).
+Licença [MIT](LICENSE). Criado por [Luis Filippe](https://github.com/luisfilippe650) ([LinkedIn](https://www.linkedin.com/in/luis-filippe-reis-nogueira/)).
 
 Feito com Electron, React, Vite, Fastify, SQLite, Zod, o SDK do Model Context Protocol e a fonte Inter (licença OFL).
