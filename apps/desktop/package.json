@@ -1,14 +1,14 @@
 {
   "name": "financas",
-  "productName": "Finanças",
+  "productName": "Prumo",
   "version": "0.1.0",
-  "description": "Quanto sobra no mês, quando cada parcela termina e quem ainda precisa te pagar.",
+  "description": "Prumo: finanças pessoais que mostram quanto sobra no mês, quando cada parcela termina e quem ainda precisa te pagar.",
   "author": {
     "name": "Luis Filippe",
     "email": "luisfilippe650@users.noreply.github.com"
   },
   "homepage": "https://github.com/luisfilippe650/app_financias",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "main": "dist/main.cjs",
@@ -29,5 +29,5 @@
     "typescript": "^5.6.0",
     "vitest": "^3.0.0"
   },
-  "desktopName": "financas.desktop"
+  "desktopName": "prumo.desktop"
 }

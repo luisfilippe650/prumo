@@ -2,7 +2,7 @@ import { join } from "node:path";
 import { iniciarApi, type ApiEmExecucao } from "@financas/api";
 import { executarManutencao } from "@financas/core/manutencao";
 import { caminhoPadraoDoBanco } from "@financas/core/sqlite";
-import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session } from "electron";
+import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell } from "electron";
 import { ativarTimer, desativarTimer, estadoDasIntegracoes, instalarExtensao, removerExtensao, type Caminhos } from "./integracoes";
 
 const empacotado = app.isPackaged;
@@ -28,6 +28,8 @@ function configuracaoDoClaude() {
 // Só a tela que o próprio app serve pode rodar aqui: nenhum site externo é carregado.
 const POLITICA_DE_CONTEUDO = "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'";
 
+const LINKS_EXTERNOS_PERMITIDOS = ["https://github.com/luisfilippe650", "https://www.linkedin.com/in/"];
+
 let api: ApiEmExecucao | undefined;
 let janela: BrowserWindow | undefined;
 let encerrando = false;
@@ -39,7 +41,7 @@ function criarJanela(emExecucao: ApiEmExecucao): BrowserWindow {
     height: 760,
     minWidth: 880,
     minHeight: 600,
-    title: "Finanças",
+    title: "Prumo",
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#000000" : "#f5f5f7",
     show: false,
     webPreferences: {
@@ -54,7 +56,11 @@ function criarJanela(emExecucao: ApiEmExecucao): BrowserWindow {
     },
   });
 
-  nova.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  // Nada abre dentro do app. Só os links da tela "Sobre" vão para o navegador do sistema.
+  nova.webContents.setWindowOpenHandler(({ url }) => {
+    if (LINKS_EXTERNOS_PERMITIDOS.some((prefixo) => url.startsWith(prefixo))) void shell.openExternal(url);
+    return { action: "deny" };
+  });
   nova.webContents.on("will-navigate", (evento, url) => {
     if (new URL(url).origin !== origem) evento.preventDefault();
   });
@@ -91,7 +97,7 @@ function protegerSessao(): void {
 async function iniciar(): Promise<void> {
   protegerSessao();
   registrarIntegracoes(() => (api ? `http://127.0.0.1:${api.porta}` : undefined));
-  if (empacotado) Menu.setApplicationMenu(null);
+  Menu.setApplicationMenu(null);
   api = await iniciarApi({ caminhoDoBanco: caminhoPadraoDoBanco(), pastaDaTela });
   janela = criarJanela(api);
 }

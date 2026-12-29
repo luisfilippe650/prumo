@@ -1,4 +1,4 @@
-// Indicador somente leitura: lê ~/.local/share/financas/painel.json, que o app Finanças gera.
+// Indicador somente leitura: lê ~/.local/share/financas/painel.json, que o app Prumo gera.
 // Não abre o banco de dados, não usa a rede e não altera nada.
 
 import Clutter from 'gi://Clutter';
@@ -19,10 +19,10 @@ const SEGUNDOS_ENTRE_LEITURAS = 300;
 const Indicador = GObject.registerClass(
 class Indicador extends PanelMenu.Button {
     _init(arquivo) {
-        super._init(0.0, 'Finanças');
+        super._init(0.0, 'Prumo');
         this._arquivo = arquivo;
 
-        this._rotulo = new St.Label({text: 'Finanças', y_align: Clutter.ActorAlign.CENTER});
+        this._rotulo = new St.Label({text: 'Prumo', y_align: Clutter.ActorAlign.CENTER});
         this.add_child(this._rotulo);
 
         this._monitor = arquivo.monitor_file(Gio.FileMonitorFlags.WATCH_MOVES, null);
@@ -49,9 +49,9 @@ class Indicador extends PanelMenu.Button {
         this.menu.removeAll();
 
         if (!textos) {
-            this._rotulo.set_text('Finanças');
+            this._rotulo.set_text('Prumo');
             this._rotulo.remove_style_class_name('financas-negativo');
-            this.menu.addMenuItem(new PopupMenu.PopupMenuItem('Abra o app Finanças para gerar os dados.', {reactive: false}));
+            this.menu.addMenuItem(new PopupMenu.PopupMenuItem('Abra o app Prumo para gerar os dados.', {reactive: false}));
             return;
         }
 
@@ -73,12 +73,12 @@ class Indicador extends PanelMenu.Button {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this.menu.addMenuItem(new PopupMenu.PopupMenuItem(textos.rodape, {reactive: false}));
 
-        const abrir = new PopupMenu.PopupMenuItem('Abrir Finanças');
+        const abrir = new PopupMenu.PopupMenuItem('Abrir Prumo');
         abrir.connect('activate', () => {
             try {
-                GLib.spawn_command_line_async('financas');
+                GLib.spawn_command_line_async('prumo');
             } catch (_erro) {
-                Main.notify('Finanças', 'Não foi possível abrir o app.');
+                Main.notify('Prumo', 'Não foi possível abrir o app.');
             }
         });
         this.menu.addMenuItem(abrir);

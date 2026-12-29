@@ -1,0 +1,105 @@
+# Guia de uso
+
+Este guia explica como o Prumo pensa e como usar cada parte. Para instalar, veja o [README](../README.md).
+
+## Como o Prumo pensa
+
+- **Mês a mês.** Tudo é calculado por mês (`dez/2026`). A **sobra** de um mês é: rendas, mais o que você vai receber de outras pessoas, menos as faturas das parcelas, menos os gastos fixos.
+- **Acumulado.** É o saldo que você tinha mais as sobras de cada mês até o mês que está olhando. Mostra para onde seu dinheiro vai se nada mudar.
+- **Parcelas.** Uma compra de 6 parcelas de R$ 100 que começou em outubro cai em outubro, novembro, dezembro, janeiro, fevereiro e março. O Prumo mostra em qual parcela você está e quando termina.
+- **Valores em centavos.** Internamente tudo é número inteiro de centavos, para nunca haver erro de arredondamento. Quando uma compra é dividida e sobra um centavo, o centavo fica com você.
+
+## As telas
+
+### Resumo
+
+A sobra do mês em destaque, o acumulado e a conta que leva a ele. Use as setas para navegar entre os meses. Mais abaixo, o bloco **Cartões** mostra a fatura de cada cartão no mês e quanto ainda falta pagar; "Escolher cartões" define quais aparecem.
+
+Se alguém está devendo parcelas de meses que já passaram, aparece um aviso: esse valor atrasado **não entra** na sobra até ser pago.
+
+### Compras
+
+As compras parceladas, com categoria, conta, valor da parcela, parcela atual ("3 de 6" ou "Começa em jan/2027" ou "Concluída") e mês do fim. "Marcar paga" registra o pagamento da parcela do mês.
+
+Personalize a tabela com a barra no alto:
+
+- **Filtrar** digitando (ignora acentos e maiúsculas).
+- **Ordenar** pela lista ou clicando no cabeçalho da coluna.
+- **Colunas**: mostrar, esconder e mudar a ordem.
+- **Salvar visão**: guarda a combinação com um nome, para voltar a ela depois. "Restaurar" volta ao padrão.
+
+### A receber
+
+Cada pessoa que te deve, com as parcelas (pendente, pago ou atrasado) e uma situação geral: **Em dia**, **Atrasado** ou **Quitado**. Clique numa parcela para marcá-la como recebida, e de novo para desfazer.
+
+Quando você cadastra uma compra e escolhe dividir com alguém, o Prumo cria o valor a receber ligado a ela. Apagar a compra apaga também o valor a receber.
+
+### Gráficos
+
+O acumulado dos próximos 12 meses (linha), o total das faturas por mês (barras) e os gastos por categoria no mês (barras horizontais, do maior para o menor).
+
+### Metas
+
+Uma meta tem nome, valor, prazo e quanto já foi guardado. Depois de guardar dinheiro, digite o valor em **Guardei** e o progresso sobe. O Prumo mostra quanto falta e quanto guardar por mês para chegar no prazo.
+
+### Cadastros
+
+Contas e cartões, categorias (há sugestões prontas: Moradia, Alimentação, Transporte, Lazer, Saúde, Assinaturas), rendas e gastos fixos, saldo inicial e a seção **Exportar**.
+
+### Claude, Ubuntu e Sobre
+
+- **Claude**: a configuração para conectar o Claude Desktop (veja abaixo).
+- **Ubuntu**: backup semanal automático e extensão do painel do GNOME.
+- **Sobre**: versão, autor, créditos e onde ficam seus dados.
+
+## Cadastro rápido (Ctrl+N)
+
+Em qualquer tela, **Ctrl+N** (ou o botão **Novo**) abre o cadastro de uma compra com quatro campos: descrição, valor da parcela, número de parcelas e conta. O resto fica em "Mais opções" (categoria, primeiro mês, divisão com outra pessoa). O Prumo lembra a última conta usada e **mostra o impacto no mês antes de você salvar**. Logo depois de salvar, "Desfazer" apaga o cadastro.
+
+## Simular antes de decidir
+
+A simulação responde "e se?" sem gravar nada: trocar o valor de um gasto fixo, o valor de uma parcela ou incluir uma compra nova (com ou sem divisão). O resultado compara a sobra e o acumulado dos meses seguintes antes e depois. No app, a simulação aparece como o impacto mostrado no cadastro rápido; para as outras mudanças, use o Claude. Peça, por exemplo: "simule uma compra de 12 parcelas de 150 reais começando em janeiro".
+
+## Usando com o Claude
+
+Depois de configurar (README, seção "Usando com o Claude"), o Claude Desktop ganha estas ferramentas:
+
+| Ferramenta | O que faz | Grava? |
+|---|---|---|
+| `resumo_do_mes` | Sobra e totais de um mês | não |
+| `projetar_meses` | Sobra e acumulado dos próximos meses | não |
+| `simular_mudanca` | Efeito de uma mudança, sem salvar | não |
+| `gastos_por_categoria` | Peso de cada categoria no mês | não |
+| `faturas_por_cartao` | Fatura de cada cartão no mês | não |
+| `listar_parcelas`, `listar_categorias`, `listar_metas` | Listas | não |
+| `cadastrar_compra` | Cadastra uma compra | só com confirmação |
+| `registrar_pagamento` | Marca uma parcela como paga | só com confirmação |
+| `criar_meta`, `guardar_na_meta` | Cria uma meta e soma o "guardei R$ X" | só com confirmação |
+
+As ferramentas que gravam primeiro mostram o que fariam ("nada foi gravado ainda") e só gravam quando você confirma. **Não existe ferramenta para apagar**, nem com a opção abaixo ligada.
+
+### Cadastro rápido, sem confirmar
+
+Na aba **Claude** há a opção "Deixar o Claude gravar sem pedir confirmação". Ela vem **desligada**. Ligada, o que o Claude cadastrar entra na hora, sem o "posso gravar?". Vale para quem quer registrar compras e pagamentos só conversando, por exemplo quando outro agente (como o de um banco) passar os dados da fatura para o Claude. Você pode desligar a qualquer momento, e tudo que entrou dá para apagar pelo app. Só ligue se confiar no que o Claude vai ler: um texto malicioso numa fatura ou e-mail poderia induzi-lo a cadastrar coisas falsas.
+
+## Backup e restauração
+
+Com a manutenção ligada (aba Ubuntu), o Prumo copia o banco toda semana para `~/.local/share/financas/backups/financas-AAAA-MM-DD.db`, guardando os 8 últimos. Também faz isso ao fechar o app, se já passou uma semana.
+
+Para restaurar, feche o Prumo e troque o banco pela cópia:
+
+```bash
+cp ~/.local/share/financas/backups/financas-2026-12-29.db ~/.local/share/financas/financas.db
+```
+
+Copie a pasta de backups para um pendrive ou para a nuvem de vez em quando.
+
+## Dúvidas comuns
+
+**Meus dados vão para algum lugar?** Não. Ficam só no arquivo do seu computador. A única exceção é o que você digitar numa conversa com o Claude.
+
+**Posso usar em outro computador?** Copie o arquivo `financas.db` (ou um backup) para a mesma pasta no outro computador.
+
+**O app não abre pelo menu.** Rode `prumo` no terminal para ver a mensagem de erro e abra uma issue com ela.
+
+**A extensão do GNOME não aparece.** Saia da sessão e entre de novo (no Wayland, o GNOME só reconhece extensões novas ao iniciar a sessão).

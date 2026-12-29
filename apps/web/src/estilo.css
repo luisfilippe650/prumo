@@ -254,3 +254,16 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
   body, .app { background: #fff; }
   .grupo { overflow: visible; box-shadow: none; }
 }
+
+/* Sobre */
+.sobre-marca { display: flex; align-items: center; gap: 22px; margin: 8px 0 12px; }
+.sobre-marca img { filter: drop-shadow(0 6px 14px rgba(0, 60, 160, 0.25)); }
+.sobre-marca div { display: flex; flex-direction: column; gap: 2px; }
+.sobre-marca strong { font-size: 34px; letter-spacing: -0.03em; }
+.sobre-marca span, .sobre-marca small { color: var(--texto-suave); }
+.lista a { color: var(--azul); text-decoration: none; margin-left: 6px; }
+.lista a:hover { text-decoration: underline; }
+
+.opcao { display: flex; gap: 12px; align-items: flex-start; background: var(--superficie, #fff); border-radius: 14px; padding: 16px 18px; margin: 8px 0 20px; cursor: pointer; }
+.opcao input { width: 18px; height: 18px; margin-top: 2px; flex: none; }
+.opcao small { display: block; color: var(--texto-suave, #6e6e73); font-size: 0.85em; margin-top: 4px; }

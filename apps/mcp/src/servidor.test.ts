@@ -24,10 +24,10 @@ async function chamar(name: string, args: Record<string, unknown> = {}) {
 }
 
 describe("ferramentas expostas", () => {
-  it("oferece ping, as consultas e duas alterações", async () => {
+  it("oferece ping, as consultas e as alterações", async () => {
     const { tools } = await cliente.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["cadastrar_compra", "faturas_por_cartao", "gastos_por_categoria", "listar_categorias", "listar_metas", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
+      ["cadastrar_compra", "criar_meta", "faturas_por_cartao", "gastos_por_categoria", "guardar_na_meta", "listar_categorias", "listar_metas", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
     );
   });
 
@@ -105,5 +105,37 @@ describe("alterações pedem confirmação", () => {
   it("não existe ferramenta de exclusão", async () => {
     const { tools } = await cliente.listTools();
     expect(tools.some((t) => /remover|apagar|excluir/.test(t.name))).toBe(false);
+  });
+});
+
+describe("gravar sem confirmação (opção do usuário)", () => {
+  const compra = { contaId: 1, descricao: "Fogão", valorParcelaCentavos: 30000, totalParcelas: 2, primeiroMes: "2026-03" };
+
+  it("desligada por padrão: pede confirmação", async () => {
+    expect((await chamar("cadastrar_compra", compra)).texto).toContain("NADA FOI GRAVADO");
+  });
+
+  it("ligada: grava na hora, sem confirmado=true", async () => {
+    servico.salvarPreferencia("claude.gravar_sem_confirmar", { ligado: true });
+    const antes = servico.listarParcelas().length;
+    await chamar("cadastrar_compra", compra);
+    expect(servico.listarParcelas()).toHaveLength(antes + 1);
+  });
+
+  it("desligar de novo volta a pedir confirmação", async () => {
+    servico.salvarPreferencia("claude.gravar_sem_confirmar", { ligado: true });
+    servico.salvarPreferencia("claude.gravar_sem_confirmar", { ligado: false });
+    expect((await chamar("cadastrar_compra", compra)).texto).toContain("NADA FOI GRAVADO");
+  });
+
+  it("metas: criar e guardar seguem a mesma regra", async () => {
+    const meta = { nome: "Viagem", valorAlvoCentavos: 100000, prazo: "2027-12", guardadoCentavos: 0 };
+    expect((await chamar("criar_meta", meta)).texto).toContain("NADA FOI GRAVADO");
+    expect(servico.listarMetas().some((m) => m.nome === "Viagem")).toBe(false);
+    await chamar("criar_meta", { ...meta, confirmado: true });
+    const criada = servico.listarMetas().find((m) => m.nome === "Viagem")!;
+    expect((await chamar("guardar_na_meta", { metaId: criada.id, valorCentavos: 5000 })).texto).toContain("NADA FOI GRAVADO");
+    await chamar("guardar_na_meta", { metaId: criada.id, valorCentavos: 5000, confirmado: true });
+    expect(servico.listarMetas().find((m) => m.id === criada.id)?.guardadoCentavos).toBe(5000);
   });
 });

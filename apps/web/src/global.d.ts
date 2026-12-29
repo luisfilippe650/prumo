@@ -13,3 +13,11 @@ interface Window {
     configuracaoDoClaude: { mcpServers: Record<string, unknown> };
   };
 }
+
+/** Versão do app, definida pelo Vite a partir de apps/desktop/package.json. */
+declare const __VERSAO_DO_APP__: string;
+
+declare module "*.svg" {
+  const url: string;
+  export default url;
+}

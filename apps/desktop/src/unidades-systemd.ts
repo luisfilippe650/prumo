@@ -8,7 +8,7 @@ const citar = (texto: string) => `"${texto.replace(/\\/g, "\\\\").replace(/"/g, 
 
 export function gerarServico(executavel: string, script: string): string {
   return `[Unit]
-Description=Finanças: atualizar o painel e fazer o backup semanal
+Description=Prumo: atualizar o painel e fazer o backup semanal
 
 [Service]
 Type=oneshot
@@ -20,7 +20,7 @@ Nice=10
 
 export function gerarTimer(): string {
   return `[Unit]
-Description=Finanças: manutenção diária
+Description=Prumo: manutenção diária
 
 [Timer]
 OnCalendar=daily

@@ -1,0 +1,17 @@
+# Segurança
+
+## Como o Prumo protege seus dados
+
+- Todos os dados ficam num arquivo SQLite no seu computador. Não há servidor, conta nem envio pela internet.
+- A API local escuta só em `127.0.0.1`, com um token aleatório novo a cada abertura.
+- A janela do app não carrega sites externos e roda com isolamento de contexto e sandbox.
+- O Claude (via MCP) só grava depois da sua confirmação e não tem como apagar dados.
+- Não guarde números de cartão, senhas ou documentos no app. Ele só precisa de nomes e valores.
+
+## Reportando uma vulnerabilidade
+
+Se encontrar um problema de segurança, **não abra uma issue pública**. Use "Report a vulnerability" na aba Security do repositório no GitHub (relato privado), com os passos para reproduzir. Você receberá uma resposta assim que possível.
+
+## Versões suportadas
+
+O projeto está na versão 0.x: correções de segurança vão para a versão mais recente.

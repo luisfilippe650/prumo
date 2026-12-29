@@ -46,7 +46,7 @@ export function montarTextos(painel, agora = new Date()) {
         linhas,
         cartoes,
         rodape: desatualizado
-            ? `Dados antigos (${Number.isNaN(atualizado.getTime()) ? 'data desconhecida' : atualizado.toLocaleDateString('pt-BR')}). Abra o app Finanças.`
+            ? `Dados antigos (${Number.isNaN(atualizado.getTime()) ? 'data desconhecida' : atualizado.toLocaleDateString('pt-BR')}). Abra o app Prumo.`
             : `Atualizado em ${atualizado.toLocaleString('pt-BR', {dateStyle: 'short', timeStyle: 'short'})}`,
     };
 }
