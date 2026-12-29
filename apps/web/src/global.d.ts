@@ -24,6 +24,7 @@ interface Window {
     verificarAlertas(): Promise<void>;
     verificarAtualizacao(): Promise<{ versaoAtual: string; ultimaVersao: string | null; disponivel: boolean; url: string | null; pacote: { nome: string } | null }>;
     atualizar(): Promise<{ versao: string | null }>;
+    salvarPdf(mes: string): Promise<{ salvo: boolean }>;
     /** O painel do GNOME pediu o cadastro rápido ("prumo --novo"). */
     cadastroPendente(): Promise<boolean>;
     aoPedirNovoCadastro(aoPedir: () => void): () => void;

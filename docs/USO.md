@@ -17,6 +17,10 @@ A sobra do mês em destaque, o acumulado e a conta que leva a ele. Use as setas 
 
 Se alguém está devendo parcelas de meses que já passaram, aparece um aviso: esse valor atrasado **não entra** na sobra até ser pago.
 
+Se você definiu limites por categoria (veja **Cadastros**), o bloco **Orçamento por categoria** mostra quanto de cada limite já foi usado no mês: verde até 80%, laranja de 80% a 100% e vermelho acima disso.
+
+**Salvar em PDF** (no alto) gera um PDF A4 do resumo do mês que está na tela, no lugar que você escolher. Fácil de guardar ou mandar para alguém.
+
 ### Compras
 
 As compras parceladas, com categoria, conta, valor da parcela, parcela atual ("3 de 6" ou "Começa em jan/2027" ou "Concluída") e mês do fim. "Marcar paga" registra o pagamento da parcela do mês.
@@ -27,6 +31,10 @@ Personalize a tabela com a barra no alto:
 - **Ordenar** pela lista ou clicando no cabeçalho da coluna.
 - **Colunas**: mostrar, esconder e mudar a ordem.
 - **Salvar visão**: guarda a combinação com um nome, para voltar a ela depois. "Restaurar" volta ao padrão.
+
+**Repetir todo mês**: ao lado de cada compra, transforma o gasto em um gasto fixo mensal a partir do mês seguinte (com a mesma categoria). Serve para assinaturas e contas que se repetem; você acha e edita o lançamento em **Cadastros**.
+
+**Importar extrato** (no fim da página): escolha o extrato do banco (OFX) ou um CSV com colunas de data, descrição e valor. O Prumo mostra todas as linhas para você revisar, desmarca entradas e compras que já estão cadastradas e só grava o que você marcar, como compras à vista na conta e categoria escolhidas. Em faturas de cartão os gastos costumam vir positivos: a opção "gastos são valores positivos" cuida disso. O arquivo é lido no próprio computador e não é enviado a lugar nenhum.
 
 ### A receber
 
@@ -50,9 +58,11 @@ Uma meta tem nome, valor, prazo e quanto já foi guardado. Depois de guardar din
 
 ### Cadastros
 
-Contas e cartões, categorias (há sugestões prontas: Moradia, Alimentação, Transporte, Lazer, Saúde, Assinaturas), rendas e gastos fixos, saldo inicial e a seção **Exportar**.
+Contas e cartões, categorias (há sugestões prontas: Moradia, Alimentação, Transporte, Lazer, Saúde, Assinaturas) com **limite mensal** opcional (ex.: Lazer, R$ 300: aparece no Resumo e avisa quando chega perto), rendas e gastos fixos, saldo inicial e a seção **Exportar**.
 
 ### Alertas de gasto
+
+Também avisa (opção própria) quando uma categoria chega a 80% e a 100% do limite do orçamento do mês, uma vez por nível.
 
 Na aba **Ubuntu**, "Alertas de gasto" (desligado por padrão) avisa por notificação do sistema quando os gastos chegam a 70%, 80%, 90% ou 100% da renda (você escolhe quais) e quando o mês fica no vermelho. Cada aviso sai uma vez por mês. Ele **só aparece com o computador desbloqueado**: se a tela estiver bloqueada, o aviso espera e sai depois que você desbloquear. Só funciona enquanto o Prumo estiver aberto, e a checagem acontece a cada minuto e logo depois de cadastrar uma compra.
 
@@ -94,6 +104,7 @@ Depois de configurar (README, seção "Usando com o Claude"), o Claude Desktop g
 | `projetar_meses` | Sobra e acumulado dos próximos meses | não |
 | `simular_mudanca` | Efeito de uma mudança, sem salvar | não |
 | `gastos_por_categoria` | Peso de cada categoria no mês | não |
+| `orcamentos_do_mes` | Limite de cada categoria no mês, quanto já foi gasto e se está ok, perto ou estourado | não |
 | `saude_financeira` | Indicadores do mês (renda comprometida, taxa de poupança, meses de folga, tendência) para montar um plano | não |
 | `sugestoes_para_melhorar` | Diagnóstico do mês: parcelamentos demais, gastos fixos altos, categoria ou cartão dominando, mês acima da média, reserva baixa | não |
 | `o_que_pesou` | Compara o mês com a média dos 3 anteriores e mostra categorias, cartões e compras que pesaram | não |

@@ -15,8 +15,7 @@ extraResources:
   - { from: ../gnome-extension/financas@app-financias, to: gnome-extension }
 asar: true
 linux:
-  target: deb
-  artifactName: prumo_${version}_amd64.deb
+  target: [deb, AppImage]
   category: Office
   executableName: prumo
   syncDesktopName: true
@@ -30,7 +29,10 @@ linux:
       Comment: Finanças pessoais, sempre no prumo
       Categories: Office;Finance;
       StartupWMClass: Prumo
+appImage:
+  artifactName: prumo_${version}_x86_64.AppImage
 deb:
+  artifactName: prumo_${version}_amd64.deb
   packageName: prumo
   # Lista do electron-builder mais o som (libasound), que o Electron carrega ao abrir e que um Ubuntu limpo não traz.
   # libasound2t64 é o nome no Ubuntu 24.04; libasound2, nas versões anteriores.

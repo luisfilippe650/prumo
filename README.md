@@ -1,3 +1,5 @@
+<p align="center"><b>Português</b> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   <img src="docs/marca/prumo.svg" alt="Prumo" width="128" height="128">
 </p>
@@ -10,7 +12,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/imagens/resumo.png" alt="Tela de resumo do Prumo, com a sobra do mês em destaque" width="860">
+  <img src="docs/imagens/demo.gif" alt="Demonstração: importar um extrato, ver a sobra do mês mudar e abrir gráficos e saúde financeira" width="760">
 </p>
 
 ## Para que foi criado
@@ -24,6 +26,9 @@ Ele nasceu de uma situação comum no Brasil: compras no cartão em várias parc
 - **A receber**: quanto cada pessoa te deve, o que já pagou e o que está atrasado.
 - **Simulação**: "e se eu trocar esse valor?" mostra o efeito nos meses seguintes sem gravar nada (no cadastro rápido e pelo Claude).
 - **Metas** de economia com prazo, progresso e quanto guardar por mês.
+- **Orçamento por categoria** ("Lazer: R$ 300 por mês"), com barra de uso no resumo e aviso ao chegar perto do limite.
+- **Importar extrato** do banco (OFX ou CSV), revisando cada linha antes de gravar.
+- **Saúde financeira** com sugestões do que melhorar, **gráficos interativos** e **relatório do mês em PDF**.
 - **Conversa com o Claude** (opcional): pergunte "quanto sobra em março?" ou cadastre uma compra conversando.
 
 O nome vem do fio de prumo, a ferramenta de pedreiro que aponta sempre para baixo. O pêndulo do logo balança como as contas variam de mês a mês, mas volta ao centro.
@@ -32,15 +37,21 @@ O nome vem do fio de prumo, a ferramenta de pedreiro que aponta sempre para baix
 
 ## Capturas de tela
 
-| Compras parceladas | A receber |
+| Resumo do mês | Orçamento por categoria |
 |---|---|
+| ![Resumo](docs/imagens/resumo.png) | ![Orçamento](docs/imagens/orcamento.png) |
+| **Compras parceladas** | **A receber** |
 | ![Compras](docs/imagens/compras.png) | ![A receber](docs/imagens/a-receber.png) |
-| **Gráficos** | **Metas** |
-| ![Gráficos](docs/imagens/graficos.png) | ![Metas](docs/imagens/metas.png) |
+| **Gráficos** | **Saúde financeira** |
+| ![Gráficos](docs/imagens/graficos.png) | ![Saúde](docs/imagens/saude.png) |
+| **Metas** | **Sobre e atualizações** |
+| ![Metas](docs/imagens/metas.png) | ![Sobre](docs/imagens/sobre.png) |
 
-Os dados das imagens são fictícios.
+As capturas mostram a interface em inglês (o app segue o idioma do sistema ou o que você escolher em **Sobre**). Os dados das imagens são fictícios.
 
 ## Instalação (Ubuntu)
+
+A forma mais simples é baixar o `.deb` (ou o AppImage) na página de [Releases](https://github.com/luisfilippe650/app_financias/releases). Se ainda não houver um release, use o script abaixo.
 
 Requisitos: Ubuntu x64. O pacote é testado no Ubuntu 24.04 e deve funcionar no 22.04 ou mais novo.
 
@@ -55,6 +66,8 @@ cd app_financias
 O script confere o Node.js e o pnpm, gera o pacote `.deb` e instala (pede a senha de administrador). Para isso você precisa de [Node.js](https://nodejs.org) 22.13 ou mais novo e do pnpm (`npm install -g pnpm`).
 
 Depois, abra **Prumo** no menu de aplicativos, ou rode `prumo` no terminal.
+
+Prefere não instalar? Cada release também traz um **AppImage** (`prumo_<versão>_x86_64.AppImage`): dê permissão de execução (`chmod +x`) e abra. No Ubuntu 24.04 ele precisa do `libfuse2t64` (`sudo apt install libfuse2t64`) e, por causa da restrição de sandbox do sistema, pode exigir `--no-sandbox` na primeira execução. Quem usa o AppImage atualiza trocando o arquivo; o botão "Baixar e instalar" é só para a versão instalada pelo `.deb`.
 
 Já tem um arquivo `.deb`? Instale direto:
 
@@ -111,7 +124,7 @@ Faça uma cópia da pasta de backups de vez em quando para um pendrive ou para a
 
 ## Exportar
 
-Em **Cadastros, Exportar**: planilhas CSV de compras, de valores a receber e da projeção de 12 meses (abrem no Excel e no LibreOffice). Para PDF, use "Imprimir ou salvar em PDF".
+Em **Cadastros, Exportar**: planilhas CSV de compras, de valores a receber e da projeção de 12 meses (abrem no Excel e no LibreOffice). O resumo do mês sai em PDF pelo botão **Salvar em PDF**, na tela Resumo.
 
 ## Seus dados e privacidade
 

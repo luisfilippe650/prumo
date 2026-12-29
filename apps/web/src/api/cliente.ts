@@ -1,6 +1,6 @@
 import type {
   Categoria, Conta, FaturaDaConta, LancamentoFixo, MetaComProgresso, NovaCategoria, NovaMeta, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel,
-  Agravantes, Sugestao, EntradaDeSimulacao, GastoDaCategoria, SaudeFinanceira, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
+  Agravantes, Orcamentos, StatusDoOrcamento, Sugestao, EntradaDeSimulacao, GastoDaCategoria, SaudeFinanceira, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
 } from "@financas/core";
 
 const token = window.financasApp?.token ?? import.meta.env.VITE_API_TOKEN ?? "dev";
@@ -56,6 +56,9 @@ export const api = {
   removerMeta: (id: number) => chamar<void>("DELETE", `/metas/${id}`),
   listarCategorias: () => chamar<Categoria[]>("GET", "/categorias"),
   criarCategoria: (categoria: NovaCategoria) => chamar<Categoria>("POST", "/categorias", categoria),
+  listarOrcamentos: () => chamar<Orcamentos>("GET", "/orcamentos"),
+  definirOrcamento: (categoriaId: number, valorCentavos: number | null) => chamar<Orcamentos>("PUT", `/categorias/${categoriaId}/orcamento`, { valorCentavos }),
+  orcamentosDoMes: (mes: string) => chamar<StatusDoOrcamento[]>("GET", `/orcamentos/${mes}`),
   removerCategoria: (id: number) => chamar<void>("DELETE", `/categorias/${id}`),
 
   listarContas: () => chamar<Conta[]>("GET", "/contas"),

@@ -42,7 +42,8 @@ export function iniciarMonitorDeAlertas(consultar: (caminho: string) => Promise<
       if ((await telaEstaBloqueada()) === true) return;
 
       const mes = dataDeHoje().slice(0, 7);
-      const situacao = (await consultar(`/saude/${mes}`)) as SituacaoDoMes;
+      const saude = (await consultar(`/saude/${mes}`)) as SituacaoDoMes;
+      const situacao: SituacaoDoMes = { ...saude, orcamentos: (await consultar(`/orcamentos/${mes}`)) as SituacaoDoMes["orcamentos"] };
       const avisados = lerAvisados(situacao.mes);
       const alertas = alertasPendentes(situacao, configuracao, avisados, lerConfiguracaoDoPainel().idioma);
       for (const alerta of alertas) {

@@ -34,10 +34,10 @@ const ABAS = [
   { id: "graficos", rotulo: "Gráficos", icone: <Icone><path d="M4 18 9 12l4 3 7-9" /></Icone>, pagina: () => <Graficos mesAtual={mesAtual} /> },
   { id: "saude", rotulo: "Saúde", icone: <Icone><path d="M3 12h4l2-5 4 10 2-5h6" /></Icone>, pagina: () => <Saude mesAtual={mesAtual} /> },
   { id: "metas", rotulo: "Metas", icone: <Icone><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.5" /></Icone>, pagina: () => <Metas mesAtual={mesAtual} /> },
+  { id: "cadastros", rotulo: "Cadastros", icone: <Icone><path d="M5 7h14M5 12h14M5 17h14" /></Icone>, pagina: () => <Cadastros mesAtual={mesAtual} /> },
   { id: "claude", rotulo: "Claude", icone: <Icone><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" /></Icone>, pagina: () => <Claude /> },
   { id: "ubuntu", rotulo: "Ubuntu", icone: <Icone><rect x="4" y="5" width="16" height="11" rx="2" /><path d="M8 20h8M12 16v4" /></Icone>, pagina: () => <Integracoes /> },
   { id: "sobre", rotulo: "Sobre", icone: <Icone><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" /><circle cx="12" cy="7.8" r="0.4" /></Icone>, pagina: () => <Sobre /> },
-  { id: "cadastros", rotulo: "Cadastros", icone: <Icone><path d="M5 7h14M5 12h14M5 17h14" /></Icone>, pagina: () => <Cadastros mesAtual={mesAtual} /> },
 ];
 
 function Aplicativo() {

@@ -13,6 +13,7 @@ export function criarConsultasController(servico: FinancasService) {
     resumoDoMes: (requisicao: FastifyRequest) => servico.resumoDoMes(lerMes(requisicao)),
     faturasPorConta: (requisicao: FastifyRequest) => servico.faturasPorConta(lerMes(requisicao)),
     gastosPorCategoria: (requisicao: FastifyRequest) => servico.gastosPorCategoria(lerMes(requisicao)),
+    orcamentos: (requisicao: FastifyRequest) => servico.statusDosOrcamentos(lerMes(requisicao)),
     saude: (requisicao: FastifyRequest) => servico.saudeFinanceira(lerMes(requisicao)),
     sugestoes: (requisicao: FastifyRequest) => servico.sugestoes(lerMes(requisicao)),
     agravantes: (requisicao: FastifyRequest) => servico.agravantes(lerMes(requisicao)),

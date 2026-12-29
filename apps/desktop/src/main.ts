@@ -1,9 +1,10 @@
+import { writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { iniciarApi, type ApiEmExecucao } from "@financas/api";
 import { executarManutencao } from "@financas/core/manutencao";
 import { caminhoPadraoDoBanco } from "@financas/core/sqlite";
-import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell } from "electron";
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, session, shell } from "electron";
 import { baixarPacote, verificarAtualizacao } from "./atualizacao";
 import { iniciarMonitorDeAlertas } from "./monitor-de-alertas";
 import { atualizarConfiguracaoDoPainel, lerConfiguracaoDoPainel } from "./painel-config";
@@ -91,15 +92,28 @@ function registrarIntegracoes(origemPermitida: () => string | undefined): void {
   comando("integracoes:remover-extensao", removerExtensao);
   comando("integracoes:painel-configuracao", lerConfiguracaoDoPainel);
   comando("integracoes:painel-atualizar", (mudancas) => atualizarConfiguracaoDoPainel(mudancas));
-  comando("app:verificar-atualizacao", () => verificarAtualizacao(app.getVersion()));
+  // Quem usa o AppImage troca o arquivo à mão: o "Baixar e instalar" é só para a versão instalada pelo .deb.
+  const instaladoPorDeb = !process.env.APPIMAGE;
+  comando("app:verificar-atualizacao", async () => {
+    const resultado = await verificarAtualizacao(app.getVersion());
+    return instaladoPorDeb ? resultado : { ...resultado, pacote: null, somas: null };
+  });
   // A tela não manda endereço nenhum: o app consulta o release de novo, baixa, confere a soma e entrega ao instalador do sistema.
   comando("app:atualizar", async () => {
     const resultado = await verificarAtualizacao(app.getVersion());
-    if (!resultado.disponivel || !resultado.pacote || !resultado.somas) throw new Error("Não há atualização para instalar de dentro do app");
+    if (!instaladoPorDeb || !resultado.disponivel || !resultado.pacote || !resultado.somas) throw new Error("Não há atualização para instalar de dentro do app");
     const caminho = await baixarPacote(resultado.pacote, resultado.somas, join(homedir(), ".cache/prumo/atualizacoes"));
     const erro = await shell.openPath(caminho);
     if (erro) throw new Error(`Não foi possível abrir o instalador: ${erro}`);
     return { versao: resultado.ultimaVersao };
+  });
+  // Salva a tela atual como PDF no lugar que a pessoa escolher. O nome sugerido só aceita um mês, nada vindo da tela vira caminho.
+  comando("app:salvar-pdf", async (mes) => {
+    if (typeof mes !== "string" || !/^\d{4}-(0[1-9]|1[0-2])$/.test(mes) || !janela) throw new Error("Pedido inválido");
+    const escolha = await dialog.showSaveDialog(janela, { defaultPath: join(app.getPath("documents"), `prumo-${mes}.pdf`), filters: [{ name: "PDF", extensions: ["pdf"] }] });
+    if (escolha.canceled || !escolha.filePath) return { salvo: false };
+    await writeFile(escolha.filePath, await janela.webContents.printToPDF({ printBackground: true, pageSize: "A4" }));
+    return { salvo: true };
   });
   comando("alertas:verificar", () => alertas?.verificar());
   comando("app:cadastro-pendente", () => {

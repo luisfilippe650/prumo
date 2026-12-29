@@ -67,3 +67,25 @@ describe("agravantes", () => {
     expect(resultado.categorias).toEqual([]);
   });
 });
+
+describe("orçamento por categoria", () => {
+  it("compara o gasto do mês com o limite e marca o nível", () => {
+    compra("Supermercado", 25000, "2026-12", 1, mercado);
+    compra("Show", 8500, "2026-12", 1, lazer);
+    servico.definirOrcamento(mercado, 50000);
+    servico.definirOrcamento(lazer, 10000);
+    expect(servico.statusDosOrcamentos("2026-12")).toEqual([
+      { categoriaId: lazer, nome: "Lazer", limiteCentavos: 10000, gastoCentavos: 8500, percentual: 85, restanteCentavos: 1500, nivel: "perto" },
+      { categoriaId: mercado, nome: "Mercado", limiteCentavos: 50000, gastoCentavos: 25000, percentual: 50, restanteCentavos: 25000, nivel: "ok" },
+    ]);
+    compra("Cinema", 3000, "2026-12", 1, lazer);
+    expect(servico.statusDosOrcamentos("2026-12")[0]).toMatchObject({ nome: "Lazer", percentual: 115, nivel: "estourado", restanteCentavos: -1500 });
+  });
+
+  it("tira o limite com null, recusa categoria inexistente e ignora categoria sem limite", () => {
+    servico.definirOrcamento(lazer, 10000);
+    expect(servico.definirOrcamento(lazer, null)).toEqual({});
+    expect(servico.statusDosOrcamentos("2026-12")).toEqual([]);
+    expect(() => servico.definirOrcamento(999, 100)).toThrow("Categoria não encontrada");
+  });
+});

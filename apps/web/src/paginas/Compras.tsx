@@ -1,9 +1,10 @@
-import type { ParcelaDeCompra } from "@financas/core";
+import { somarMeses, type ParcelaDeCompra } from "@financas/core";
 import { useState, type ReactNode } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { usarVisoes } from "../api/usar-visoes";
 import { Aviso, Carregamento, Titulo, Vazio } from "../componentes/basicos";
+import { ImportarExtrato } from "../componentes/ImportarExtrato";
 import { BarraDeVisoes } from "../componentes/BarraDeVisoes";
 import { formatarMes, formatarReais } from "../formatacao";
 import { filtrarEOrdenar, proximaOrdem, type ColunaDefinida } from "../visoes";
@@ -20,6 +21,14 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
     pagamentos: await api.listarPagamentos(),
   }));
   const [problema, setProblema] = useState<string>();
+  const [aviso, setAviso] = useState<string>();
+
+  /** Vira um gasto fixo mensal a partir do mês seguinte, mantendo a categoria da compra. */
+  async function repetirTodoMes(p: ParcelaDeCompra) {
+    const categoria = p.categoria ? (await api.listarCategorias()).find((c) => c.nome === p.categoria) : undefined;
+    await api.criarLancamentoFixo({ nome: p.descricao, tipo: "gasto", valorCentavos: p.valorParcelaCentavos, mesInicio: somarMeses(mesAtual, 1), mesFim: null, categoriaId: categoria?.id ?? null });
+    setAviso(t("“{nome}” será repetida todo mês a partir do mês que vem. Veja em Cadastros.", { nome: p.descricao }));
+  }
 
   const pagamentoDoMes = (compraId: number) => dados?.pagamentos.find((x) => x.origem === "compra" && x.origemId === compraId && x.mes === mesAtual);
   const colunas: Array<ColunaDefinida<ParcelaDeCompra>> = [
@@ -37,6 +46,7 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
   async function executar(acao: () => Promise<unknown>) {
     try {
       setProblema(undefined);
+      setAviso(undefined);
       await acao();
       await recarregar();
     } catch (e) {
@@ -50,6 +60,7 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
     <>
       <Titulo>{t("Compras parceladas")}</Titulo>
       {problema && <Aviso>{problema}</Aviso>}
+      {aviso && <p className="ajuda" role="status">{aviso}</p>}
       <Carregamento carregando={carregando} erro={erro}>
         {dados &&
           (dados.parcelas.length === 0 ? (
@@ -94,7 +105,8 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
                       return (
                         <tr key={p.compraId}>
                           {visoes.visao.colunas.map((id) => <td key={id}>{celulas[id]}</td>)}
-                          <td>
+                          <td className="acoes-da-linha">
+                            <button className="link-discreto" onClick={() => executar(() => repetirTodoMes(p))}>{t("Repetir todo mês")}</button>
                             <button className="link-perigo" onClick={() => confirm(t("Apagar \"{nome}\"? Isso apaga também o valor a receber ligado a ela.", { nome: p.descricao })) && executar(() => api.removerCompra(p.compraId))}>{t("Apagar")}</button>
                           </td>
                         </tr>
@@ -107,6 +119,7 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
             </>
           ))}
       </Carregamento>
+      <ImportarExtrato aoImportar={() => void recarregar()} />
     </>
   );
 }

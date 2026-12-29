@@ -34,8 +34,19 @@ describe("alertas de gasto", () => {
     expect(alertasPendentes(situacao(null, -1), { ...ligado, avisarSobraNegativa: false }, [], "pt")).toEqual([]);
   });
 
+  it("avisa quando uma categoria chega perto ou passa do orçamento, uma vez por nível", () => {
+    const com = (percentual: number) => ({ ...situacao(null), orcamentos: [{ categoriaId: 7, nome: "Lazer", percentual }] });
+    expect(alertasPendentes(com(50), ligado, [], "pt")).toEqual([]);
+    const [perto] = alertasPendentes(com(85), ligado, [], "pt");
+    expect(perto.texto).toBe("Lazer já usou 85% do limite do mês.");
+    expect(alertasPendentes(com(90), ligado, perto.marcar, "pt")).toEqual([]);
+    const [estourou] = alertasPendentes(com(120), ligado, perto.marcar, "pt");
+    expect(estourou.texto).toBe("Lazer passou do limite do mês (120%).");
+    expect(alertasPendentes(com(120), { ...ligado, avisarOrcamento: false }, [], "pt")).toEqual([]);
+  });
+
   it("valida a configuração guardada", () => {
     expect(validarAlertas(null)).toEqual(ALERTAS_PADRAO);
-    expect(validarAlertas({ ligado: true, avisarEm: [100, 55, 70, 70], avisarSobraNegativa: "sim" })).toEqual({ ligado: true, avisarEm: [70, 100], avisarSobraNegativa: true });
+    expect(validarAlertas({ ligado: true, avisarEm: [100, 55, 70, 70], avisarSobraNegativa: "sim" })).toEqual({ ligado: true, avisarEm: [70, 100], avisarSobraNegativa: true, avisarOrcamento: true });
   });
 });

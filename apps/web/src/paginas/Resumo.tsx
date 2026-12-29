@@ -3,6 +3,7 @@ import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Aviso, Carregamento, Titulo } from "../componentes/basicos";
 import { CartoesDoMes } from "../componentes/CartoesDoMes";
+import { OrcamentosDoMes } from "../componentes/OrcamentosDoMes";
 import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
 import { formatarReais } from "../formatacao";
 import { t } from "../i18n";
@@ -13,7 +14,7 @@ export function Resumo({ mesAtual }: { mesAtual: string }) {
 
   return (
     <>
-      <Titulo acao={<NavegacaoDeMes mes={mes} aoMudar={setMes} />}>{t("Resumo do mês")}</Titulo>
+      <Titulo acao={<><NavegacaoDeMes mes={mes} aoMudar={setMes} /><BotaoDePdf mes={mes} /></>}>{t("Resumo do mês")}</Titulo>
       <Carregamento carregando={carregando} erro={erro}>
         {resumo && (
           <>
@@ -34,6 +35,7 @@ export function Resumo({ mesAtual }: { mesAtual: string }) {
               <Linha rotulo={t("Gastos fixos")} valor={-resumo.gastosFixos} />
             </dl>
             <CartoesDoMes mes={mes} />
+            <OrcamentosDoMes mes={mes} />
           </>
         )}
       </Carregamento>
@@ -47,5 +49,25 @@ function Linha({ rotulo, valor }: { rotulo: string; valor: number }) {
       <dt>{rotulo}</dt>
       <dd className={valor < 0 ? "negativo" : undefined}>{formatarReais(valor)}</dd>
     </div>
+  );
+}
+
+/** No app desktop salva o resumo como PDF (A4); no navegador abre a impressão. */
+function BotaoDePdf({ mes }: { mes: string }) {
+  const [erro, setErro] = useState<string>();
+  async function salvar() {
+    setErro(undefined);
+    try {
+      if (window.financasApp) await window.financasApp.salvarPdf(mes);
+      else window.print();
+    } catch (e) {
+      setErro((e as Error).message);
+    }
+  }
+  return (
+    <>
+      <button className="secundario" onClick={() => void salvar()}>{t("Salvar em PDF")}</button>
+      {erro && <small role="alert" className="negativo">{erro}</small>}
+    </>
   );
 }

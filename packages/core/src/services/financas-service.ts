@@ -13,6 +13,7 @@ import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcel
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
 import { agravantes, saudeFinanceira, type Agravantes, type SaudeFinanceira } from "./saude";
 import { sugestoes, type Sugestao } from "./sugestoes";
+import { CHAVE_DOS_ORCAMENTOS, statusDosOrcamentos, type Orcamentos, type StatusDoOrcamento } from "./orcamentos";
 import { simular, type Simulacao } from "./simulacao";
 
 export interface ParcelaDeCompra {
@@ -133,6 +134,23 @@ export class FinancasService {
   simularMudanca(entrada: EntradaDeSimulacao): Simulacao {
     const mesInicial = entrada.mesInicial ?? this.mesAtual();
     return simular(this.carregarDados(), entrada.mudanca, mesInicial, entrada.quantidade, this.mesAtual());
+  }
+
+  listarOrcamentos(): Orcamentos {
+    return (this.obterPreferencia(CHAVE_DOS_ORCAMENTOS) as Orcamentos | null) ?? {};
+  }
+
+  /** Define o limite mensal de uma categoria; `null` tira o limite. */
+  definirOrcamento(categoriaId: number, valorCentavos: Centavos | null): Orcamentos {
+    this.exigir(this.repos.categorias.buscar(categoriaId), "Categoria não encontrada");
+    const { [String(categoriaId)]: _removido, ...resto } = this.listarOrcamentos();
+    const novos = valorCentavos === null ? resto : { ...resto, [String(categoriaId)]: valorCentavos };
+    this.salvarPreferencia(CHAVE_DOS_ORCAMENTOS, novos);
+    return novos;
+  }
+
+  statusDosOrcamentos(mes: Mes): StatusDoOrcamento[] {
+    return statusDosOrcamentos(this.listarOrcamentos(), this.repos.categorias.listar(), this.gastosPorCategoria(mes));
   }
 
   // ---- Cadastros que mexem em dinheiro ----

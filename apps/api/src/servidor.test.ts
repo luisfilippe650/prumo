@@ -185,3 +185,17 @@ describe("tela servida pela API", () => {
     }
   });
 });
+
+describe("orçamentos", () => {
+  it("define o limite de uma categoria e mostra o status do mês", async () => {
+    await requisitar("POST", "/categorias", { nome: "Lazer" });
+    await requisitar("POST", "/compras", { contaId: 1, categoriaId: 1, descricao: "Cinema", valorParcelaCentavos: 8000, totalParcelas: 1, primeiroMes: "2026-12" });
+    expect((await requisitar("PUT", "/categorias/1/orcamento", { valorCentavos: 10000 })).statusCode).toBe(200);
+    expect((await requisitar("GET", "/orcamentos")).json()).toEqual({ "1": 10000 });
+    expect((await requisitar("GET", "/orcamentos/2026-12")).json()).toEqual([
+      { categoriaId: 1, nome: "Lazer", limiteCentavos: 10000, gastoCentavos: 8000, percentual: 80, restanteCentavos: 2000, nivel: "perto" },
+    ]);
+    expect((await requisitar("PUT", "/categorias/1/orcamento", { valorCentavos: -5 })).statusCode).toBe(400);
+    expect((await requisitar("PUT", "/categorias/99/orcamento", { valorCentavos: 100 })).statusCode).toBe(404);
+  });
+});

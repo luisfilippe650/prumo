@@ -11,6 +11,8 @@ export const novaContaSchema = z.object({
   diaVencimento: z.number().int().min(1).max(31),
 });
 
+export const definirOrcamentoSchema = z.object({ valorCentavos: centavos.nullable() });
+
 export const novaCategoriaSchema = z.object({ nome: texto });
 
 export const novaMetaSchema = z.object({

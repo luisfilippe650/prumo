@@ -9,6 +9,7 @@ import {
   novoRecebivelSchema,
   saldoInicialSchema,
   valorDePreferenciaSchema,
+  definirOrcamentoSchema,
   type FinancasService,
 } from "@financas/core";
 import type { FastifyRequest } from "fastify";
@@ -35,6 +36,9 @@ export function criarCadastrosController(servico: FinancasService) {
     criarMeta: (req: FastifyRequest) => servico.criarMeta(novaMetaSchema.parse(req.body)),
     guardarNaMeta: (req: FastifyRequest) => servico.guardarNaMeta(lerId(req), guardarNaMetaSchema.parse(req.body)),
     removerMeta: (req: FastifyRequest) => servico.removerMeta(lerId(req)),
+
+    listarOrcamentos: () => servico.listarOrcamentos(),
+    definirOrcamento: (req: FastifyRequest) => servico.definirOrcamento(lerId(req), definirOrcamentoSchema.parse(req.body).valorCentavos),
 
     listarLancamentosFixos: () => servico.listarLancamentosFixos(),
     criarLancamentoFixo: (req: FastifyRequest) => servico.criarLancamentoFixo(novoLancamentoFixoSchema.parse(req.body)),

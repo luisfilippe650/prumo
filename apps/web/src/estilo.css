@@ -314,3 +314,22 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 .detalhe-do-mes .linhas { box-shadow: none; }
 .seletor-de-graficos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; padding: 14px 18px; margin-bottom: 8px; }
 .grafico-area-preenchida { fill: color-mix(in srgb, var(--azul) 18%, transparent); stroke: none; }
+
+/* Orçamento por categoria */
+.barra-preenchimento.perto { background: #ff9f0a; }
+.barra-preenchimento.estourado { background: var(--negativo); }
+.orcamentos li { display: grid; grid-template-columns: 130px 1fr 52px; align-items: center; gap: 8px 16px; padding: 14px 18px; }
+.orcamentos .barra-valor { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.orcamentos .barra-detalhe { grid-column: 1 / -1; margin: 0; padding: 0; color: var(--texto-suave); font-size: 13px; }
+.limite-da-categoria { display: flex; align-items: center; gap: 8px; margin-left: auto; margin-right: 14px; }
+.limite-da-categoria input { width: 130px; color: var(--texto); padding: 6px 10px; border: 1px solid transparent; border-radius: 10px; background: var(--campo); }
+
+/* Importar extrato */
+.importar-extrato { margin-top: 36px; }
+.importar-extrato input[type="file"] { margin: 6px 0 14px; color: var(--texto-suave); font: inherit; font-size: 14px; }
+.importar-extrato input[type="file"]::file-selector-button { margin-right: 14px; padding: 9px 20px; border: 0; border-radius: 980px; background: var(--selecao); color: var(--texto); font: inherit; font-weight: 500; cursor: pointer; }
+.importar-extrato input[type="file"]::file-selector-button:hover { filter: brightness(0.95); }
+.importar-extrato input[type="file"]:focus-visible { outline: 2px solid var(--azul); outline-offset: 4px; border-radius: 980px; }
+.importar-extrato .grupo { margin: 12px 0; max-height: 420px; overflow-y: auto; }
+.linha-apagada td { color: var(--texto-suave); }
+.acoes-da-linha { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }

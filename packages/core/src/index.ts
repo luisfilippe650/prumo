@@ -11,6 +11,8 @@ export * from "./services/faturas-por-conta";
 export * from "./services/gastos-por-categoria";
 export * from "./services/metas";
 export * from "./services/saude";
+export * from "./services/orcamentos";
+export * from "./services/extrato";
 export * from "./services/sugestoes";
 export type * from "./services/painel";
 export * from "./services/simulacao";

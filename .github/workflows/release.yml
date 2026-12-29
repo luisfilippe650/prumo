@@ -30,12 +30,12 @@ jobs:
           fi
       - name: Conferir tipos e rodar testes
         run: pnpm -r typecheck && pnpm -r test
-      - name: Gerar o .deb
-        run: pnpm pacote
+      - name: Gerar o .deb e o AppImage
+        run: pnpm pacote && pnpm pacote:appimage
       - name: Gerar as somas de verificação
         working-directory: release
-        run: sha256sum *.deb > SHA256SUMS
+        run: sha256sum *.deb *.AppImage > SHA256SUMS
       - name: Publicar o release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${GITHUB_REF_NAME}" release/*.deb release/SHA256SUMS --title "Prumo ${GITHUB_REF_NAME}" --generate-notes
+        run: gh release create "${GITHUB_REF_NAME}" release/*.deb release/*.AppImage release/SHA256SUMS --title "Prumo ${GITHUB_REF_NAME}" --generate-notes

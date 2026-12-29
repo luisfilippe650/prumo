@@ -176,11 +176,12 @@ interface ConfiguracaoDeAlertas {
   ligado: boolean;
   avisarEm: number[];
   avisarSobraNegativa: boolean;
+  avisarOrcamento: boolean;
 }
 
 const CHAVE_DOS_ALERTAS = "alertas";
 const LIMITES = [70, 80, 90, 100];
-const ALERTAS_PADRAO: ConfiguracaoDeAlertas = { ligado: false, avisarEm: [80, 100], avisarSobraNegativa: true };
+const ALERTAS_PADRAO: ConfiguracaoDeAlertas = { ligado: false, avisarEm: [80, 100], avisarSobraNegativa: true, avisarOrcamento: true };
 
 /** Avisos do sistema quando os gastos passam de uma parte da renda. Desligados por padrão. */
 function AlertasDeGasto() {
@@ -233,6 +234,10 @@ function AlertasDeGasto() {
             <label className="caixa-de-marcar">
               <input type="checkbox" checked={configuracao.avisarSobraNegativa} onChange={(e) => void mudar({ avisarSobraNegativa: e.target.checked })} />
               {t("Avisar quando o mês ficar no vermelho")}
+            </label>
+            <label className="caixa-de-marcar">
+              <input type="checkbox" checked={configuracao.avisarOrcamento} onChange={(e) => void mudar({ avisarOrcamento: e.target.checked })} />
+              {t("Avisar quando uma categoria chegar perto do limite do orçamento")}
             </label>
           </>
         )}

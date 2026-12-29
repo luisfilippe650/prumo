@@ -73,6 +73,16 @@ export function registrarConsultas(servidor: McpServer, servico: FinancasService
   );
 
   servidor.registerTool(
+    "orcamentos_do_mes",
+    {
+      description: `Mostra o limite mensal de cada categoria que tem orçamento, quanto já foi gasto, o percentual e o nível (ok, perto ou estourado). ${AVISO_CENTAVOS}`,
+      inputSchema: { mes: mesSchema.describe("Mês no formato AAAA-MM") },
+      annotations: SOMENTE_LEITURA,
+    },
+    comTratamentoDeErro(({ mes }) => respostaComDados(servico.statusDosOrcamentos(mes))),
+  );
+
+  servidor.registerTool(
     "o_que_pesou",
     {
       description: `Mostra o que fez um mês pesar mais que o costume: compara com a média dos 3 meses anteriores e lista categorias e cartões que passaram da média, compras novas e as maiores parcelas. ${AVISO_CENTAVOS}`,

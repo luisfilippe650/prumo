@@ -17,6 +17,7 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
   const { dados, carregando, erro, recarregar } = usarDados(async () => ({
     contas: await api.listarContas(),
     categorias: await api.listarCategorias(),
+    orcamentos: await api.listarOrcamentos(),
     lancamentos: await api.listarLancamentosFixos(),
     saldo: await api.obterSaldoInicial(),
   }));
@@ -92,7 +93,11 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
               <ul className="lista">
                 {dados.categorias.map((c) => (
                   <li key={c.id}>
-                    <span>{c.nome}</span>
+                    <span>
+                      {c.nome}
+                      {dados.orcamentos[c.id] > 0 && <small>{t("Limite de {valor} por mês", { valor: formatarReais(dados.orcamentos[c.id]) })}</small>}
+                    </span>
+                    <LimiteDaCategoria limiteAtual={dados.orcamentos[c.id]} aoDefinir={(valor) => executar(() => api.definirOrcamento(c.id, valor))} />
                     <button className="link-perigo" onClick={() => executar(() => api.removerCategoria(c.id))}>{t("Apagar")}</button>
                   </li>
                 ))}
@@ -142,7 +147,7 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
             </form>
 
             <h2>{t("Exportar")}</h2>
-            <p className="ajuda">{t("Planilhas CSV abrem no Excel e no LibreOffice. Para um PDF, use “Imprimir” e escolha salvar como PDF.")}</p>
+            <p className="ajuda">{t("Planilhas CSV abrem no Excel e no LibreOffice. Para um PDF do mês, use “Salvar em PDF” no Resumo.")}</p>
             <div className="acoes-de-exportar">
               {EXPORTACOES.map(([tipo, rotulo]) => (
                 <button key={tipo} className="secundario" onClick={() => executar(async () => baixar(await montarExportacao(tipo, dataDeHoje())))}>{t(rotulo)}</button>
@@ -153,5 +158,27 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
         )}
       </Carregamento>
     </>
+  );
+}
+
+/** Define ou tira o limite mensal de uma categoria. O valor é digitado em reais, do jeito do idioma. */
+function LimiteDaCategoria({ limiteAtual, aoDefinir }: { limiteAtual: number | undefined; aoDefinir: (valorCentavos: number | null) => void }) {
+  const [digitado, setDigitado] = useState("");
+  const valor = reaisParaCentavos(digitado);
+  return (
+    <form
+      className="limite-da-categoria"
+      onSubmit={(evento) => {
+        evento.preventDefault();
+        if (valor !== null && valor > 0) {
+          aoDefinir(valor);
+          setDigitado("");
+        }
+      }}
+    >
+      <input value={digitado} onChange={(e) => setDigitado(e.target.value)} placeholder={t("Limite mensal")} aria-label={t("Limite mensal")} inputMode="decimal" />
+      <button className="secundario" type="submit" disabled={valor === null || valor <= 0}>{t("Definir")}</button>
+      {limiteAtual !== undefined && limiteAtual > 0 && <button className="link-discreto" type="button" onClick={() => aoDefinir(null)}>{t("Tirar limite")}</button>}
+    </form>
   );
 }

@@ -6,6 +6,7 @@
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
     "pacote": "pnpm --filter @financas/web build && pnpm --filter @financas/mcp build && pnpm --filter financas pacote",
+    "pacote:appimage": "pnpm --filter @financas/web build && pnpm --filter @financas/mcp build && pnpm --filter financas pacote:appimage",
     "instalar": "./scripts/instalar.sh",
     "testar-instalacao": "./scripts/testar-instalacao.sh"
   },

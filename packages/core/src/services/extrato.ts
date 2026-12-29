@@ -1,0 +1,119 @@
+import type { Centavos } from "../dominio/tipos";
+
+/** Uma linha de extrato ou fatura. Negativo é dinheiro que saiu, positivo é dinheiro que entrou. */
+export interface LinhaDeExtrato {
+  /** AAAA-MM-DD */
+  data: string;
+  descricao: string;
+  valorCentavos: Centavos;
+}
+
+const MAXIMO_DE_LINHAS = 5000;
+
+/** Lê um extrato em OFX ou CSV (decide pelo conteúdo). Devolve [] se não reconhecer nada. */
+export function lerExtrato(conteudo: string): LinhaDeExtrato[] {
+  const texto = conteudo.replace(/^\uFEFF/, "");
+  const linhas = /<STMTTRN>/i.test(texto) ? lerOfx(texto) : lerCsv(texto);
+  return linhas.slice(0, MAXIMO_DE_LINHAS);
+}
+
+/** "1.234,56", "1,234.56", "-59,9", "R$ 10,00", "(25,00)" → centavos. null se não for número. */
+export function valorParaCentavos(bruto: string): Centavos | null {
+  let texto = bruto.replace(/R\$|\s/g, "");
+  let negativo = false;
+  if (/^\(.*\)$/.test(texto)) {
+    negativo = true;
+    texto = texto.slice(1, -1);
+  }
+  if (texto.startsWith("-")) {
+    negativo = !negativo;
+    texto = texto.slice(1);
+  } else if (texto.startsWith("+")) texto = texto.slice(1);
+  if (!/^[\d.,]+$/.test(texto) || !/\d/.test(texto)) return null;
+
+  const posicaoDoDecimal = Math.max(texto.lastIndexOf("."), texto.lastIndexOf(","));
+  // "1.234" ou "1,234.567" só com um tipo de separador e grupos de três dígitos é milhar; fora isso o último separador marca os centavos.
+  const ehMilhar = /^\d{1,3}([.,]\d{3})+$/.test(texto) && new Set(texto.match(/[.,]/g)).size === 1;
+  const semCentavos = posicaoDoDecimal === -1 || ehMilhar;
+  const inteiro = (semCentavos ? texto : texto.slice(0, posicaoDoDecimal)).replace(/[.,]/g, "");
+  const decimal = semCentavos ? "" : texto.slice(posicaoDoDecimal + 1);
+  if (decimal.length > 2) return null;
+  const centavos = Number(inteiro) * 100 + Number(decimal.padEnd(2, "0"));
+  return negativo ? -centavos : centavos;
+}
+
+function dataParaIso(bruta: string): string | null {
+  const texto = bruta.trim();
+  let partes = /^(\d{4})-(\d{2})-(\d{2})/.exec(texto);
+  if (partes) return dataValida(partes[1], partes[2], partes[3]);
+  partes = /^(\d{2})[/.-](\d{2})[/.-](\d{4})/.exec(texto);
+  if (partes) return dataValida(partes[3], partes[2], partes[1]);
+  partes = /^(\d{4})(\d{2})(\d{2})/.exec(texto);
+  return partes ? dataValida(partes[1], partes[2], partes[3]) : null;
+}
+
+function dataValida(ano: string, mes: string, dia: string): string | null {
+  return Number(mes) >= 1 && Number(mes) <= 12 && Number(dia) >= 1 && Number(dia) <= 31 ? `${ano}-${mes}-${dia}` : null;
+}
+
+function lerOfx(texto: string): LinhaDeExtrato[] {
+  const campo = (bloco: string, nome: string) => new RegExp(`<${nome}>([^<\\r\\n]*)`, "i").exec(bloco)?.[1].trim();
+  const resultado: LinhaDeExtrato[] = [];
+  for (const bloco of texto.split(/<STMTTRN>/i).slice(1)) {
+    const data = dataParaIso(campo(bloco, "DTPOSTED") ?? "");
+    const valorCentavos = valorParaCentavos(campo(bloco, "TRNAMT") ?? "");
+    const descricao = limparDescricao(campo(bloco, "MEMO") || campo(bloco, "NAME") || "");
+    if (data && valorCentavos !== null && valorCentavos !== 0 && descricao) resultado.push({ data, descricao, valorCentavos });
+  }
+  return resultado;
+}
+
+function dividirLinhaCsv(linha: string, separador: string): string[] {
+  const celulas: string[] = [];
+  let atual = "";
+  let entreAspas = false;
+  for (let i = 0; i < linha.length; i++) {
+    const c = linha[i];
+    if (c === '"') {
+      if (entreAspas && linha[i + 1] === '"') {
+        atual += '"';
+        i++;
+      } else entreAspas = !entreAspas;
+    } else if (c === separador && !entreAspas) {
+      celulas.push(atual);
+      atual = "";
+    } else atual += c;
+  }
+  celulas.push(atual);
+  return celulas.map((c) => c.trim());
+}
+
+const NOMES_DA_DATA = ["data", "date", "dt"];
+const NOMES_DA_DESCRICAO = ["descricao", "descrição", "historico", "histórico", "lancamento", "lançamento", "description", "memo", "estabelecimento", "title"];
+const NOMES_DO_VALOR = ["valor", "amount", "value", "quantia"];
+
+function lerCsv(texto: string): LinhaDeExtrato[] {
+  const linhas = texto.split(/\r?\n/).filter((l) => l.trim() !== "");
+  const cabecalho = linhas[0];
+  if (!cabecalho) return [];
+  const separador = [";", "\t", ","].map((s) => [s, cabecalho.split(s).length] as const).sort((a, b) => b[1] - a[1])[0][0];
+  const nomes = dividirLinhaCsv(cabecalho, separador).map((n) => n.toLowerCase());
+  const achar = (candidatos: string[]) => nomes.findIndex((n) => candidatos.some((c) => n === c || n.startsWith(c)));
+  const [iData, iDescricao, iValor] = [achar(NOMES_DA_DATA), achar(NOMES_DA_DESCRICAO), achar(NOMES_DO_VALOR)];
+  if (iData < 0 || iDescricao < 0 || iValor < 0) return [];
+
+  const resultado: LinhaDeExtrato[] = [];
+  for (const linha of linhas.slice(1)) {
+    const celulas = dividirLinhaCsv(linha, separador);
+    const data = dataParaIso(celulas[iData] ?? "");
+    const valorCentavos = valorParaCentavos(celulas[iValor] ?? "");
+    const descricao = limparDescricao(celulas[iDescricao] ?? "");
+    if (data && valorCentavos !== null && valorCentavos !== 0 && descricao) resultado.push({ data, descricao, valorCentavos });
+  }
+  return resultado;
+}
+
+/** Tira espaços repetidos e corta no tamanho que o app aceita para uma descrição. */
+function limparDescricao(texto: string): string {
+  return texto.replace(/\s+/g, " ").trim().slice(0, 120);
+}
