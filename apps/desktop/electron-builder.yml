@@ -29,6 +29,13 @@ linux:
       Comment: Finanças pessoais, sempre no prumo
       Categories: Office;Finance;
       StartupWMClass: Prumo
+      # Clique com o botão direito no ícone do Prumo: "Novo gasto" abre só o formulário.
+      Actions: NovoGasto;
+    desktopActions:
+      NovoGasto:
+        Name: Novo gasto
+        "Name[en]": New expense
+        Exec: prumo --novo-rapido
 appImage:
   artifactName: prumo_${version}_x86_64.AppImage
 deb:

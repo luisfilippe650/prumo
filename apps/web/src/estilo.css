@@ -333,3 +333,8 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 .importar-extrato .grupo { margin: 12px 0; max-height: 420px; overflow-y: auto; }
 .linha-apagada td { color: var(--texto-suave); }
 .acoes-da-linha { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+/* Janela pequena do "Adicionar gasto": o formulário ocupa a janela inteira, sem o fundo desfocado. */
+.janelinha .fundo-da-folha { padding: 0; align-items: stretch; background: var(--fundo); backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
+.janelinha .folha-campos { grid-template-columns: 1fr 1fr; }
+.janelinha .folha { max-width: none; max-height: none; height: 100%; border-radius: 0; box-shadow: none; animation: none; background: var(--fundo); }

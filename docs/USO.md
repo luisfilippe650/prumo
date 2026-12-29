@@ -90,6 +90,12 @@ As mesmas opções existem no **Gerenciador de Extensões** do Ubuntu (botão de
 
 Em qualquer tela, **Ctrl+N** (ou o botão **Novo**) abre o cadastro de uma compra com quatro campos: descrição, valor da parcela, número de parcelas e conta. O resto fica em "Mais opções" (categoria, primeiro mês, divisão com outra pessoa). O Prumo lembra a última conta usada e **mostra o impacto no mês antes de você salvar**. Logo depois de salvar, "Desfazer" apaga o cadastro.
 
+### Cadastro rápido sem abrir o app
+
+Fora do app, o cadastro abre numa **janela pequena, só com o formulário**: pelo atalho **Adicionar gasto** do painel do GNOME, pelo clique com o botão direito no ícone do Prumo (**Novo gasto**) ou pelo comando `prumo --novo-rapido`. Ao cadastrar ou cancelar, a janelinha fecha; se o Prumo não estava aberto, ele encerra junto.
+
+Para ter um **atalho de teclado** em qualquer lugar: em Configurações do Ubuntu, Teclado, Atalhos personalizados, adicione o comando `prumo --novo-rapido` com a combinação que preferir (por exemplo, Super+G).
+
 ## Simular antes de decidir
 
 A simulação responde "e se?" sem gravar nada: trocar o valor de um gasto fixo, o valor de uma parcela ou incluir uma compra nova (com ou sem divisão). O resultado compara a sobra e o acumulado dos meses seguintes antes e depois. No app, a simulação aparece como o impacto mostrado no cadastro rápido; para as outras mudanças, use o Claude. Peça, por exemplo: "simule uma compra de 12 parcelas de 150 reais começando em janeiro".

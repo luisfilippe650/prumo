@@ -37,18 +37,20 @@ const LINKS_EXTERNOS_PERMITIDOS = ["https://github.com/luisfilippe650", "https:/
 
 let api: ApiEmExecucao | undefined;
 let janela: BrowserWindow | undefined;
+let janelinha: BrowserWindow | undefined;
 let alertas: ReturnType<typeof iniciarMonitorDeAlertas> | undefined;
 let encerrando = false;
 // "prumo --novo" (atalho do painel do GNOME) abre o app já com o cadastro rápido.
 let cadastroPendente = process.argv.includes("--novo");
 
-function criarJanela(emExecucao: ApiEmExecucao): BrowserWindow {
+/** A janela principal, ou a janelinha só com o formulário do "Adicionar gasto" (prumo --novo-rapido). */
+function criarJanela(emExecucao: ApiEmExecucao, pequena = false): BrowserWindow {
   const origem = `http://127.0.0.1:${emExecucao.porta}`;
+  const tamanho = pequena ? { width: 560, height: 400, minWidth: 480, minHeight: 360 } : { width: 1100, height: 760, minWidth: 880, minHeight: 600 };
   const nova = new BrowserWindow({
-    width: 1100,
-    height: 760,
-    minWidth: 880,
-    minHeight: 600,
+    ...tamanho,
+    autoHideMenuBar: true,
+    useContentSize: true,
     title: "Prumo",
     backgroundColor: nativeTheme.shouldUseDarkColors ? "#000000" : "#f5f5f7",
     show: false,
@@ -73,7 +75,7 @@ function criarJanela(emExecucao: ApiEmExecucao): BrowserWindow {
     if (new URL(url).origin !== origem) evento.preventDefault();
   });
   nova.once("ready-to-show", () => nova.show());
-  void nova.loadURL(`${origem}/`);
+  void nova.loadURL(pequena ? `${origem}/#/novo` : `${origem}/`);
   return nova;
 }
 
@@ -133,12 +135,34 @@ function protegerSessao(): void {
   });
 }
 
+function abrirJanelaPrincipal(): void {
+  if (!api) return;
+  if (janela) {
+    if (janela.isMinimized()) janela.restore();
+    janela.focus();
+    return;
+  }
+  janela = criarJanela(api);
+  janela.on("closed", () => (janela = undefined));
+}
+
+function abrirJanelinha(): void {
+  if (!api) return;
+  if (janelinha) {
+    janelinha.focus();
+    return;
+  }
+  janelinha = criarJanela(api, true);
+  janelinha.on("closed", () => (janelinha = undefined));
+}
+
 async function iniciar(): Promise<void> {
   protegerSessao();
   registrarIntegracoes(() => (api ? `http://127.0.0.1:${api.porta}` : undefined));
   Menu.setApplicationMenu(null);
   api = await iniciarApi({ caminhoDoBanco: caminhoPadraoDoBanco(), pastaDaTela });
-  janela = criarJanela(api);
+  if (process.argv.includes("--novo-rapido")) abrirJanelinha();
+  else abrirJanelaPrincipal();
   // O monitor fala com a nossa própria API, com o token da sessão.
   const { porta, token } = api;
   alertas = iniciarMonitorDeAlertas(async (caminho) => {
@@ -152,9 +176,14 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on("second-instance", (_evento, argumentos) => {
-    if (janela?.isMinimized()) janela.restore();
-    janela?.focus();
-    if (argumentos.includes("--novo")) janela?.webContents.send("app:novo-cadastro");
+    if (argumentos.includes("--novo-rapido")) return abrirJanelinha();
+    const jaEstavaAberta = janela !== undefined;
+    abrirJanelaPrincipal();
+    if (argumentos.includes("--novo")) {
+      // Janela recém-criada ainda não carregou: ela mesma pergunta se há cadastro pendente.
+      if (jaEstavaAberta) janela?.webContents.send("app:novo-cadastro");
+      else cadastroPendente = true;
+    }
   });
 
   // Fechar a janela encerra o app e a API junto. Nada fica rodando em segundo plano.

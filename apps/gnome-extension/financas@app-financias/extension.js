@@ -146,7 +146,7 @@ class Indicador extends PanelMenu.Button {
 
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         if (configuracao.adicaoRapida)
-            this.menu.addMenuItem(this._itemQueAbre(menuT.novoGasto, 'prumo --novo', menuT));
+            this.menu.addMenuItem(this._itemQueAbre(menuT.novoGasto, 'prumo --novo-rapido', menuT));
         this.menu.addMenuItem(this._itemQueAbre(menuT.abrir, 'prumo', menuT));
     }
 

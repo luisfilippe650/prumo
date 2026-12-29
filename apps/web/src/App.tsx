@@ -109,9 +109,24 @@ function Aplicativo() {
   );
 }
 
+/** A janela pequena do "Adicionar gasto" (prumo --novo-rapido): só o formulário, e a janela fecha ao salvar ou cancelar. */
+const ENDERECO_DA_JANELINHA = "#/novo";
+
+function JanelaDoCadastroRapido() {
+  usarIdioma();
+  useEffect(() => document.documentElement.classList.add("janelinha"), []);
+  const fechar = () => window.close();
+  const aoSalvar = () => {
+    void window.financasApp?.verificarAlertas();
+    fechar();
+  };
+  return <CadastroRapido mesAtual={mesAtual} aoFechar={fechar} aoSalvar={aoSalvar} />;
+}
+
 /** Na primeira abertura (sem saldo inicial) mostra as boas-vindas; depois, o app. */
 export function App() {
   usarIdioma();
+  if (window.location.hash === ENDERECO_DA_JANELINHA) return <JanelaDoCadastroRapido />;
   const { dados: saldo, carregando, erro, recarregar } = usarDados(() => api.obterSaldoInicial());
   if (carregando) return null;
   if (erro) return <p className="vazio" style={{ padding: 40 }}>{erro}</p>;
