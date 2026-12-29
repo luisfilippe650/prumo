@@ -21,6 +21,12 @@ export const novaMetaSchema = z.object({
   guardadoCentavos: z.number().int().min(0).default(0),
 });
 
+/** Nome de uma preferência de tela, por exemplo "compras.tabela". */
+export const chaveDePreferenciaSchema = z.string().regex(/^[a-z][a-z0-9_.]{0,39}$/, "Chave inválida");
+
+/** Qualquer JSON, desde que pequeno: são só colunas, filtros e nomes de visões. */
+export const valorDePreferenciaSchema = z.unknown().refine((valor) => JSON.stringify(valor ?? null).length <= 20_000, "Preferência grande demais");
+
 export const guardarNaMetaSchema = z.object({ valorCentavos: centavos });
 
 const categoriaOpcional = z.number().int().nullable().default(null);

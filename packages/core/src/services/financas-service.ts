@@ -255,6 +255,15 @@ export class FinancasService {
     return saldo;
   }
 
+  obterPreferencia(chave: string): unknown {
+    const texto = this.repos.configuracao.obterPreferencia(chave);
+    return texto === undefined ? null : JSON.parse(texto);
+  }
+
+  salvarPreferencia(chave: string, valor: unknown): void {
+    this.repos.configuracao.salvarPreferencia(chave, JSON.stringify(valor));
+  }
+
   // ---- Apoio interno ----
 
   private mesAtual(): Mes {

@@ -8,10 +8,11 @@ import {
   novoPagamentoSchema,
   novoRecebivelSchema,
   saldoInicialSchema,
+  valorDePreferenciaSchema,
   type FinancasService,
 } from "@financas/core";
 import type { FastifyRequest } from "fastify";
-import { lerId } from "../leitura-da-requisicao";
+import { lerChave, lerId } from "../leitura-da-requisicao";
 
 export function criarCadastrosController(servico: FinancasService) {
   return {
@@ -42,6 +43,9 @@ export function criarCadastrosController(servico: FinancasService) {
     listarRecebiveis: () => servico.listarRecebiveis(),
     cadastrarRecebivel: (req: FastifyRequest) => servico.cadastrarRecebivel(novoRecebivelSchema.parse(req.body)),
     removerRecebivel: (req: FastifyRequest) => servico.removerRecebivel(lerId(req)),
+
+    obterPreferencia: (req: FastifyRequest) => servico.obterPreferencia(lerChave(req)),
+    salvarPreferencia: (req: FastifyRequest) => servico.salvarPreferencia(lerChave(req), valorDePreferenciaSchema.parse(req.body)),
 
     obterSaldoInicial: () => servico.obterSaldoInicial(),
     definirSaldoInicial: (req: FastifyRequest) => servico.definirSaldoInicial(saldoInicialSchema.parse(req.body)),

@@ -1,7 +1,10 @@
-import type { SituacaoDoRecebivel } from "@financas/core";
+import type { RecebivelComParcelas, SituacaoDoRecebivel } from "@financas/core";
 import { useState, type FormEvent } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
+import { usarVisoes } from "../api/usar-visoes";
+import { BarraDeVisoes } from "../componentes/BarraDeVisoes";
+import { filtrarEOrdenar, type ColunaDefinida } from "../visoes";
 import { Aviso, Campo, Carregamento, Titulo, Vazio } from "../componentes/basicos";
 import { formatarMes, formatarReais, reaisParaCentavos } from "../formatacao";
 
@@ -19,6 +22,17 @@ export function Receber({ mesAtual }: { mesAtual: string }) {
     pagamentos: await api.listarPagamentos(),
   }));
   const [problema, setProblema] = useState<string>();
+
+  const colunas: Array<ColunaDefinida<RecebivelComParcelas>> = [
+    { id: "pessoa", titulo: "Pessoa", valor: (r) => r.pessoa },
+    { id: "descricao", titulo: "Descrição", valor: (r) => r.descricao },
+    { id: "parcela", titulo: "Valor da parcela", valor: (r) => r.valorParcelaCentavos, texto: (r) => formatarReais(r.valorParcelaCentavos) },
+    { id: "falta", titulo: "Falta receber", valor: (r) => r.situacaoGeral.faltaReceberCentavos, texto: (r) => formatarReais(r.situacaoGeral.faltaReceberCentavos) },
+    { id: "termina", titulo: "Termina em", valor: (r) => r.ultimoMes, texto: (r) => formatarMes(r.ultimoMes) },
+    { id: "situacao", titulo: "Situação", valor: (r) => r.situacaoGeral.situacao, texto: (r) => ROTULO_DA_SITUACAO[r.situacaoGeral.situacao] },
+  ];
+  const ids = colunas.map((c) => c.id);
+  const visoes = usarVisoes("receber.lista", ids, ids);
 
   async function executar(acao: () => Promise<unknown>) {
     try {
@@ -59,7 +73,8 @@ export function Receber({ mesAtual }: { mesAtual: string }) {
             {dados.recebiveis.length > 0 && (
               <p className="ajuda">Falta receber {formatarReais(dados.recebiveis.reduce((total, r) => total + r.situacaoGeral.faltaReceberCentavos, 0))} no total.</p>
             )}
-            {dados.recebiveis.map((r) => (
+            {dados.recebiveis.length > 0 && <BarraDeVisoes visoes={visoes} colunas={colunas} placeholderDoFiltro="Filtrar recebimentos" />}
+            {filtrarEOrdenar(dados.recebiveis, colunas, visoes.visao).map((r) => (
               <section className="cartao" key={r.id}>
                 <header>
                   <div>

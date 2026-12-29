@@ -21,7 +21,7 @@ beforeEach(async () => {
 });
 afterEach(() => app.close());
 
-const requisitar = (method: "GET" | "POST" | "DELETE", url: string, payload?: object) =>
+const requisitar = (method: "GET" | "POST" | "PUT" | "DELETE", url: string, payload?: object) =>
   app.inject({ method, url, headers: autorizado, payload });
 
 describe("autenticação", () => {
@@ -80,6 +80,15 @@ describe("categorias", () => {
     expect((await requisitar("GET", "/categorias")).json()).toEqual([{ id: 1, nome: "Moradia" }]);
     expect((await requisitar("DELETE", "/categorias/1")).statusCode).toBe(422);
     expect((await requisitar("POST", "/categorias", { nome: "moradia" })).statusCode).toBe(422);
+  });
+});
+
+describe("preferências de tela", () => {
+  it("guarda e devolve; sem nada guardado devolve null; recusa chave inválida", async () => {
+    expect((await requisitar("GET", "/preferencias/compras.tabela")).json()).toBeNull();
+    expect((await requisitar("PUT", "/preferencias/compras.tabela", { colunas: ["compra"], filtro: "café" })).statusCode).toBe(204);
+    expect((await requisitar("GET", "/preferencias/compras.tabela")).json()).toEqual({ colunas: ["compra"], filtro: "café" });
+    expect((await requisitar("PUT", "/preferencias/Chave%20Ruim", {})).statusCode).toBe(400);
   });
 });
 

@@ -29,6 +29,9 @@ export interface MetasRepository extends Repositorio<Meta> {
 export interface ConfiguracaoRepository {
   obterSaldoInicial(): SaldoInicial | undefined;
   salvarSaldoInicial(saldo: SaldoInicial): void;
+  /** Preferências de tela (colunas, filtros, visões salvas), guardadas como texto JSON. */
+  obterPreferencia(chave: string): string | undefined;
+  salvarPreferencia(chave: string, valor: string): void;
 }
 
 export interface Repositorios {

@@ -39,6 +39,7 @@ class MetasMemoria extends RepositorioMemoria<Meta> implements MetasRepository {
 
 export function criarRepositoriosEmMemoria(): Repositorios {
   let saldoInicial: SaldoInicial | undefined;
+  const preferencias = new Map<string, string>();
   return {
     contas: new RepositorioMemoria<Conta>(),
     categorias: new RepositorioMemoria<Categoria>(),
@@ -49,6 +50,10 @@ export function criarRepositoriosEmMemoria(): Repositorios {
     pagamentos: new PagamentosMemoria(),
     configuracao: {
       obterSaldoInicial: () => saldoInicial,
+      obterPreferencia: (chave) => preferencias.get(chave),
+      salvarPreferencia: (chave, valor) => {
+        preferencias.set(chave, valor);
+      },
       salvarSaldoInicial: (saldo) => {
         saldoInicial = saldo;
       },

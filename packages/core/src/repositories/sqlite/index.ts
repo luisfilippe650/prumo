@@ -28,6 +28,8 @@ class MetasSqlite extends RepositorioSqlite<Meta> implements MetasRepository {
 }
 
 const CHAVE_SALDO_INICIAL = "saldo_inicial";
+// O prefixo impede que uma preferência sobrescreva uma configuração do app.
+const chaveDePreferencia = (chave: string) => `preferencia:${chave}`;
 
 class ConfiguracaoSqlite implements ConfiguracaoRepository {
   constructor(private readonly banco: DatabaseSync) {}
@@ -35,6 +37,15 @@ class ConfiguracaoSqlite implements ConfiguracaoRepository {
   obterSaldoInicial(): SaldoInicial | undefined {
     const linha = this.banco.prepare("SELECT valor FROM configuracao WHERE chave = ?").get(CHAVE_SALDO_INICIAL);
     return linha ? (JSON.parse(linha.valor as string) as SaldoInicial) : undefined;
+  }
+
+  obterPreferencia(chave: string): string | undefined {
+    const linha = this.banco.prepare("SELECT valor FROM configuracao WHERE chave = ?").get(chaveDePreferencia(chave));
+    return linha ? (linha.valor as string) : undefined;
+  }
+
+  salvarPreferencia(chave: string, valor: string): void {
+    this.banco.prepare("INSERT OR REPLACE INTO configuracao (chave, valor) VALUES (?, ?)").run(chaveDePreferencia(chave), valor);
   }
 
   salvarSaldoInicial(saldo: SaldoInicial): void {

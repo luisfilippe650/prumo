@@ -30,6 +30,9 @@ export function registrarRotasDeCadastro(app: FastifyInstance, controller: Retur
   app.post("/recebiveis", async (req, resposta) => resposta.code(201).send(controller.cadastrarRecebivel(req)));
   app.delete("/recebiveis/:id", async (req, resposta) => resposta.code(204).send(controller.removerRecebivel(req)));
 
+  app.get("/preferencias/:chave", controller.obterPreferencia);
+  app.put("/preferencias/:chave", async (req, resposta) => resposta.code(204).send(controller.salvarPreferencia(req)));
+
   app.get("/saldo-inicial", controller.obterSaldoInicial);
   app.put("/saldo-inicial", controller.definirSaldoInicial);
 }

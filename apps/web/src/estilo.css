@@ -214,3 +214,24 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 .barra-preenchimento.completa { background: var(--positivo); }
 .guardei { display: flex; gap: 8px; }
 .guardei input { min-width: 0; width: 160px; }
+
+/* Barra de filtro, ordem, colunas e visões */
+.barra-de-visoes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 16px; }
+.barra-de-visoes .espaco { flex: 1; }
+.barra-de-visoes input, .barra-de-visoes select { color: var(--texto); padding: 7px 12px; border: 1px solid transparent; border-radius: 10px; background: var(--campo); }
+
+.ordenar { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--texto-suave); }
+.nome-da-visao { display: flex; gap: 8px; }
+.painel-colunas { flex-basis: 100%; padding: 12px 18px; }
+.painel-colunas ul { list-style: none; margin: 0; padding: 0; }
+.painel-colunas li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }
+.painel-colunas li + li { border-top: 1px solid var(--filete); }
+.painel-colunas label { display: flex; gap: 10px; align-items: center; }
+.botao-icone { border: 0; background: transparent; color: var(--texto-suave); cursor: pointer; padding: 2px 8px; font-size: 14px; border-radius: 6px; }
+.botao-icone:hover { background: var(--selecao); }
+.visoes-salvas { flex-basis: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
+.visoes-salvas .chip.situacao { margin: 0; display: inline-flex; align-items: center; gap: 4px; }
+.cabecalho-ordenavel { all: unset; cursor: pointer; font-weight: inherit; color: inherit; }
+.cabecalho-ordenavel:focus-visible { outline: 3px solid color-mix(in srgb, var(--azul) 45%, transparent); border-radius: 4px; }
+.barra-de-visoes .secundario, .barra-de-visoes .primario { padding: 7px 14px; font-size: 14px; }
+.barra-de-visoes .filtro { min-width: 170px; flex: 0 1 200px; }

@@ -44,6 +44,8 @@ export const api = {
   registrarPagamento: (pagamento: NovoPagamento) => chamar<Pagamento>("POST", "/pagamentos", pagamento),
   desfazerPagamento: (id: number) => chamar<void>("DELETE", `/pagamentos/${id}`),
 
+  obterPreferencia: <T>(chave: string) => chamar<T | null>("GET", `/preferencias/${chave}`),
+  salvarPreferencia: (chave: string, valor: unknown) => chamar<void>("PUT", `/preferencias/${chave}`, valor),
   listarMetas: () => chamar<MetaComProgresso[]>("GET", "/metas"),
   criarMeta: (meta: Omit<NovaMeta, "guardadoCentavos"> & { guardadoCentavos?: number }) => chamar<MetaComProgresso>("POST", "/metas", meta),
   guardarNaMeta: (id: number, valorCentavos: number) => chamar<MetaComProgresso>("POST", `/metas/${id}/guardar`, { valorCentavos }),
