@@ -10,40 +10,61 @@ function Link({ href, children }: { href: string; children: string }) {
 }
 
 type Atualizacao = Awaited<ReturnType<NonNullable<Window["financasApp"]>["verificarAtualizacao"]>>;
+type Etapa = "ocioso" | "verificando" | "baixando" | "instalador-aberto";
 
-/** Pergunta ao GitHub se há versão nova. Só acontece quando a pessoa clica: o app não consulta a internet sozinho. */
+/** Pergunta ao GitHub se há versão nova e, se a pessoa quiser, baixa e abre o instalador. Nada acontece sozinho. */
 function VerificarAtualizacao() {
   const app = window.financasApp;
-  const [verificando, setVerificando] = useState(false);
+  const [etapa, setEtapa] = useState<Etapa>("ocioso");
   const [resultado, setResultado] = useState<Atualizacao>();
-  const [falhou, setFalhou] = useState(false);
+  const [erro, setErro] = useState<string>();
   if (!app) return null;
 
   async function verificar() {
-    setVerificando(true);
-    setFalhou(false);
+    setEtapa("verificando");
+    setErro(undefined);
     try {
       setResultado(await app!.verificarAtualizacao());
     } catch {
       setResultado(undefined);
-      setFalhou(true);
+      setErro(t("Não foi possível consultar o GitHub. Verifique a conexão e tente de novo."));
     } finally {
-      setVerificando(false);
+      setEtapa("ocioso");
     }
   }
+
+  async function atualizar() {
+    setEtapa("baixando");
+    setErro(undefined);
+    try {
+      await app!.atualizar();
+      setEtapa("instalador-aberto");
+    } catch (e) {
+      setErro((e as Error).message);
+      setEtapa("ocioso");
+    }
+  }
+
+  const ocupado = etapa === "verificando" || etapa === "baixando";
+  const podeAtualizar = resultado?.disponivel && resultado.pacote !== null && etapa !== "instalador-aberto";
 
   return (
     <li>
       <span>
         {t("Atualizações")}
         <small>
-          {falhou && t("Não foi possível consultar o GitHub. Verifique a conexão e tente de novo.")}
-          {resultado?.disponivel && <>{t("Versão {versao} disponível.", { versao: resultado.ultimaVersao ?? "" })} <Link href={resultado.url ?? ""}>{t("Baixar")}</Link></>}
-          {resultado && !resultado.disponivel && (resultado.ultimaVersao ? t("Você está na versão mais recente ({versao}).", { versao: resultado.versaoAtual }) : t("Ainda não há versão publicada."))}
-          {!falhou && !resultado && t("Consulta o GitHub só quando você clica. Nenhum dado seu é enviado.")}
+          {erro}
+          {!erro && etapa === "instalador-aberto" && t("Pacote conferido. Confirme a instalação no instalador do sistema e abra o Prumo de novo.")}
+          {!erro && etapa !== "instalador-aberto" && resultado?.disponivel && <>{t("Versão {versao} disponível.", { versao: resultado.ultimaVersao ?? "" })} <Link href={resultado.url ?? ""}>{t("Ver no GitHub")}</Link></>}
+          {!erro && etapa !== "instalador-aberto" && resultado && !resultado.disponivel && (resultado.ultimaVersao ? t("Você está na versão mais recente ({versao}).", { versao: resultado.versaoAtual }) : t("Ainda não há versão publicada."))}
+          {!erro && !resultado && t("Consulta o GitHub só quando você clica. Nenhum dado seu é enviado.")}
         </small>
       </span>
-      <button className="secundario" disabled={verificando} onClick={() => void verificar()}>{verificando ? t("Verificando…") : t("Verificar agora")}</button>
+      {podeAtualizar ? (
+        <button className="primario" disabled={ocupado} onClick={() => void atualizar()}>{etapa === "baixando" ? t("Baixando…") : t("Baixar e instalar")}</button>
+      ) : (
+        <button className="secundario" disabled={ocupado} onClick={() => void verificar()}>{etapa === "verificando" ? t("Verificando…") : t("Verificar agora")}</button>
+      )}
     </li>
   );
 }

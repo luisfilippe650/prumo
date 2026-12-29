@@ -20,6 +20,8 @@ contextBridge.exposeInMainWorld("financasApp", {
   },
   /** Pergunta ao GitHub se há versão nova. Só roda quando a pessoa clica. */
   verificarAtualizacao: () => ipcRenderer.invoke("app:verificar-atualizacao"),
+  /** Baixa o .deb da versão nova, confere a soma e abre o instalador do sistema (que pede a senha). */
+  atualizar: () => ipcRenderer.invoke("app:atualizar"),
   /** Pede para checar os alertas agora (depois de cadastrar uma compra ou mudar as opções). */
   verificarAlertas: () => ipcRenderer.invoke("alertas:verificar"),
   /** O painel do GNOME abre o app já no cadastro rápido ("prumo --novo"). */

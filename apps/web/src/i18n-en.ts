@@ -181,7 +181,6 @@ export const EN: Record<string, string> = {
   "Atualizações": "Updates",
   "Não foi possível consultar o GitHub. Verifique a conexão e tente de novo.": "Could not reach GitHub. Check your connection and try again.",
   "Versão {versao} disponível.": "Version {versao} is available.",
-  "Baixar": "Download",
   "Você está na versão mais recente ({versao}).": "You are on the latest version ({versao}).",
   "Ainda não há versão publicada.": "No version has been published yet.",
   "Consulta o GitHub só quando você clica. Nenhum dado seu é enviado.": "Checks GitHub only when you click. None of your data is sent.",
@@ -210,4 +209,8 @@ export const EN: Record<string, string> = {
   "Estilos prontos": "Ready-made styles",
   "Logo, barra e %": "Logo, bar and %",
   "Só o valor": "Value only",
+  "Ver no GitHub": "View on GitHub",
+  "Baixar e instalar": "Download and install",
+  "Baixando…": "Downloading…",
+  "Pacote conferido. Confirme a instalação no instalador do sistema e abra o Prumo de novo.": "Package verified. Confirm the installation in the system installer and open Prumo again.",
 };

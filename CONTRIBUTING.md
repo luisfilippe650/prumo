@@ -36,6 +36,14 @@ pnpm pacote                        # gera release/prumo_<versão>_amd64.deb
 ./scripts/testar-instalacao.sh     # testa num Ubuntu limpo (precisa do Docker)
 ```
 
+## Publicar uma versão
+
+1. Suba a versão em `apps/desktop/package.json` (por exemplo `0.2.0`) e faça o commit.
+2. Crie e envie a tag com o mesmo número: `git tag v0.2.0 && git push origin v0.2.0`.
+3. O workflow [release.yml](.github/workflows/release.yml) confere que a tag bate com a versão, roda os testes, gera o `.deb` e publica o release com o `.deb` e o `SHA256SUMS`.
+
+Os apps instalados passam a avisar da versão nova em **Sobre, Atualizações**. O botão "Baixar e instalar" só aparece se o release tiver o `.deb` e o `SHA256SUMS`.
+
 ## Como o código é organizado
 
 Leia [docs/ARQUITETURA.md](docs/ARQUITETURA.md) primeiro. Em resumo: as regras ficam em `packages/core`; a API, o MCP e a tela só as chamam.

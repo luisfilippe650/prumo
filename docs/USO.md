@@ -58,7 +58,7 @@ Na aba **Ubuntu**, "Alertas de gasto" (desligado por padrão) avisa por notifica
 
 ### Atualizações
 
-Em **Sobre, Configurações, Atualizações**, o botão **Verificar agora** pergunta ao GitHub se existe uma versão mais nova que a instalada. Se existir, aparece o link para baixar o `.deb`, que você instala como da primeira vez (`sudo apt install ./arquivo.deb`); seus dados são mantidos. O app nunca consulta a internet sozinho: só quando você clica, e nenhum dado seu é enviado.
+Em **Sobre, Configurações, Atualizações**, o botão **Verificar agora** pergunta ao GitHub se existe uma versão mais nova que a instalada. Se existir, aparece o botão **Baixar e instalar**: o app baixa o `.deb` do release, confere o SHA256 contra o arquivo `SHA256SUMS` publicado junto (se não bater, descarta o arquivo e avisa) e abre o instalador do sistema, onde você confirma com a sua senha. Há também o link "Ver no GitHub". Se preferir, dá para instalar à mão como da primeira vez (`sudo apt install ./arquivo.deb`). Seus dados são mantidos. O app nunca consulta a internet sozinho: só quando você clica, e nenhum dado seu é enviado. O pacote só é baixado de releases deste projeto no GitHub, e o app nunca instala nada sem a sua confirmação no instalador do sistema.
 
 ### Tema
 

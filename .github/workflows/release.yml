@@ -1,0 +1,41 @@
+name: Release
+
+# Publica o .deb quando uma tag de versão (por exemplo v0.2.0) é enviada.
+# O app lê este release para avisar e atualizar, e confere o SHA256SUMS antes de abrir o instalador.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  pacote:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Instalar o pnpm
+        run: npm install -g pnpm
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: A tag precisa ser a versão do app
+        run: |
+          versao="$(node -p "require('./apps/desktop/package.json').version")"
+          if [ "${GITHUB_REF_NAME}" != "v${versao}" ]; then
+            echo "A tag ${GITHUB_REF_NAME} não bate com a versão ${versao} de apps/desktop/package.json" >&2
+            exit 1
+          fi
+      - name: Conferir tipos e rodar testes
+        run: pnpm -r typecheck && pnpm -r test
+      - name: Gerar o .deb
+        run: pnpm pacote
+      - name: Gerar as somas de verificação
+        working-directory: release
+        run: sha256sum *.deb > SHA256SUMS
+      - name: Publicar o release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" release/*.deb release/SHA256SUMS --title "Prumo ${GITHUB_REF_NAME}" --generate-notes
