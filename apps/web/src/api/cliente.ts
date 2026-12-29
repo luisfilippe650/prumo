@@ -3,13 +3,6 @@ import type {
   EntradaDeSimulacao, GastoDaCategoria, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
 } from "@financas/core";
 
-declare global {
-  interface Window {
-    /** No app desktop, o Electron entrega o token de sessão por aqui. */
-    financasApp?: { token: string };
-  }
-}
-
 const token = window.financasApp?.token ?? import.meta.env.VITE_API_TOKEN ?? "dev";
 
 export class ErroDaApi extends Error {}

@@ -1,0 +1,31 @@
+appId: com.financas.app
+# Sem acento de propósito: o nome vira pasta (/opt/Financas) e aparece em caminhos de configuração.
+productName: Financas
+copyright: Copyright © 2026 Luis Filippe
+directories:
+  output: ../../release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+extraResources:
+  - { from: ../web/dist, to: tela }
+  - { from: ../mcp/dist/main.js, to: mcp/main.js }
+asar: true
+linux:
+  target: deb
+  category: Office
+  executableName: financas
+  syncDesktopName: true
+  icon: build/icon.png
+  maintainer: Luis Filippe <luisfilippe650@users.noreply.github.com>
+  synopsis: Finanças pessoais
+  description: Mostra quanto sobra no mês, quando cada parcela termina e quem ainda precisa te pagar. Os dados ficam só neste computador.
+  desktop:
+    entry:
+      Name: Finanças
+      Comment: Finanças pessoais
+      Categories: Office;Finance;
+      StartupWMClass: Financas
+deb:
+  packageName: financas

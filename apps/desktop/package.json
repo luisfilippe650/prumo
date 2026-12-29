@@ -1,0 +1,31 @@
+{
+  "name": "financas",
+  "productName": "Finanças",
+  "version": "0.1.0",
+  "description": "Quanto sobra no mês, quando cada parcela termina e quem ainda precisa te pagar.",
+  "author": {
+    "name": "Luis Filippe",
+    "email": "luisfilippe650@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/luisfilippe650/app_financias",
+  "license": "UNLICENSED",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/compilar.mjs",
+    "dev": "pnpm build && electron .",
+    "pacote": "pnpm build && electron-builder --linux deb",
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@financas/api": "workspace:*",
+    "@financas/core": "workspace:*",
+    "@types/node": "^24.0.0",
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0"
+  },
+  "desktopName": "financas.desktop"
+}

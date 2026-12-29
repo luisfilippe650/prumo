@@ -1,3 +1,6 @@
+import { mkdirSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
 import type { Categoria, Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial } from "../../dominio/tipos";
 import type { ConfiguracaoRepository, PagamentosRepository, Repositorios } from "../interfaces";
@@ -31,12 +34,21 @@ class ConfiguracaoSqlite implements ConfiguracaoRepository {
   }
 }
 
+/**
+ * Onde o banco de cada pessoa fica. O app e o servidor MCP usam o mesmo caminho,
+ * e atualizar ou remover o pacote nunca mexe nessa pasta. `FINANCAS_DB` troca o caminho (testes e desenvolvimento).
+ */
+export function caminhoPadraoDoBanco(): string {
+  return process.env.FINANCAS_DB || join(homedir(), ".local/share/financas/financas.db");
+}
+
 export interface BancoAberto {
   repositorios: Repositorios;
   fechar(): void;
 }
 
 export function abrirRepositoriosSqlite(caminho: string): BancoAberto {
+  mkdirSync(dirname(caminho), { recursive: true });
   const banco = abrirBanco(caminho);
   const repositorios: Repositorios = {
     contas: new RepositorioSqlite<Conta>(banco, "contas", ["nome", "diaVencimento"]),

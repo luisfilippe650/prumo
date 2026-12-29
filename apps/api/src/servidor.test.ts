@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { criarRepositoriosEmMemoria } from "@financas/core/memoria";
 import { FinancasService } from "@financas/core";
 import type { FastifyInstance } from "fastify";
@@ -124,5 +127,22 @@ describe("erros padronizados", () => {
     const resposta = await app.inject({ method: "POST", url: "/compras", headers: { ...autorizado, "content-type": "application/json" }, payload: "{ruim" });
     expect(resposta.statusCode).toBe(400);
     expect(resposta.json().erro.codigo).toBe("requisicao_invalida");
+  });
+});
+
+describe("tela servida pela API", () => {
+  it("entrega a tela sem token, mas os dados continuam protegidos", async () => {
+    const pasta = mkdtempSync(join(tmpdir(), "tela-"));
+    writeFileSync(join(pasta, "index.html"), "<h1>tela</h1>");
+    const servidor = criarServidor({ servico: new FinancasService(criarRepositoriosEmMemoria(), () => "2026-12-15"), token: TOKEN, pastaDaTela: pasta });
+    try {
+      const tela = await servidor.inject({ method: "GET", url: "/" });
+      expect(tela.statusCode).toBe(200);
+      expect(tela.body).toContain("tela");
+      expect((await servidor.inject({ method: "GET", url: "/contas" })).statusCode).toBe(401);
+    } finally {
+      await servidor.close();
+      rmSync(pasta, { recursive: true, force: true });
+    }
   });
 });

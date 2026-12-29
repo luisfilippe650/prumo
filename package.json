@@ -1,5 +1,8 @@
 {
   "name": "financas",
   "private": true,
-  "type": "module"
+  "type": "module",
+  "scripts": {
+    "pacote": "pnpm --filter @financas/web build && pnpm --filter @financas/mcp build && pnpm --filter financas pacote"
+  }
 }

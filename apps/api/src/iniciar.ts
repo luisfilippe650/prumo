@@ -15,13 +15,15 @@ interface OpcoesDaApi {
   token?: string;
   /** 0 pede ao sistema uma porta livre. */
   porta?: number;
+  /** Pasta da tela compilada (apps/web/dist). */
+  pastaDaTela?: string;
 }
 
 /** Abre o banco e sobe a API só em 127.0.0.1, ou seja, inacessível de outras máquinas. */
-export async function iniciarApi({ caminhoDoBanco, token = randomBytes(32).toString("hex"), porta = 0 }: OpcoesDaApi): Promise<ApiEmExecucao> {
+export async function iniciarApi({ caminhoDoBanco, token = randomBytes(32).toString("hex"), porta = 0, pastaDaTela }: OpcoesDaApi): Promise<ApiEmExecucao> {
   const banco = abrirRepositoriosSqlite(caminhoDoBanco);
   const servico = new FinancasService(banco.repositorios, dataDeHoje);
-  const app = criarServidor({ servico, token, logs: false });
+  const app = criarServidor({ servico, token, logs: false, pastaDaTela });
 
   await app.listen({ host: "127.0.0.1", port: porta });
   const portaEscolhida = (app.server.address() as { port: number }).port;
