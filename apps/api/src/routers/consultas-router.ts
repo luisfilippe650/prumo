@@ -1,0 +1,10 @@
+import type { FastifyInstance } from "fastify";
+import type { criarConsultasController } from "../controllers/consultas-controller";
+
+export function registrarRotasDeConsulta(app: FastifyInstance, controller: ReturnType<typeof criarConsultasController>) {
+  app.get("/resumo/:mes", controller.resumoDoMes);
+  app.get("/projecao", controller.projetar);
+  app.get("/compras", controller.listarParcelas);
+  // Simular só calcula: por isso é POST (recebe corpo) mas não grava nada.
+  app.post("/simulacoes", controller.simular);
+}

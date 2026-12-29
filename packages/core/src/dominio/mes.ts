@@ -34,3 +34,11 @@ export function listarMeses(inicio: Mes, quantidade: number): Mes[] {
 export function mesDaData(data: Date): Mes {
   return deIndice(data.getFullYear() * 12 + data.getMonth());
 }
+
+/** Data de hoje no fuso do computador, como "AAAA-MM-DD". */
+export function dataDeHoje(): string {
+  const agora = new Date();
+  const mes = String(agora.getMonth() + 1).padStart(2, "0");
+  const dia = String(agora.getDate()).padStart(2, "0");
+  return `${agora.getFullYear()}-${mes}-${dia}`;
+}

@@ -5,7 +5,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./sqlite": "./src/repositories/sqlite/index.ts"
+    "./sqlite": "./src/repositories/sqlite/index.ts",
+    "./memoria": "./src/repositories/memoria.ts"
   },
   "scripts": {
     "test": "vitest run",

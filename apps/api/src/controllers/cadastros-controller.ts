@@ -1,0 +1,37 @@
+import {
+  novaCompraSchema,
+  novaContaSchema,
+  novoLancamentoFixoSchema,
+  novoPagamentoSchema,
+  novoRecebivelSchema,
+  saldoInicialSchema,
+  type FinancasService,
+} from "@financas/core";
+import type { FastifyRequest } from "fastify";
+import { lerId } from "../leitura-da-requisicao";
+
+export function criarCadastrosController(servico: FinancasService) {
+  return {
+    cadastrarCompra: (req: FastifyRequest) => servico.cadastrarCompra(novaCompraSchema.parse(req.body)),
+    removerCompra: (req: FastifyRequest) => servico.removerCompra(lerId(req)),
+
+    registrarPagamento: (req: FastifyRequest) => servico.registrarPagamento(novoPagamentoSchema.parse(req.body)),
+    listarPagamentos: () => servico.listarPagamentos(),
+    desfazerPagamento: (req: FastifyRequest) => servico.desfazerPagamento(lerId(req)),
+
+    listarContas: () => servico.listarContas(),
+    criarConta: (req: FastifyRequest) => servico.criarConta(novaContaSchema.parse(req.body)),
+    removerConta: (req: FastifyRequest) => servico.removerConta(lerId(req)),
+
+    listarLancamentosFixos: () => servico.listarLancamentosFixos(),
+    criarLancamentoFixo: (req: FastifyRequest) => servico.criarLancamentoFixo(novoLancamentoFixoSchema.parse(req.body)),
+    removerLancamentoFixo: (req: FastifyRequest) => servico.removerLancamentoFixo(lerId(req)),
+
+    listarRecebiveis: () => servico.listarRecebiveis(),
+    cadastrarRecebivel: (req: FastifyRequest) => servico.cadastrarRecebivel(novoRecebivelSchema.parse(req.body)),
+    removerRecebivel: (req: FastifyRequest) => servico.removerRecebivel(lerId(req)),
+
+    obterSaldoInicial: () => servico.obterSaldoInicial(),
+    definirSaldoInicial: (req: FastifyRequest) => servico.definirSaldoInicial(saldoInicialSchema.parse(req.body)),
+  };
+}

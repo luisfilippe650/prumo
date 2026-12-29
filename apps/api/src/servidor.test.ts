@@ -1,0 +1,91 @@
+import { criarRepositoriosEmMemoria } from "@financas/core/memoria";
+import { FinancasService } from "@financas/core";
+import type { FastifyInstance } from "fastify";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { criarServidor } from "./servidor";
+
+const TOKEN = "token-de-teste";
+const autorizado = { authorization: `Bearer ${TOKEN}` };
+let app: FastifyInstance;
+
+beforeEach(async () => {
+  const servico = new FinancasService(criarRepositoriosEmMemoria(), () => "2026-12-15");
+  app = criarServidor({ servico, token: TOKEN });
+  await app.ready();
+  await app.inject({ method: "PUT", url: "/saldo-inicial", headers: autorizado, payload: { mes: "2026-12", valorCentavos: 0 } });
+  await app.inject({ method: "POST", url: "/contas", headers: autorizado, payload: { nome: "Cartão", diaVencimento: 10 } });
+  await app.inject({ method: "POST", url: "/lancamentos-fixos", headers: autorizado, payload: { nome: "Salário", tipo: "renda", valorCentavos: 300000, mesInicio: "2026-12" } });
+});
+afterEach(() => app.close());
+
+const requisitar = (method: "GET" | "POST" | "DELETE", url: string, payload?: object) =>
+  app.inject({ method, url, headers: autorizado, payload });
+
+describe("autenticação", () => {
+  it("recusa sem token e com token errado", async () => {
+    expect((await app.inject({ method: "GET", url: "/contas" })).statusCode).toBe(401);
+    const errado = await app.inject({ method: "GET", url: "/contas", headers: { authorization: "Bearer outro" } });
+    expect(errado.statusCode).toBe(401);
+    expect(errado.json().erro.codigo).toBe("nao_autorizado");
+  });
+});
+
+describe("cadastrar compra e ver o efeito em /projecao", () => {
+  it("cadastra e a projeção reflete as parcelas", async () => {
+    const compra = await requisitar("POST", "/compras", { contaId: 1, descricao: "TV", valorParcelaCentavos: 50000, totalParcelas: 2, primeiroMes: "2026-12" });
+    expect(compra.statusCode).toBe(201);
+
+    const projecao = (await requisitar("GET", "/projecao?quantidade=3")).json();
+    expect(projecao.map((m: { sobra: number }) => m.sobra)).toEqual([250000, 250000, 300000]);
+    expect(projecao[2].acumulado).toBe(800000);
+  });
+
+  it("resumo do mês, parcelas e simulação", async () => {
+    await requisitar("POST", "/compras", { contaId: 1, descricao: "TV", valorParcelaCentavos: 50000, totalParcelas: 2, primeiroMes: "2026-12" });
+    expect((await requisitar("GET", "/resumo/2026-12")).json()).toMatchObject({ faturas: 50000, sobra: 250000 });
+    expect((await requisitar("GET", "/compras")).json()[0]).toMatchObject({ ultimoMes: "2027-01", conta: "Cartão" });
+
+    const simulacao = await requisitar("POST", "/simulacoes", { quantidade: 2, mudanca: { tipo: "valor_fixo", lancamentoId: 1, valorCentavos: 400000 } });
+    expect(simulacao.json().diferencaNoAcumuladoFinal).toBe(200000);
+    expect((await requisitar("GET", "/projecao?quantidade=1")).json()[0].rendas).toBe(300000);
+  });
+
+  it("registra pagamento", async () => {
+    await requisitar("POST", "/compras", { contaId: 1, descricao: "TV", valorParcelaCentavos: 50000, totalParcelas: 2, primeiroMes: "2026-12" });
+    const pagamento = await requisitar("POST", "/pagamentos", { origem: "compra", origemId: 1, mes: "2026-12" });
+    expect(pagamento.statusCode).toBe(201);
+    expect(pagamento.json()).toMatchObject({ valorCentavos: 50000, data: "2026-12-15" });
+  });
+});
+
+describe("erros padronizados", () => {
+  it("entrada inválida vira 400 com detalhes", async () => {
+    const resposta = await requisitar("POST", "/compras", { contaId: 1, descricao: "", valorParcelaCentavos: 12.5 });
+    expect(resposta.statusCode).toBe(400);
+    expect(resposta.json().erro).toMatchObject({ codigo: "validacao", mensagem: "Dados inválidos" });
+    expect(resposta.json().erro.detalhes.length).toBeGreaterThan(0);
+  });
+
+  it("não encontrado vira 404 e regra de negócio vira 422", async () => {
+    const naoExiste = await requisitar("POST", "/compras", { contaId: 99, descricao: "X", valorParcelaCentavos: 100, totalParcelas: 1, primeiroMes: "2026-12" });
+    expect(naoExiste.statusCode).toBe(404);
+    expect(naoExiste.json().erro.codigo).toBe("nao_encontrado");
+
+    await requisitar("POST", "/compras", { contaId: 1, descricao: "X", valorParcelaCentavos: 100, totalParcelas: 1, primeiroMes: "2026-12" });
+    const contaComCompra = await requisitar("DELETE", "/contas/1");
+    expect(contaComCompra.statusCode).toBe(422);
+  });
+
+  it("mês na URL inválido e rota inexistente", async () => {
+    expect((await requisitar("GET", "/resumo/dezembro")).statusCode).toBe(400);
+    const inexistente = await requisitar("GET", "/nada");
+    expect(inexistente.statusCode).toBe(404);
+    expect(inexistente.json().erro.codigo).toBe("nao_encontrado");
+  });
+
+  it("JSON malformado vira 400 no mesmo formato", async () => {
+    const resposta = await app.inject({ method: "POST", url: "/compras", headers: { ...autorizado, "content-type": "application/json" }, payload: "{ruim" });
+    expect(resposta.statusCode).toBe(400);
+    expect(resposta.json().erro.codigo).toBe("requisicao_invalida");
+  });
+});
