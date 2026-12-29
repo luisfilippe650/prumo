@@ -140,3 +140,29 @@ describe("gastos por categoria", () => {
     expect(servico.gastosPorCategoria("2027-07").map((g) => g.nome)).toEqual(["Moradia", "Assinaturas"]);
   });
 });
+
+describe("organização das parcelas", () => {
+  it("informa a parcela atual: no meio, antes de começar e depois de terminar", () => {
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "No meio", valorParcelaCentavos: 100, totalParcelas: 6, primeiroMes: "2026-10" });
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "Vai começar", valorParcelaCentavos: 100, totalParcelas: 2, primeiroMes: "2027-02" });
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "Já acabou", valorParcelaCentavos: 100, totalParcelas: 2, primeiroMes: "2026-08" });
+    expect(servico.listarParcelas().map((p) => p.parcelaAtual)).toEqual([3, null, null]);
+  });
+
+  it("resume a situação de quem me deve: em dia, atrasado e quitado", () => {
+    const emFevereiro = new FinancasService(criarRepositoriosEmMemoria(), () => "2027-02-10");
+    const nova = (descricao: string, primeiroMes: string, totalParcelas: number) =>
+      emFevereiro.cadastrarRecebivel({ pessoa: "Bruno", descricao, valorParcelaCentavos: 1000, totalParcelas, primeiroMes });
+    const emDia = nova("Em dia", "2027-02", 3);
+    const atrasado = nova("Atrasado", "2026-12", 3);
+    const quitado = nova("Quitado", "2027-01", 1);
+    emFevereiro.registrarPagamento({ origem: "recebivel", origemId: quitado.id, mes: "2027-01" });
+    emFevereiro.registrarPagamento({ origem: "recebivel", origemId: atrasado.id, mes: "2026-12" });
+
+    const situacoes = Object.fromEntries(emFevereiro.listarRecebiveis().map((r) => [r.descricao, r.situacaoGeral]));
+    expect(situacoes["Em dia"]).toEqual({ pagas: 0, atrasadas: 0, pendentes: 3, faltaReceberCentavos: 3000, situacao: "em_dia" });
+    expect(situacoes["Atrasado"]).toEqual({ pagas: 1, atrasadas: 1, pendentes: 1, faltaReceberCentavos: 2000, situacao: "atrasado" });
+    expect(situacoes["Quitado"]).toEqual({ pagas: 1, atrasadas: 0, pendentes: 0, faltaReceberCentavos: 0, situacao: "quitado" });
+    expect(emDia.id).not.toBe(atrasado.id);
+  });
+});

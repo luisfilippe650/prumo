@@ -4,7 +4,7 @@ import type { Categoria, Centavos, Compra, Conta, DadosFinanceiros, LancamentoFi
 import { ErroDeNegocio } from "../erros";
 import type { Repositorios } from "../repositories/interfaces";
 import { dividirParcela } from "./divisao";
-import { parcelaFoiPaga, parcelasComStatus, type ParcelaComStatus } from "./pagamentos";
+import { parcelaFoiPaga, parcelasComStatus, resumirSituacao, type ParcelaComStatus, type SituacaoDoRecebivel } from "./pagamentos";
 import { gastosPorCategoria, type GastoDaCategoria } from "./gastos-por-categoria";
 import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
@@ -20,12 +20,15 @@ export interface ParcelaDeCompra {
   totalParcelas: number;
   primeiroMes: Mes;
   ultimoMes: Mes;
+  /** Número da parcela que cai no mês atual; null se a compra ainda não começou ou já terminou. */
+  parcelaAtual: number | null;
   parcelasRestantes: number;
 }
 
 export interface RecebivelComParcelas extends Recebivel {
   ultimoMes: Mes;
   parcelas: ParcelaComStatus[];
+  situacaoGeral: SituacaoDoRecebivel;
 }
 
 export interface ResultadoDaCompra {
@@ -72,17 +75,22 @@ export class FinancasService {
       totalParcelas: compra.totalParcelas,
       primeiroMes: compra.primeiroMes,
       ultimoMes: mesDaUltimaParcela(compra),
+      parcelaAtual: numeroDaParcela(compra, this.mesAtual()),
       parcelasRestantes: parcelasRestantes(compra, this.mesAtual()),
     }));
   }
 
   listarRecebiveis(): RecebivelComParcelas[] {
     const pagamentos = this.repos.pagamentos.listar();
-    return this.repos.recebiveis.listar().map((recebivel) => ({
-      ...recebivel,
-      ultimoMes: mesDaUltimaParcela(recebivel),
-      parcelas: parcelasComStatus(recebivel, "recebivel", pagamentos, this.mesAtual()),
-    }));
+    return this.repos.recebiveis.listar().map((recebivel) => {
+      const parcelas = parcelasComStatus(recebivel, "recebivel", pagamentos, this.mesAtual());
+      return {
+        ...recebivel,
+        ultimoMes: mesDaUltimaParcela(recebivel),
+        parcelas,
+        situacaoGeral: resumirSituacao(parcelas, recebivel.valorParcelaCentavos),
+      };
+    });
   }
 
   simularMudanca(entrada: EntradaDeSimulacao): Simulacao {

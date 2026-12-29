@@ -1,8 +1,17 @@
+import type { SituacaoDoRecebivel } from "@financas/core";
 import { useState, type FormEvent } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Aviso, Campo, Carregamento, Titulo, Vazio } from "../componentes/basicos";
 import { formatarMes, formatarReais, reaisParaCentavos } from "../formatacao";
+
+const ROTULO_DA_SITUACAO = { quitado: "Quitado", atrasado: "Atrasado", em_dia: "Em dia" } as const;
+
+function descreverSituacao({ pagas, atrasadas, faltaReceberCentavos, situacao }: SituacaoDoRecebivel): string {
+  if (situacao === "quitado") return "Tudo recebido";
+  const atraso = atrasadas > 0 ? ` · ${atrasadas} ${atrasadas === 1 ? "atrasada" : "atrasadas"}` : "";
+  return `${pagas} ${pagas === 1 ? "recebida" : "recebidas"}${atraso} · falta ${formatarReais(faltaReceberCentavos)}`;
+}
 
 export function Receber({ mesAtual }: { mesAtual: string }) {
   const { dados, carregando, erro, recarregar } = usarDados(async () => ({
@@ -47,13 +56,20 @@ export function Receber({ mesAtual }: { mesAtual: string }) {
         {dados && (
           <>
             {dados.recebiveis.length === 0 && <Vazio>Ninguém te deve nada por enquanto.</Vazio>}
+            {dados.recebiveis.length > 0 && (
+              <p className="ajuda">Falta receber {formatarReais(dados.recebiveis.reduce((total, r) => total + r.situacaoGeral.faltaReceberCentavos, 0))} no total.</p>
+            )}
             {dados.recebiveis.map((r) => (
               <section className="cartao" key={r.id}>
                 <header>
                   <div>
                     <strong>{r.pessoa}</strong> · {r.descricao}
                     <small>{r.totalParcelas}x de {formatarReais(r.valorParcelaCentavos)} · termina em {formatarMes(r.ultimoMes)}</small>
+                    <small>{descreverSituacao(r.situacaoGeral)}</small>
                   </div>
+                  <span className={`chip situacao ${r.situacaoGeral.situacao === "quitado" ? "pago" : r.situacaoGeral.situacao === "atrasado" ? "atrasado" : ""}`}>
+                    {ROTULO_DA_SITUACAO[r.situacaoGeral.situacao]}
+                  </span>
                   <button className="link-perigo" onClick={() => confirm(`Apagar o valor a receber de ${r.pessoa}?`) && executar(() => api.removerRecebivel(r.id))}>Apagar</button>
                 </header>
                 <div className="parcelas">

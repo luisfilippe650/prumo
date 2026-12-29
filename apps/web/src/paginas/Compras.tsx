@@ -1,8 +1,14 @@
+import type { ParcelaDeCompra } from "@financas/core";
 import { useState } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Aviso, Carregamento, Titulo, Vazio } from "../componentes/basicos";
 import { formatarMes, formatarReais } from "../formatacao";
+
+function descreverParcelaAtual(p: ParcelaDeCompra, mesAtual: string): string {
+  if (p.parcelaAtual !== null) return `${p.parcelaAtual} de ${p.totalParcelas}`;
+  return mesAtual < p.primeiroMes ? `Começa em ${formatarMes(p.primeiroMes)}` : "Concluída";
+}
 
 export function Compras({ mesAtual }: { mesAtual: string }) {
   const { dados, carregando, erro, recarregar } = usarDados(async () => ({
@@ -33,7 +39,7 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
             <div className="grupo">
               <table>
                 <thead>
-                  <tr><th>Compra</th><th>Categoria</th><th>Conta</th><th>Parcela</th><th>Termina em</th><th>Faltam</th><th>Este mês</th><th /></tr>
+                  <tr><th>Compra</th><th>Categoria</th><th>Conta</th><th>Parcela</th><th>Parcela atual</th><th>Termina em</th><th>Este mês</th><th /></tr>
                 </thead>
                 <tbody>
                   {dados.parcelas.map((p) => {
@@ -45,8 +51,8 @@ export function Compras({ mesAtual }: { mesAtual: string }) {
                         <td>{p.categoria ?? "—"}</td>
                         <td>{p.conta}</td>
                         <td>{formatarReais(p.valorParcelaCentavos)}</td>
+                        <td>{descreverParcelaAtual(p, mesAtual)}</td>
                         <td>{formatarMes(p.ultimoMes)}</td>
-                        <td>{p.parcelasRestantes}/{p.totalParcelas}</td>
                         <td>
                           {!temParcelaNoMes ? "—" : pagamento ? (
                             <button className="chip pago" onClick={() => executar(() => api.desfazerPagamento(pagamento.id))} title="Desfazer">Paga ✓</button>

@@ -188,3 +188,7 @@ h2.sem-margem-no-topo { margin-top: 0; }
 .barra-preenchimento { display: block; height: 100%; border-radius: 980px; background: var(--azul); }
 .barra-preenchimento.neutra { background: var(--texto-suave); }
 .barra-valor { text-align: right; font-variant-numeric: tabular-nums; font-weight: 500; }
+
+.chip.situacao { cursor: default; margin-left: auto; margin-right: 14px; }
+.chip.situacao:hover { filter: none; }
+.cartao header > div { flex: 1; }
