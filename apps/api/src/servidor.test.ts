@@ -50,6 +50,15 @@ describe("cadastrar compra e ver o efeito em /projecao", () => {
     expect((await requisitar("GET", "/projecao?quantidade=1")).json()[0].rendas).toBe(300000);
   });
 
+  it("simula compra dividida e informa a conta em /compras", async () => {
+    const compra = { contaId: 1, descricao: "TV", valorParcelaCentavos: 20000, totalParcelas: 2, primeiroMes: "2027-01" };
+    const simulacao = await requisitar("POST", "/simulacoes", { quantidade: 2, mesInicial: "2027-01", mudanca: { tipo: "nova_compra", compra, divisao: { pessoa: "Ana" } } });
+    expect(simulacao.json().diferencaNoAcumuladoFinal).toBe(-20000);
+
+    await requisitar("POST", "/compras", compra);
+    expect((await requisitar("GET", "/compras")).json()[0].contaId).toBe(1);
+  });
+
   it("registra pagamento", async () => {
     await requisitar("POST", "/compras", { contaId: 1, descricao: "TV", valorParcelaCentavos: 50000, totalParcelas: 2, primeiroMes: "2026-12" });
     const pagamento = await requisitar("POST", "/pagamentos", { origem: "compra", origemId: 1, mes: "2026-12" });

@@ -11,6 +11,7 @@ import { simular, type Simulacao } from "./simulacao";
 
 export interface ParcelaDeCompra {
   compraId: number;
+  contaId: number;
   descricao: string;
   conta: string;
   valorParcelaCentavos: Centavos;
@@ -56,6 +57,7 @@ export class FinancasService {
     const nomesDasContas = new Map(this.repos.contas.listar().map((c) => [c.id, c.nome]));
     return this.repos.compras.listar().map((compra) => ({
       compraId: compra.id,
+      contaId: compra.contaId,
       descricao: compra.descricao,
       conta: nomesDasContas.get(compra.contaId) ?? "",
       valorParcelaCentavos: compra.valorParcelaCentavos,

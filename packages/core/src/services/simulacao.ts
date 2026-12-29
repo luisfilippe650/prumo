@@ -1,11 +1,12 @@
 import type { Mes } from "../dominio/mes";
-import type { Centavos, Compra, DadosFinanceiros, SemId } from "../dominio/tipos";
+import type { Centavos, Compra, DadosFinanceiros, Recebivel, SemId } from "../dominio/tipos";
+import { dividirParcela } from "./divisao";
 import { projetar, type ResumoMes } from "./projecao";
 
 export type Mudanca =
   | { tipo: "valor_fixo"; lancamentoId: number; valorCentavos: Centavos }
   | { tipo: "valor_parcela"; compraId: number; valorParcelaCentavos: Centavos }
-  | { tipo: "nova_compra"; compra: SemId<Compra> };
+  | { tipo: "nova_compra"; compra: SemId<Compra>; divisao?: { pessoa: string } };
 
 export interface Simulacao {
   atual: ResumoMes[];
@@ -14,7 +15,19 @@ export interface Simulacao {
   diferencaNoAcumuladoFinal: Centavos;
 }
 
-const ID_DA_COMPRA_SIMULADA = -1;
+const ID_SIMULADO = -1;
+
+function recebivelDaDivisao(compra: SemId<Compra>, pessoa: string): Recebivel {
+  return {
+    id: ID_SIMULADO,
+    pessoa,
+    descricao: compra.descricao,
+    valorParcelaCentavos: dividirParcela(compra.valorParcelaCentavos).outraPessoa,
+    totalParcelas: compra.totalParcelas,
+    primeiroMes: compra.primeiroMes,
+    compraId: ID_SIMULADO,
+  };
+}
 
 /** Devolve uma cópia dos dados com a mudança aplicada. Os dados originais não são alterados. */
 function aplicarMudanca(dados: DadosFinanceiros, mudanca: Mudanca): DadosFinanceiros {
@@ -34,7 +47,11 @@ function aplicarMudanca(dados: DadosFinanceiros, mudanca: Mudanca): DadosFinance
         ),
       };
     case "nova_compra":
-      return { ...dados, compras: [...dados.compras, { ...mudanca.compra, id: ID_DA_COMPRA_SIMULADA }] };
+      return {
+        ...dados,
+        compras: [...dados.compras, { ...mudanca.compra, id: ID_SIMULADO }],
+        recebiveis: mudanca.divisao ? [...dados.recebiveis, recebivelDaDivisao(mudanca.compra, mudanca.divisao.pessoa)] : dados.recebiveis,
+      };
   }
 }
 

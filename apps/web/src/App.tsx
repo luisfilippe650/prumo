@@ -1,0 +1,87 @@
+import { dataDeHoje } from "@financas/core";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { api } from "./api/cliente";
+import { CadastroRapido } from "./componentes/CadastroRapido";
+import { Toast, type MensagemFlutuante } from "./componentes/Toast";
+import { Acumulado } from "./paginas/Acumulado";
+import { Cadastros } from "./paginas/Cadastros";
+import { Compras } from "./paginas/Compras";
+import { Receber } from "./paginas/Receber";
+import { Resumo } from "./paginas/Resumo";
+
+const mesAtual = dataDeHoje().slice(0, 7);
+
+function Icone({ children }: { children: ReactNode }) {
+  return (
+    <svg className="icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      {children}
+    </svg>
+  );
+}
+
+const ABAS = [
+  { id: "resumo", rotulo: "Resumo", icone: <Icone><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></Icone>, pagina: () => <Resumo mesAtual={mesAtual} /> },
+  { id: "compras", rotulo: "Compras", icone: <Icone><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M3 10.5h18" /></Icone>, pagina: () => <Compras mesAtual={mesAtual} /> },
+  { id: "receber", rotulo: "A receber", icone: <Icone><path d="M12 4v11" /><path d="m7.5 11 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></Icone>, pagina: () => <Receber mesAtual={mesAtual} /> },
+  { id: "acumulado", rotulo: "Acumulado", icone: <Icone><path d="M4 18 9 12l4 3 7-9" /></Icone>, pagina: () => <Acumulado /> },
+  { id: "cadastros", rotulo: "Cadastros", icone: <Icone><path d="M5 7h14M5 12h14M5 17h14" /></Icone>, pagina: () => <Cadastros mesAtual={mesAtual} /> },
+];
+
+export function App() {
+  const [abaAtual, setAbaAtual] = useState(ABAS[0].id);
+  const [cadastroAberto, setCadastroAberto] = useState(false);
+  const [mensagem, setMensagem] = useState<MensagemFlutuante>();
+  // Muda a cada alteração para a página aberta buscar os dados de novo.
+  const [versaoDosDados, setVersaoDosDados] = useState(0);
+  const aba = ABAS.find((a) => a.id === abaAtual) ?? ABAS[0];
+
+  useEffect(() => {
+    const aoApertarTecla = (evento: KeyboardEvent) => {
+      if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === "n") {
+        evento.preventDefault();
+        setCadastroAberto(true);
+      }
+    };
+    window.addEventListener("keydown", aoApertarTecla);
+    return () => window.removeEventListener("keydown", aoApertarTecla);
+  }, []);
+
+  const fecharMensagem = useCallback(() => setMensagem(undefined), []);
+  const atualizarPagina = () => setVersaoDosDados((v) => v + 1);
+
+  function aoCadastrarCompra(compraId: number, descricao: string) {
+    setCadastroAberto(false);
+    atualizarPagina();
+    setMensagem({
+      texto: `“${descricao}” cadastrada`,
+      acao: {
+        rotulo: "Desfazer",
+        aoClicar: async () => {
+          await api.removerCompra(compraId);
+          atualizarPagina();
+          setMensagem({ texto: "Cadastro desfeito" });
+        },
+      },
+    });
+  }
+
+  return (
+    <div className="aplicativo">
+      <nav className="menu">
+        <button className="menu-novo" onClick={() => setCadastroAberto(true)}>
+          Novo
+          <kbd>Ctrl N</kbd>
+        </button>
+        {ABAS.map((a) => (
+          <button key={a.id} className={a.id === abaAtual ? "ativa" : undefined} onClick={() => setAbaAtual(a.id)}>
+            {a.icone}
+            {a.rotulo}
+          </button>
+        ))}
+      </nav>
+      <main className="conteudo" key={`${aba.id}-${versaoDosDados}`}>{aba.pagina()}</main>
+      {cadastroAberto && <CadastroRapido mesAtual={mesAtual} aoFechar={() => setCadastroAberto(false)} aoSalvar={aoCadastrarCompra} />}
+      {mensagem && <Toast mensagem={mensagem} aoFechar={fecharMensagem} />}
+    </div>
+  );
+}

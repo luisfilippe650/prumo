@@ -1,0 +1,106 @@
+import { useState, type FormEvent } from "react";
+import { api } from "../api/cliente";
+import { usarDados } from "../api/usar-dados";
+import { Aviso, Campo, Carregamento, Titulo } from "../componentes/basicos";
+import { formatarMes, formatarReais, reaisParaCentavos } from "../formatacao";
+
+export function Cadastros({ mesAtual }: { mesAtual: string }) {
+  const { dados, carregando, erro, recarregar } = usarDados(async () => ({
+    contas: await api.listarContas(),
+    lancamentos: await api.listarLancamentosFixos(),
+    saldo: await api.obterSaldoInicial(),
+  }));
+  const [problema, setProblema] = useState<string>();
+
+  async function executar(acao: () => Promise<unknown>) {
+    try {
+      setProblema(undefined);
+      await acao();
+      await recarregar();
+    } catch (e) {
+      setProblema((e as Error).message);
+    }
+  }
+
+  /** Lê o formulário, converte o valor em dinheiro (se houver) e entrega os campos prontos. */
+  function aoEnviar(campoDeValor: string | null, enviar: (campos: FormData, centavos: number) => Promise<unknown>) {
+    return (evento: FormEvent<HTMLFormElement>) => {
+      evento.preventDefault();
+      const formulario = evento.currentTarget;
+      const campos = new FormData(formulario);
+      const centavos = campoDeValor ? reaisParaCentavos(String(campos.get(campoDeValor))) : 0;
+      if (centavos === null) return setProblema("Digite o valor no formato 1.234,56");
+      void executar(async () => {
+        await enviar(campos, centavos);
+        formulario.reset();
+      });
+    };
+  }
+
+  return (
+    <>
+      <Titulo>Cadastros</Titulo>
+      {problema && <Aviso>{problema}</Aviso>}
+      <Carregamento carregando={carregando} erro={erro}>
+        {dados && (
+          <>
+            <h2>Saldo inicial</h2>
+            <p className="ajuda">Quanto você tinha no começo do mês escolhido. O acumulado parte daqui.</p>
+            {dados.saldo && <p>Atual: {formatarReais(dados.saldo.valorCentavos)} em {formatarMes(dados.saldo.mes)}</p>}
+            <form className="formulario" onSubmit={aoEnviar("valor", (c, centavos) => api.definirSaldoInicial({ mes: String(c.get("mes")), valorCentavos: centavos }))}>
+              <Campo rotulo="Valor (R$)"><input name="valor" inputMode="decimal" required /></Campo>
+              <Campo rotulo="Mês"><input name="mes" type="month" defaultValue={dados.saldo?.mes ?? mesAtual} required /></Campo>
+              <button className="primario" type="submit">Salvar</button>
+            </form>
+
+            <h2>Contas e cartões</h2>
+            <ul className="lista">
+              {dados.contas.map((c) => (
+                <li key={c.id}>
+                  <span>{c.nome} <small>vence dia {c.diaVencimento}</small></span>
+                  <button className="link-perigo" onClick={() => executar(() => api.removerConta(c.id))}>Apagar</button>
+                </li>
+              ))}
+            </ul>
+            <form className="formulario" onSubmit={aoEnviar(null, (c) => api.criarConta({ nome: String(c.get("nome")), diaVencimento: Number(c.get("dia")) }))}>
+              <Campo rotulo="Nome"><input name="nome" required maxLength={120} /></Campo>
+              <Campo rotulo="Dia do vencimento"><input name="dia" type="number" min={1} max={31} required /></Campo>
+              <button className="primario" type="submit">Adicionar</button>
+            </form>
+
+            <h2>Rendas e gastos fixos</h2>
+            <ul className="lista">
+              {dados.lancamentos.map((l) => (
+                <li key={l.id}>
+                  <span>
+                    {l.nome} <small>{l.tipo === "renda" ? "renda" : "gasto"} · {formatarReais(l.valorCentavos)} · de {formatarMes(l.mesInicio)}{l.mesFim ? ` até ${formatarMes(l.mesFim)}` : ""}</small>
+                  </span>
+                  <button className="link-perigo" onClick={() => executar(() => api.removerLancamentoFixo(l.id))}>Apagar</button>
+                </li>
+              ))}
+            </ul>
+            <form
+              className="formulario"
+              onSubmit={aoEnviar("valor", (c, centavos) =>
+                api.criarLancamentoFixo({
+                  nome: String(c.get("nome")),
+                  tipo: c.get("tipo") === "renda" ? "renda" : "gasto",
+                  valorCentavos: centavos,
+                  mesInicio: String(c.get("inicio")),
+                  mesFim: c.get("fim") ? String(c.get("fim")) : null,
+                }),
+              )}
+            >
+              <Campo rotulo="Nome"><input name="nome" required maxLength={120} /></Campo>
+              <Campo rotulo="Tipo"><select name="tipo"><option value="renda">Renda</option><option value="gasto">Gasto</option></select></Campo>
+              <Campo rotulo="Valor mensal (R$)"><input name="valor" inputMode="decimal" required /></Campo>
+              <Campo rotulo="Começa em"><input name="inicio" type="month" defaultValue={mesAtual} required /></Campo>
+              <Campo rotulo="Termina em (opcional)"><input name="fim" type="month" /></Campo>
+              <button className="primario" type="submit">Adicionar</button>
+            </form>
+          </>
+        )}
+      </Carregamento>
+    </>
+  );
+}

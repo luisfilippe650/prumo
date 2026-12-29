@@ -70,6 +70,8 @@ export const mudancaSchema = z.discriminatedUnion("tipo", [
   z.object({
     tipo: z.literal("nova_compra"),
     compra: z.object({ contaId: z.number().int(), descricao: texto, ...parcelamento }),
+    /** Igual ao cadastro: metade de cada parcela volta como valor a receber dessa pessoa. */
+    divisao: z.object({ pessoa: texto }).optional(),
   }),
 ]);
 

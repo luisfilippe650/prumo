@@ -116,3 +116,13 @@ describe("simulação", () => {
     expect(resultado.diferencaNoAcumuladoFinal).toBe(-40000);
   });
 });
+
+describe("simulação de compra dividida", () => {
+  it("a parte da outra pessoa volta como recebível e reduz o impacto", () => {
+    const compra: Omit<Compra, "id"> = { contaId: 1, descricao: "TV", valorParcelaCentavos: 20001, totalParcelas: 2, primeiroMes: "2027-01" };
+    const semDivisao = simular(dados, { tipo: "nova_compra", compra }, "2027-01", 2, "2026-12");
+    const comDivisao = simular(dados, { tipo: "nova_compra", compra, divisao: { pessoa: "Ana" } }, "2027-01", 2, "2026-12");
+    expect(semDivisao.diferencaNoAcumuladoFinal).toBe(-40002);
+    expect(comDivisao.diferencaNoAcumuladoFinal).toBe(-20002); // fico com 10001 por parcela; Ana devolve 10000
+  });
+});
