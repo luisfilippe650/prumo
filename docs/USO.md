@@ -56,6 +56,10 @@ Contas e cartões, categorias (há sugestões prontas: Moradia, Alimentação, T
 
 Na aba **Ubuntu**, "Alertas de gasto" (desligado por padrão) avisa por notificação do sistema quando os gastos chegam a 70%, 80%, 90% ou 100% da renda (você escolhe quais) e quando o mês fica no vermelho. Cada aviso sai uma vez por mês. Ele **só aparece com o computador desbloqueado**: se a tela estiver bloqueada, o aviso espera e sai depois que você desbloquear. Só funciona enquanto o Prumo estiver aberto, e a checagem acontece a cada minuto e logo depois de cadastrar uma compra.
 
+### Atualizações
+
+Em **Sobre, Configurações, Atualizações**, o botão **Verificar agora** pergunta ao GitHub se existe uma versão mais nova que a instalada. Se existir, aparece o link para baixar o `.deb`, que você instala como da primeira vez (`sudo apt install ./arquivo.deb`); seus dados são mantidos. O app nunca consulta a internet sozinho: só quando você clica, e nenhum dado seu é enviado.
+
 ### Tema
 
 Em **Sobre, Configurações, Tema** você escolhe entre seguir o sistema, claro ou escuro.

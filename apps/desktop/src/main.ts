@@ -3,6 +3,7 @@ import { iniciarApi, type ApiEmExecucao } from "@financas/api";
 import { executarManutencao } from "@financas/core/manutencao";
 import { caminhoPadraoDoBanco } from "@financas/core/sqlite";
 import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell } from "electron";
+import { verificarAtualizacao } from "./atualizacao";
 import { iniciarMonitorDeAlertas } from "./monitor-de-alertas";
 import { atualizarConfiguracaoDoPainel, lerConfiguracaoDoPainel } from "./painel-config";
 import { ativarTimer, desativarTimer, estadoDasIntegracoes, instalarExtensao, removerExtensao, type Caminhos } from "./integracoes";
@@ -89,6 +90,7 @@ function registrarIntegracoes(origemPermitida: () => string | undefined): void {
   comando("integracoes:remover-extensao", removerExtensao);
   comando("integracoes:painel-configuracao", lerConfiguracaoDoPainel);
   comando("integracoes:painel-atualizar", (mudancas) => atualizarConfiguracaoDoPainel(mudancas));
+  comando("app:verificar-atualizacao", () => verificarAtualizacao(app.getVersion()));
   comando("alertas:verificar", () => alertas?.verificar());
   comando("app:cadastro-pendente", () => {
     const pendente = cadastroPendente;

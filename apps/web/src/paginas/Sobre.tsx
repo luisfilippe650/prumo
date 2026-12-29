@@ -1,3 +1,4 @@
+import { useState } from "react";
 import logo from "../assets/prumo.svg";
 import { Titulo } from "../componentes/basicos";
 import { t, usarIdioma, type Idioma } from "../i18n";
@@ -6,6 +7,45 @@ import { trocarTema, usarTema, type Tema } from "../tema";
 
 function Link({ href, children }: { href: string; children: string }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
+}
+
+type Atualizacao = Awaited<ReturnType<NonNullable<Window["financasApp"]>["verificarAtualizacao"]>>;
+
+/** Pergunta ao GitHub se há versão nova. Só acontece quando a pessoa clica: o app não consulta a internet sozinho. */
+function VerificarAtualizacao() {
+  const app = window.financasApp;
+  const [verificando, setVerificando] = useState(false);
+  const [resultado, setResultado] = useState<Atualizacao>();
+  const [falhou, setFalhou] = useState(false);
+  if (!app) return null;
+
+  async function verificar() {
+    setVerificando(true);
+    setFalhou(false);
+    try {
+      setResultado(await app!.verificarAtualizacao());
+    } catch {
+      setResultado(undefined);
+      setFalhou(true);
+    } finally {
+      setVerificando(false);
+    }
+  }
+
+  return (
+    <li>
+      <span>
+        {t("Atualizações")}
+        <small>
+          {falhou && t("Não foi possível consultar o GitHub. Verifique a conexão e tente de novo.")}
+          {resultado?.disponivel && <>{t("Versão {versao} disponível.", { versao: resultado.ultimaVersao ?? "" })} <Link href={resultado.url ?? ""}>{t("Baixar")}</Link></>}
+          {resultado && !resultado.disponivel && (resultado.ultimaVersao ? t("Você está na versão mais recente ({versao}).", { versao: resultado.versaoAtual }) : t("Ainda não há versão publicada."))}
+          {!falhou && !resultado && t("Consulta o GitHub só quando você clica. Nenhum dado seu é enviado.")}
+        </small>
+      </span>
+      <button className="secundario" disabled={verificando} onClick={() => void verificar()}>{verificando ? t("Verificando…") : t("Verificar agora")}</button>
+    </li>
+  );
 }
 
 export function Sobre() {
@@ -46,6 +86,7 @@ export function Sobre() {
             <option value="escuro">{t("Escuro")}</option>
           </select>
         </li>
+        <VerificarAtualizacao />
       </ul>
 
       <h2>{t("Para que serve")}</h2>

@@ -18,6 +18,8 @@ contextBridge.exposeInMainWorld("financasApp", {
     configuracaoDoPainel: () => ipcRenderer.invoke("integracoes:painel-configuracao"),
     atualizarPainel: (mudancas: unknown) => ipcRenderer.invoke("integracoes:painel-atualizar", mudancas),
   },
+  /** Pergunta ao GitHub se há versão nova. Só roda quando a pessoa clica. */
+  verificarAtualizacao: () => ipcRenderer.invoke("app:verificar-atualizacao"),
   /** Pede para checar os alertas agora (depois de cadastrar uma compra ou mudar as opções). */
   verificarAlertas: () => ipcRenderer.invoke("alertas:verificar"),
   /** O painel do GNOME abre o app já no cadastro rápido ("prumo --novo"). */

@@ -28,7 +28,7 @@ Ele nasceu de uma situação comum no Brasil: compras no cartão em várias parc
 
 O nome vem do fio de prumo, a ferramenta de pedreiro que aponta sempre para baixo. O pêndulo do logo balança como as contas variam de mês a mês, mas volta ao centro.
 
-**Tudo fica no seu computador.** Não há conta, login, nuvem nem envio de dados pela internet.
+**Tudo fica no seu computador.** Não há conta, login, nuvem nem envio de dados pela internet. A única consulta externa é o botão **Verificar agora**, em Sobre, que pergunta ao GitHub qual é a versão mais recente (só quando você clica, sem enviar nenhum dado seu).
 
 ## Capturas de tela
 

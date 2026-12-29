@@ -22,6 +22,7 @@ interface Window {
       atualizarPainel(mudancas: Partial<ConfiguracaoDoPainel>): Promise<ConfiguracaoDoPainel>;
     };
     verificarAlertas(): Promise<void>;
+    verificarAtualizacao(): Promise<{ versaoAtual: string; ultimaVersao: string | null; disponivel: boolean; url: string | null }>;
     /** O painel do GNOME pediu o cadastro rápido ("prumo --novo"). */
     cadastroPendente(): Promise<boolean>;
     aoPedirNovoCadastro(aoPedir: () => void): () => void;

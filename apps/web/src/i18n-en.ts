@@ -178,4 +178,13 @@ export const EN: Record<string, string> = {
   "{compras} compras, vence dia {dia}. Falta pagar {valor}.": "{compras} purchases, due on day {dia}. {valor} left to pay.",
   "Nenhuma fatura em {mes}.": "No statements in {mes}.",
   "{n} meses": "{n} months",
+  "Atualizações": "Updates",
+  "Não foi possível consultar o GitHub. Verifique a conexão e tente de novo.": "Could not reach GitHub. Check your connection and try again.",
+  "Versão {versao} disponível.": "Version {versao} is available.",
+  "Baixar": "Download",
+  "Você está na versão mais recente ({versao}).": "You are on the latest version ({versao}).",
+  "Ainda não há versão publicada.": "No version has been published yet.",
+  "Consulta o GitHub só quando você clica. Nenhum dado seu é enviado.": "Checks GitHub only when you click. None of your data is sent.",
+  "Verificando…": "Checking…",
+  "Verificar agora": "Check now",
 };

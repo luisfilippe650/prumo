@@ -2,7 +2,7 @@
 
 ## Como o Prumo protege seus dados
 
-- Todos os dados ficam num arquivo SQLite no seu computador. Não há servidor, conta nem envio pela internet.
+- Todos os dados ficam num arquivo SQLite no seu computador. Não há servidor, conta nem envio pela internet. A única conexão externa é a verificação de versão, feita só quando a pessoa clica em "Verificar agora" em Sobre: ela pede ao GitHub a versão mais recente (`releases/latest`) e não envia nenhum dado; o link da resposta só é aceito se for uma página de releases deste projeto.
 - A API local escuta só em `127.0.0.1`, com um token aleatório novo a cada abertura.
 - A janela do app não carrega sites externos e roda com isolamento de contexto e sandbox.
 - O Claude (via MCP) só grava depois da sua confirmação e não tem como apagar dados.
