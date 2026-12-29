@@ -5,6 +5,8 @@ export function registrarRotasDeConsulta(app: FastifyInstance, controller: Retur
   app.get("/resumo/:mes", controller.resumoDoMes);
   app.get("/faturas-por-conta/:mes", controller.faturasPorConta);
   app.get("/gastos-por-categoria/:mes", controller.gastosPorCategoria);
+  app.get("/saude/:mes", controller.saude);
+  app.get("/agravantes/:mes", controller.agravantes);
   app.get("/projecao", controller.projetar);
   app.get("/compras", controller.listarParcelas);
   // Simular só calcula: por isso é POST (recebe corpo) mas não grava nada.

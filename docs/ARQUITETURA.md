@@ -47,7 +47,7 @@ O Prumo é um app de desktop feito de peças pequenas e separadas. A regra de ou
 
 **Preferências no banco.** Colunas, filtros e visões salvas ficam na tabela `configuracao` (`GET/PUT /preferencias/:chave`), não no `localStorage`: a porta da API muda a cada abertura, e com ela a origem da página.
 
-**Integração com o Ubuntu sem permissões extras.** O app escreve `painel.json` (resumo do mês) ao fechar e pelo timer. A extensão do GNOME só lê esse arquivo: não abre o banco nem usa a rede. O timer é uma unidade do systemd **do usuário**, criada só quando a pessoa clica "Ligar".
+**Integração com o Ubuntu sem permissões extras.** O app escreve `painel.json` (resumo do mês) ao fechar e pelo timer. A extensão do GNOME só lê esse arquivo (os dados) e `painel-config.json` (a aparência): não abre o banco nem usa a rede. A aparência é gravada pelo app (aba Ubuntu) ou pelas preferências da própria extensão (`prefs.js`), sempre trocando o arquivo por inteiro; a extensão observa os dois arquivos e se atualiza na hora. O atalho "Adicionar gasto" executa `prumo --novo`, que abre a janela do app no cadastro rápido. O timer é uma unidade do systemd **do usuário**, criada só quando a pessoa clica "Ligar".
 
 ## Fluxo de uma ação
 

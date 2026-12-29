@@ -1,32 +1,42 @@
 // Funções puras (sem GNOME), para poderem ser testadas com o Node.
+// Também são usadas pela janela de preferências (prefs.js).
 
 const DOIS_DIAS_EM_MS = 2 * 24 * 60 * 60 * 1000;
 
 export const OPCOES = {
     idioma: ['pt', 'en'],
-    estilo: ['texto', 'logo', 'logo_e_texto', 'barra'],
-    mostrar: ['sobra', 'acumulado', 'faturas', 'gasto_do_salario'],
+    exibicao: ['texto', 'barra', 'ambos'],
+    valor: ['sobra', 'acumulado', 'faturas', 'gasto_do_salario'],
+    percentual: ['gasto', 'restante'],
 };
 
 export const CONFIGURACAO_PADRAO = {
     idioma: 'pt',
-    estilo: 'texto',
-    mostrar: 'sobra',
+    exibicao: 'texto',
+    valor: 'sobra',
+    percentual: 'gasto',
+    mostrarIcone: true,
     monocromatico: false,
     adicaoRapida: true,
 };
 
-/** Lê painel-config.json (escrito pelo app): o que for inválido volta ao padrão. */
-export function lerConfiguracao(bruto) {
-    const lido = bruto && typeof bruto === 'object' ? bruto : {};
-    const configuracao = {...CONFIGURACAO_PADRAO};
+const BOOLEANOS = ['mostrarIcone', 'monocromatico', 'adicaoRapida'];
+
+/** Junta uma base com o que veio, descartando qualquer campo ou valor desconhecido. */
+export function aplicarMudancas(base, mudancas) {
+    const lido = mudancas && typeof mudancas === 'object' ? mudancas : {};
+    const resultado = {...base};
     for (const campo of Object.keys(OPCOES)) {
-        if (OPCOES[campo].includes(lido[campo])) configuracao[campo] = lido[campo];
+        if (OPCOES[campo].includes(lido[campo])) resultado[campo] = lido[campo];
     }
-    if (typeof lido.monocromatico === 'boolean') configuracao.monocromatico = lido.monocromatico;
-    if (typeof lido.adicaoRapida === 'boolean') configuracao.adicaoRapida = lido.adicaoRapida;
-    return configuracao;
+    for (const campo of BOOLEANOS) {
+        if (typeof lido[campo] === 'boolean') resultado[campo] = lido[campo];
+    }
+    return resultado;
 }
+
+/** Lê painel-config.json (escrito pelo app ou pelas preferências): o que for inválido volta ao padrão. */
+export const lerConfiguracao = bruto => aplicarMudancas(CONFIGURACAO_PADRAO, bruto);
 
 const MESES = {
     pt: ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'],
@@ -54,16 +64,28 @@ export function percentualGasto(painel) {
     return Math.max(0, Math.round(painel.gastosCentavos / painel.rendasCentavos * 100));
 }
 
+/** Cor da barra, do verde ao vermelho, conforme a parte da renda que já foi gasta. */
+export function nivelDoGasto(gastoPercentual) {
+    if (gastoPercentual >= 90) return 'critico';
+    if (gastoPercentual >= 80) return 'alto';
+    if (gastoPercentual >= 60) return 'medio';
+    return 'baixo';
+}
+
 const TEXTOS = {
     pt: {
         sobraDe: (mes, valor) => `Sobra de ${mes}: ${valor}`,
         acumulado: valor => `Acumulado: ${valor}`,
         atrasado: valor => `Atrasado a receber: ${valor}`,
-        gastoDoSalario: (pct, gasto, renda) => `Gasto do salário: ${pct}% (${gasto} de ${renda})`,
+        tituloDaRenda: 'Renda do mês',
+        gasto: pct => `${pct}% gasto`,
+        livre: pct => `${pct}% livre`,
+        gastoDeRenda: (gasto, renda) => `${gasto} de ${renda}`,
+        semRenda: 'Cadastre uma renda no app para ver quanto dela já foi gasto.',
         cartoes: 'Cartões',
         semParcelas: 'sem parcelas',
-        paga: 'paga',
-        faltaPagar: (valor, dia) => `falta pagar ${valor}, vence dia ${dia}`,
+        paga: 'fatura paga',
+        faltaPagar: (valor, dia) => `falta pagar ${valor} · vence dia ${dia}`,
         dadosAntigos: data => `Dados antigos (${data}). Abra o app Prumo.`,
         dataDesconhecida: 'data desconhecida',
         atualizadoEm: data => `Atualizado em ${data}`,
@@ -76,11 +98,15 @@ const TEXTOS = {
         sobraDe: (mes, valor) => `Left over in ${mes}: ${valor}`,
         acumulado: valor => `Accumulated: ${valor}`,
         atrasado: valor => `Overdue receivable: ${valor}`,
-        gastoDoSalario: (pct, gasto, renda) => `Income spent: ${pct}% (${gasto} of ${renda})`,
+        tituloDaRenda: 'Income this month',
+        gasto: pct => `${pct}% spent`,
+        livre: pct => `${pct}% free`,
+        gastoDeRenda: (gasto, renda) => `${gasto} of ${renda}`,
+        semRenda: 'Add an income in the app to see how much of it is spent.',
         cartoes: 'Cards',
         semParcelas: 'no installments',
-        paga: 'paid',
-        faltaPagar: (valor, dia) => `${valor} left to pay, due on day ${dia}`,
+        paga: 'statement paid',
+        faltaPagar: (valor, dia) => `${valor} left to pay · due on day ${dia}`,
         dadosAntigos: data => `Old data (${data}). Open the Prumo app.`,
         dataDesconhecida: 'unknown date',
         atualizadoEm: data => `Updated ${data}`,
@@ -100,31 +126,45 @@ export const textosDoMenu = idioma => TEXTOS[idioma];
 export function montarTextos(painel, configuracao = CONFIGURACAO_PADRAO, agora = new Date()) {
     if (!painel || typeof painel.sobraCentavos !== 'number' || typeof painel.mes !== 'string') return null;
 
-    const {idioma, mostrar} = configuracao;
+    const {idioma, valor, percentual: modo} = configuracao;
     const T = TEXTOS[idioma];
     const R = centavos => reais(centavos, idioma);
 
     const atualizado = new Date(painel.atualizadoEm);
     const desatualizado = Number.isNaN(atualizado.getTime()) || agora.getTime() - atualizado.getTime() > DOIS_DIAS_EM_MS;
-    const percentual = percentualGasto(painel);
+
+    // O percentual mostrado segue a escolha: quanto já foi gasto ou quanto ainda está livre.
+    const gastoPercentual = percentualGasto(painel);
+    const livrePercentual = gastoPercentual === null ? null : Math.max(0, 100 - gastoPercentual);
+    const percentual = gastoPercentual === null ? null : modo === 'restante' ? livrePercentual : gastoPercentual;
+
+    const renda = gastoPercentual === null ? null : {
+        titulo: T.tituloDaRenda,
+        texto: modo === 'restante' ? T.livre(livrePercentual) : T.gasto(gastoPercentual),
+        percentual: Math.min(percentual, 100),
+        nivel: nivelDoGasto(gastoPercentual),
+        legenda: T.gastoDeRenda(R(painel.gastosCentavos), R(painel.rendasCentavos)),
+    };
 
     const linhas = [
         T.sobraDe(nomeDoMes(painel.mes, idioma), R(painel.sobraCentavos)),
         T.acumulado(R(painel.acumuladoCentavos)),
     ];
-    if (percentual !== null) linhas.push(T.gastoDoSalario(percentual, R(painel.gastosCentavos), R(painel.rendasCentavos)));
     if (painel.recebiveisAtrasadosCentavos > 0) linhas.push(T.atrasado(R(painel.recebiveisAtrasadosCentavos)));
 
     const cartoes = (painel.cartoes ?? []).map(c => {
-        const situacao = c.faturaCentavos === 0
-            ? T.semParcelas
-            : c.pendenteCentavos === 0
-                ? T.paga
-                : T.faltaPagar(R(c.pendenteCentavos), c.diaVencimento);
-        return `${c.nome}: ${R(c.faturaCentavos)} (${situacao})`;
+        const semFatura = c.faturaCentavos === 0;
+        const paga = !semFatura && c.pendenteCentavos === 0;
+        return {
+            titulo: c.nome,
+            texto: R(c.faturaCentavos),
+            // A barra do cartão mostra a parte da fatura que já foi paga.
+            percentual: semFatura ? null : Math.round((c.faturaCentavos - c.pendenteCentavos) / c.faturaCentavos * 100),
+            legenda: semFatura ? T.semParcelas : paga ? T.paga : T.faltaPagar(R(c.pendenteCentavos), c.diaVencimento),
+        };
     });
 
-    const valores = {
+    const textoDoValor = {
         sobra: R(painel.sobraCentavos),
         acumulado: R(painel.acumuladoCentavos),
         faturas: R(painel.faturasCentavos ?? 0),
@@ -132,9 +172,11 @@ export function montarTextos(painel, configuracao = CONFIGURACAO_PADRAO, agora =
     };
 
     return {
-        rotulo: valores[mostrar],
+        rotulo: textoDoValor[valor],
         percentual,
-        negativo: mostrar === 'sobra' ? painel.sobraCentavos < 0 : mostrar === 'acumulado' && painel.acumuladoCentavos < 0,
+        nivel: gastoPercentual === null ? null : nivelDoGasto(gastoPercentual),
+        negativo: valor === 'sobra' ? painel.sobraCentavos < 0 : valor === 'acumulado' && painel.acumuladoCentavos < 0,
+        renda,
         linhas,
         cartoes,
         rodape: desatualizado
@@ -143,3 +185,40 @@ export function montarTextos(painel, configuracao = CONFIGURACAO_PADRAO, agora =
         menu: T,
     };
 }
+
+const PREFERENCIAS = {
+    pt: {
+        pagina: 'Prumo',
+        painel: 'Painel',
+        painelDescricao: 'O que aparece na barra superior. As mudanças valem na hora.',
+        exibicao: 'Como mostrar', exibicaoSub: 'Texto, barra de progresso ou os dois',
+        texto: 'Texto', barra: 'Barra', ambos: 'Texto e barra',
+        valor: 'O que mostrar no texto', valorSub: 'A barra sempre mostra quanto da renda do mês já foi gasto',
+        sobra: 'Sobra do mês', acumulado: 'Acumulado', faturas: 'Faturas do mês', gasto_do_salario: '% da renda',
+        percentual: 'Percentual da renda', percentualSub: 'Mostrar quanto já foi gasto ou quanto ainda está livre',
+        gasto: 'Gasto', restante: 'Livre',
+        mostrarIcone: 'Mostrar o logo', mostrarIconeSub: 'O logo do Prumo ao lado do valor',
+        monocromatico: 'Preto e branco', monocromaticoSub: 'Logo monocromático e sem cores no painel e no menu',
+        menu: 'Menu', adicaoRapida: 'Atalho “Adicionar gasto”', adicaoRapidaSub: 'Abre o app direto no cadastro rápido',
+        geral: 'Geral', idioma: 'Idioma', idiomaSub: 'Segue o idioma escolhido no app, e pode ser mudado aqui',
+        sobre: 'Sobre', creditos: 'Criado por Luis Filippe', creditosSub: 'Os dados vêm do app Prumo; a extensão só lê.',
+    },
+    en: {
+        pagina: 'Prumo',
+        painel: 'Panel',
+        painelDescricao: 'What shows in the top bar. Changes apply right away.',
+        exibicao: 'How to show', exibicaoSub: 'Text, progress bar or both',
+        texto: 'Text', barra: 'Bar', ambos: 'Text and bar',
+        valor: 'What to show in the text', valorSub: 'The bar always shows how much of this month’s income is spent',
+        sobra: 'Left over this month', acumulado: 'Accumulated', faturas: 'This month’s statements', gasto_do_salario: '% of income',
+        percentual: 'Income percentage', percentualSub: 'Show how much is spent or how much is still free',
+        gasto: 'Spent', restante: 'Free',
+        mostrarIcone: 'Show the logo', mostrarIconeSub: 'The Prumo logo next to the value',
+        monocromatico: 'Black and white', monocromaticoSub: 'Monochrome logo and no colors in the panel and menu',
+        menu: 'Menu', adicaoRapida: '“Add expense” shortcut', adicaoRapidaSub: 'Opens the app right on quick entry',
+        geral: 'General', idioma: 'Language', idiomaSub: 'Follows the language chosen in the app, and can be changed here',
+        sobre: 'About', creditos: 'Created by Luis Filippe', creditosSub: 'The data comes from the Prumo app; the extension only reads.',
+    },
+};
+
+export const textosDasPreferencias = idioma => PREFERENCIAS[idioma];

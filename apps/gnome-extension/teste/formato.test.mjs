@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {CONFIGURACAO_PADRAO, lerConfiguracao, montarTextos, nomeDoMes, percentualGasto, reais} from '../financas@app-financias/formato.js';
+import {CONFIGURACAO_PADRAO, lerConfiguracao, montarTextos, nomeDoMes, nivelDoGasto, percentualGasto, reais} from '../financas@app-financias/formato.js';
 
 const painel = {
     atualizadoEm: '2026-12-15T12:00:00.000Z',
@@ -25,17 +25,34 @@ test('formata reais e meses', () => {
     assert.equal(nomeDoMes('2026-12'), 'dez/2026');
 });
 
-test('monta rótulo, linhas e cartões', () => {
+test('monta rótulo, linhas, barra de renda e cartões', () => {
     const textos = montarTextos(painel, CONFIGURACAO_PADRAO, doisMinutosDepois);
     assert.equal(textos.rotulo, 'R$ 2.712,60');
     assert.equal(textos.negativo, false);
-    assert.deepEqual(textos.linhas, ['Sobra de dez/2026: R$ 2.712,60', 'Acumulado: R$ 3.912,60', 'Gasto do salário: 47% (R$ 2.124,89 de R$ 4.500,00)']);
-    assert.deepEqual(textos.cartoes, [
-        'Cartão Roxo: R$ 374,99 (falta pagar R$ 374,99, vence dia 10)',
-        'Cartão Azul: R$ 210,00 (paga)',
-        'Cartão Vazio: R$ 0,00 (sem parcelas)',
+    assert.deepEqual(textos.linhas, ['Sobra de dez/2026: R$ 2.712,60', 'Acumulado: R$ 3.912,60']);
+    assert.deepEqual(textos.renda, {
+        titulo: 'Renda do mês', texto: '47% gasto', percentual: 47, nivel: 'baixo',
+        legenda: 'R$ 2.124,89 de R$ 4.500,00',
+    });
+    assert.deepEqual(textos.cartoes.map(c => [c.titulo, c.texto, c.percentual, c.legenda]), [
+        ['Cartão Roxo', 'R$ 374,99', 0, 'falta pagar R$ 374,99 · vence dia 10'],
+        ['Cartão Azul', 'R$ 210,00', 100, 'fatura paga'],
+        ['Cartão Vazio', 'R$ 0,00', null, 'sem parcelas'],
     ]);
     assert.match(textos.rodape, /^Atualizado em /);
+});
+
+test('a cor da barra sobe conforme a renda vai sendo gasta', () => {
+    assert.deepEqual([0, 59, 60, 79, 80, 89, 90, 140].map(nivelDoGasto),
+        ['baixo', 'baixo', 'medio', 'medio', 'alto', 'alto', 'critico', 'critico']);
+});
+
+test('o percentual pode mostrar o que ainda está livre', () => {
+    const textos = montarTextos(painel, {...CONFIGURACAO_PADRAO, percentual: 'restante', valor: 'gasto_do_salario'}, doisMinutosDepois);
+    assert.equal(textos.rotulo, '53%');
+    assert.equal(textos.renda.texto, '53% livre');
+    assert.equal(textos.renda.percentual, 53);
+    assert.equal(textos.renda.nivel, 'baixo'); // a cor segue o quanto foi gasto, não a opção escolhida
 });
 
 test('marca sobra negativa e mostra atrasados só quando existem', () => {
@@ -56,7 +73,7 @@ test('devolve null para arquivo ausente ou inválido', () => {
 });
 
 test('a configuração escolhe o que aparece no painel', () => {
-    const com = mostrar => montarTextos(painel, {...CONFIGURACAO_PADRAO, mostrar}, doisMinutosDepois);
+    const com = valor => montarTextos(painel, {...CONFIGURACAO_PADRAO, valor}, doisMinutosDepois);
     assert.equal(com('sobra').rotulo, 'R$ 2.712,60');
     assert.equal(com('acumulado').rotulo, 'R$ 3.912,60');
     assert.equal(com('faturas').rotulo, 'R$ 584,99');
@@ -67,19 +84,22 @@ test('a configuração escolhe o que aparece no painel', () => {
 test('sem renda cadastrada não há percentual', () => {
     const semRenda = {...painel, rendasCentavos: 0};
     assert.equal(percentualGasto(semRenda), null);
-    assert.equal(montarTextos(semRenda, {...CONFIGURACAO_PADRAO, mostrar: 'gasto_do_salario'}, doisMinutosDepois).rotulo, '—');
+    assert.equal(montarTextos(semRenda, {...CONFIGURACAO_PADRAO, valor: 'gasto_do_salario'}, doisMinutosDepois).rotulo, '—');
 });
 
 test('em inglês, textos e valores seguem o idioma', () => {
     const textos = montarTextos(painel, {...CONFIGURACAO_PADRAO, idioma: 'en'}, doisMinutosDepois);
     assert.equal(textos.rotulo, 'R$2,712.60');
     assert.equal(textos.linhas[0], 'Left over in Dec/2026: R$2,712.60');
-    assert.equal(textos.cartoes[1], 'Cartão Azul: R$210.00 (paid)');
+    assert.equal(textos.cartoes[1].legenda, 'statement paid');
+    assert.equal(textos.renda.texto, '47% spent');
     assert.equal(textos.menu.novoGasto, 'Add expense');
 });
 
 test('configuração inválida volta ao padrão, campo a campo', () => {
     assert.deepEqual(lerConfiguracao(null), CONFIGURACAO_PADRAO);
-    assert.deepEqual(lerConfiguracao({estilo: 'barra', mostrar: 'xyz', monocromatico: 'sim', idioma: 'en'}), {...CONFIGURACAO_PADRAO, estilo: 'barra', idioma: 'en'});
+    assert.deepEqual(lerConfiguracao({exibicao: 'barra', valor: 'xyz', monocromatico: 'sim', idioma: 'en'}), {...CONFIGURACAO_PADRAO, exibicao: 'barra', idioma: 'en'});
     assert.equal(lerConfiguracao({monocromatico: true, adicaoRapida: false}).adicaoRapida, false);
+    assert.equal(lerConfiguracao({mostrarIcone: false}).mostrarIcone, false);
+    assert.equal(lerConfiguracao({percentual: 'restante'}).percentual, 'restante');
 });

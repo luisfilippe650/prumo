@@ -126,6 +126,8 @@ describe("gastos por categoria", () => {
     await requisitar("POST", "/compras", { contaId: 1, categoriaId: 1, descricao: "Cinema", valorParcelaCentavos: 8000, totalParcelas: 1, primeiroMes: "2026-12" });
     await requisitar("POST", "/lancamentos-fixos", { nome: "Aluguel", tipo: "gasto", valorCentavos: 100000, mesInicio: "2026-12", categoriaId: 2 });
 
+    expect((await requisitar("GET", "/saude/2026-12")).json()).toMatchObject({ mes: "2026-12" });
+    expect((await requisitar("GET", "/agravantes/2026-12")).json()).toMatchObject({ mes: "2026-12" });
     const resposta = (await requisitar("GET", "/gastos-por-categoria/2026-12")).json();
     expect(resposta).toEqual([
       { categoriaId: 2, nome: "Moradia", valorCentavos: 100000 },

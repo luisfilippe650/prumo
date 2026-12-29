@@ -22,8 +22,9 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Escuro: pelo sistema (se a pessoa não escolheu "claro") ou escolhido no app. As variáveis são as mesmas nos dois blocos. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema="claro"]) {
     --fundo: #000000;
     --superficie: #1c1c1e;
     --campo: #2c2c2e;
@@ -39,6 +40,23 @@
     --atencao-texto: #ffd60a;
     --sombra: none;
   }
+}
+
+:root[data-tema="escuro"] {
+  --fundo: #000000;
+  --superficie: #1c1c1e;
+  --campo: #2c2c2e;
+  --texto: #f5f5f7;
+  --texto-suave: #98989f;
+  --filete: rgba(255, 255, 255, 0.1);
+  --lateral: rgba(28, 28, 30, 0.72);
+  --selecao: rgba(255, 255, 255, 0.1);
+  --azul: #0a84ff;
+  --azul-forte: #3395ff;
+  --positivo: #30d158;
+  --negativo: #ff453a;
+  --atencao-texto: #ffd60a;
+  --sombra: none;
 }
 
 * { box-sizing: border-box; }
@@ -273,3 +291,21 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 *::-webkit-scrollbar { display: none; }
 
 .formulario .caixa-de-marcar { flex-basis: 100%; }
+.opcoes-em-linha { display: flex; gap: 18px; padding-top: 6px; }
+.opcoes-em-linha .caixa-de-marcar { flex-basis: auto; }
+
+/* Gráficos interativos */
+.grafico-area { fill: transparent; cursor: pointer; outline: none; }
+.grafico-coluna:hover .grafico-barra, .grafico-coluna:focus-within .grafico-barra { fill: var(--azul-forte); }
+.grafico-coluna.selecionada .grafico-barra { fill: var(--positivo); }
+.grafico-coluna:hover .grafico-ponto { stroke-width: 4; }
+.grafico-coluna.selecionada .grafico-ponto { fill: var(--azul); }
+.grafico-area:focus-visible { stroke: var(--azul); stroke-width: 2; }
+.barras-horizontais li.clicavel:hover .barra-preenchimento { background: var(--azul-forte); }
+.barra-botao { all: unset; cursor: pointer; }
+.barra-botao:focus-visible { outline: 3px solid color-mix(in srgb, var(--azul) 45%, transparent); border-radius: 4px; }
+.barra-detalhe { grid-column: 1 / -1; color: var(--texto-suave); }
+.detalhe-do-mes { margin-top: 12px; }
+.detalhe-do-mes header { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px 4px; }
+.detalhe-do-mes .linhas { box-shadow: none; }
+.seletor-de-graficos { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; padding: 14px 18px; margin-bottom: 8px; }

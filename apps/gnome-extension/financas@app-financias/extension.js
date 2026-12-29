@@ -1,5 +1,5 @@
 // Indicador somente leitura: lê ~/.local/share/financas/painel.json (os dados) e painel-config.json
-// (a aparência), que o app Prumo gera. Não abre o banco de dados, não usa a rede e não altera nada.
+// (a aparência), que o app Prumo e as preferências da extensão gravam. Não abre o banco, não usa a rede.
 
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
@@ -15,8 +15,8 @@ import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 import {lerConfiguracao, montarTextos, textosDoMenu} from './formato.js';
 
 const SEGUNDOS_ENTRE_LEITURAS = 300;
-const LARGURA_DA_BARRA = 44;
-const PERCENTUAL_DE_ALERTA = 90;
+const LARGURA_DA_BARRA_NO_PAINEL = 48;
+const LARGURA_DA_BARRA_NO_MENU = 240;
 
 function lerJson(arquivo) {
     try {
@@ -25,6 +25,20 @@ function lerJson(arquivo) {
     } catch (_erro) {
         return null; // arquivo ainda não existe ou está ilegível
     }
+}
+
+/** Barra de progresso: um trilho com um preenchimento por cima. */
+function criarBarra(largura, altura) {
+    const trilho = new St.Widget({style_class: 'prumo-trilho', width: largura, height: altura, y_align: Clutter.ActorAlign.CENTER});
+    const preenchimento = new St.Widget({height: altura});
+    trilho.add_child(preenchimento);
+    return {trilho, preenchimento};
+}
+
+function preencher(barra, largura, percentual, nivel, monocromatico) {
+    const pct = Math.min(100, Math.max(0, percentual));
+    barra.preenchimento.set_width(Math.round(largura * pct / 100));
+    barra.preenchimento.style_class = monocromatico ? 'prumo-nivel-mono' : `prumo-nivel-${nivel ?? 'baixo'}`;
 }
 
 const Indicador = GObject.registerClass(
@@ -36,13 +50,11 @@ class Indicador extends PanelMenu.Button {
         this._arquivoDaConfiguracao = arquivoDaConfiguracao;
 
         this._caixa = new St.BoxLayout({style_class: 'panel-status-menu-box prumo-caixa', y_align: Clutter.ActorAlign.CENTER});
-        this._icone = new St.Icon({icon_size: 16, y_align: Clutter.ActorAlign.CENTER, style_class: 'prumo-icone'});
+        this._icone = new St.Icon({icon_size: 16, y_align: Clutter.ActorAlign.CENTER});
         this._rotulo = new St.Label({text: 'Prumo', y_align: Clutter.ActorAlign.CENTER});
-        this._trilho = new St.Widget({style_class: 'prumo-trilho', width: LARGURA_DA_BARRA, height: 6, y_align: Clutter.ActorAlign.CENTER});
-        this._preenchimento = new St.Widget({height: 6});
-        this._trilho.add_child(this._preenchimento);
+        this._barra = criarBarra(LARGURA_DA_BARRA_NO_PAINEL, 6);
         this._caixa.add_child(this._icone);
-        this._caixa.add_child(this._trilho);
+        this._caixa.add_child(this._barra.trilho);
         this._caixa.add_child(this._rotulo);
         this.add_child(this._caixa);
 
@@ -64,28 +76,40 @@ class Indicador extends PanelMenu.Button {
         this._icone.set_gicon(Gio.icon_new_for_string(GLib.build_filenamev([this._pasta, 'icones', nome])));
     }
 
-    /** Mostra só o que o estilo escolhido pede: texto, logo, logo e texto, ou a barra de gasto. */
-    _aplicarEstilo(configuracao, textos) {
-        const {estilo, monocromatico} = configuracao;
-        const comLogo = estilo === 'logo' || estilo === 'logo_e_texto';
-        const comTexto = estilo === 'texto' || estilo === 'logo_e_texto' || estilo === 'barra';
-        const comBarra = estilo === 'barra' && textos?.percentual !== null && textos?.percentual !== undefined;
+    /** O painel mostra o logo, o texto e a barra conforme a configuração. */
+    _aplicarNoPainel(configuracao, textos) {
+        const {exibicao, mostrarIcone, monocromatico} = configuracao;
+        const comBarra = exibicao !== 'texto' && textos?.renda;
+        // Sem a barra (ou sem renda para calculá-la), o texto continua aparecendo para o painel nunca ficar vazio.
+        const comTexto = exibicao !== 'barra' || !comBarra;
+        const comLogo = mostrarIcone || (!comTexto && !comBarra);
 
         this._icone.visible = comLogo;
         if (comLogo) this._definirIcone(monocromatico);
         this._rotulo.visible = comTexto;
-        this._trilho.visible = comBarra;
+        this._barra.trilho.visible = !!comBarra;
+        if (comBarra) preencher(this._barra, LARGURA_DA_BARRA_NO_PAINEL, textos.renda.percentual, textos.renda.nivel, monocromatico);
 
-        if (comBarra) {
-            const pct = Math.min(textos.percentual, 100);
-            this._preenchimento.set_width(Math.round(LARGURA_DA_BARRA * pct / 100));
-            this._preenchimento.style_class = monocromatico
-                ? 'prumo-preenchimento'
-                : textos.percentual >= PERCENTUAL_DE_ALERTA ? 'prumo-preenchimento-alerta' : 'prumo-preenchimento-cor';
+        if (textos?.negativo && !monocromatico) this._rotulo.add_style_class_name('prumo-negativo');
+        else this._rotulo.remove_style_class_name('prumo-negativo');
+    }
+
+    /** Linha do menu com título, valor, barra e legenda. */
+    _blocoComBarra({titulo, texto, percentual, nivel, legenda}, monocromatico) {
+        const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+        const coluna = new St.BoxLayout({vertical: true, x_expand: true, style_class: 'prumo-bloco'});
+        const cabecalho = new St.BoxLayout({x_expand: true});
+        cabecalho.add_child(new St.Label({text: titulo, x_expand: true, style_class: 'prumo-titulo'}));
+        cabecalho.add_child(new St.Label({text: texto, style_class: 'prumo-valor'}));
+        coluna.add_child(cabecalho);
+        if (percentual !== null) {
+            const barra = criarBarra(LARGURA_DA_BARRA_NO_MENU, 8);
+            preencher(barra, LARGURA_DA_BARRA_NO_MENU, percentual, nivel ?? 'baixo', monocromatico);
+            coluna.add_child(barra.trilho);
         }
-        const destacarNegativo = textos?.negativo && !monocromatico;
-        if (destacarNegativo) this._rotulo.add_style_class_name('financas-negativo');
-        else this._rotulo.remove_style_class_name('financas-negativo');
+        coluna.add_child(new St.Label({text: legenda, style_class: 'prumo-legenda'}));
+        item.add_child(coluna);
+        return item;
     }
 
     _atualizar() {
@@ -96,19 +120,24 @@ class Indicador extends PanelMenu.Button {
 
         if (!textos) {
             this._rotulo.set_text('Prumo');
-            this._aplicarEstilo({...configuracao, estilo: configuracao.estilo === 'logo' ? 'logo' : 'logo_e_texto'}, null);
+            this._aplicarNoPainel({...configuracao, exibicao: 'texto', mostrarIcone: true}, null);
             this.menu.addMenuItem(new PopupMenu.PopupMenuItem(menuT.semDados, {reactive: false}));
         } else {
             this._rotulo.set_text(textos.rotulo);
-            this._aplicarEstilo(configuracao, textos);
+            this._aplicarNoPainel(configuracao, textos);
 
             for (const linha of textos.linhas)
                 this.menu.addMenuItem(new PopupMenu.PopupMenuItem(linha, {reactive: false}));
 
+            this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+            this.menu.addMenuItem(textos.renda
+                ? this._blocoComBarra(textos.renda, configuracao.monocromatico)
+                : new PopupMenu.PopupMenuItem(menuT.semRenda, {reactive: false}));
+
             if (textos.cartoes.length > 0) {
                 this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(menuT.cartoes));
                 for (const cartao of textos.cartoes)
-                    this.menu.addMenuItem(new PopupMenu.PopupMenuItem(cartao, {reactive: false}));
+                    this.menu.addMenuItem(this._blocoComBarra({...cartao, nivel: 'baixo'}, configuracao.monocromatico));
             }
 
             this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());

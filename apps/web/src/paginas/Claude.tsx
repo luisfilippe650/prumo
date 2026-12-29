@@ -6,6 +6,13 @@ import { t } from "../i18n";
 const CHAVE_GRAVAR_SEM_CONFIRMAR = "claude.gravar_sem_confirmar";
 const ARQUIVO_DE_CONFIGURACAO = "~/.config/Claude/claude_desktop_config.json";
 
+const PEDIDOS = [
+  "Analise a minha saúde financeira deste mês e monte um plano de 3 passos para melhorar.",
+  "O que mais pesou no meu mês em relação aos meses anteriores? Aponte os principais culpados.",
+  "O que eu posso cortar para o mês fechar no positivo? Use a simulação para mostrar o efeito.",
+  "Crie uma meta para uma reserva de emergência com prazo realista para a minha sobra.",
+];
+
 export function Claude() {
   const configuracao = window.financasApp?.configuracaoDoClaude;
   const [copiado, setCopiado] = useState(false);
@@ -50,6 +57,16 @@ export function Claude() {
             <pre>{texto}</pre>
           </div>
           <button className="primario" onClick={copiar}>{copiado ? t("Copiado") : t("Copiar configuração")}</button>
+          <h2>{t("Pedidos prontos")}</h2>
+          <p className="ajuda">{t("Cole no Claude para ele analisar seus números e propor um plano. Ele só consulta, e nada é gravado sem o seu sim.")}</p>
+          <ul className="lista">
+            {PEDIDOS.map((pedido) => (
+              <li key={pedido}>
+                <span>{t(pedido)}</span>
+                <button className="secundario" onClick={() => void navigator.clipboard.writeText(t(pedido))}>{t("Copiar")}</button>
+              </li>
+            ))}
+          </ul>
           <h2>{t("Gravação")}</h2>
           <label className="opcao">
             <input type="checkbox" checked={semConfirmar} onChange={(e) => void alternarSemConfirmar(e.target.checked)} />

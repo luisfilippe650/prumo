@@ -1,7 +1,7 @@
 {
   "uuid": "financas@app-financias",
   "name": "Prumo",
-  "description": "Mostra no painel do GNOME quanto sobra no mês e a fatura de cada cartão. Somente leitura: lê o arquivo painel.json gerado pelo app Prumo.",
+  "description": "Mostra no painel do GNOME a sobra do mês, uma barra de quanto da renda já foi gasto e a fatura de cada cartão. Somente leitura: lê os arquivos gerados pelo app Prumo.",
   "shell-version": ["48", "49", "50"],
   "url": "https://github.com/luisfilippe650/app_financias",
   "version": 1

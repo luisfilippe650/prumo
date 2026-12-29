@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { Aviso, Campo, Carregamento, Titulo } from "../componentes/basicos";
 import { t } from "../i18n";
@@ -18,18 +19,22 @@ export function Integracoes() {
   return <Painel ponte={ponte} />;
 }
 
-const ESTILOS: Array<[ConfiguracaoDoPainel["estilo"], string]> = [
-  ["texto", "Só o valor"],
-  ["logo", "Só o logo do Prumo"],
-  ["logo_e_texto", "Logo e valor"],
-  ["barra", "Barra do quanto da renda já foi gasto"],
+const EXIBICOES: Array<[ConfiguracaoDoPainel["exibicao"], string]> = [
+  ["texto", "Só o texto"],
+  ["barra", "Só a barra de renda gasta"],
+  ["ambos", "Texto e barra"],
 ];
 
-const VALORES: Array<[ConfiguracaoDoPainel["mostrar"], string]> = [
+const VALORES: Array<[ConfiguracaoDoPainel["valor"], string]> = [
   ["sobra", "Sobra do mês"],
   ["acumulado", "Acumulado"],
   ["faturas", "Faturas do mês"],
-  ["gasto_do_salario", "% da renda já gasta"],
+  ["gasto_do_salario", "% da renda"],
+];
+
+const PERCENTUAIS: Array<[ConfiguracaoDoPainel["percentual"], string]> = [
+  ["gasto", "Quanto já foi gasto"],
+  ["restante", "Quanto ainda está livre"],
 ];
 
 /** O que aparece na barra superior do GNOME. A extensão lê estas escolhas na hora, sem reiniciar. */
@@ -55,15 +60,24 @@ function AparenciaDoPainel({ ponte }: { ponte: Ponte }) {
         {configuracao && (
           <div className="formulario">
             <Campo rotulo={t("Como aparece")}>
-              <select value={configuracao.estilo} onChange={(e) => void mudar({ estilo: e.target.value as ConfiguracaoDoPainel["estilo"] })}>
-                {ESTILOS.map(([valor, rotulo]) => <option key={valor} value={valor}>{t(rotulo)}</option>)}
+              <select value={configuracao.exibicao} onChange={(e) => void mudar({ exibicao: e.target.value as ConfiguracaoDoPainel["exibicao"] })}>
+                {EXIBICOES.map(([valor, rotulo]) => <option key={valor} value={valor}>{t(rotulo)}</option>)}
               </select>
             </Campo>
             <Campo rotulo={t("O que mostrar")}>
-              <select value={configuracao.mostrar} onChange={(e) => void mudar({ mostrar: e.target.value as ConfiguracaoDoPainel["mostrar"] })}>
+              <select value={configuracao.valor} onChange={(e) => void mudar({ valor: e.target.value as ConfiguracaoDoPainel["valor"] })}>
                 {VALORES.map(([valor, rotulo]) => <option key={valor} value={valor}>{t(rotulo)}</option>)}
               </select>
             </Campo>
+            <Campo rotulo={t("Percentual da renda")}>
+              <select value={configuracao.percentual} onChange={(e) => void mudar({ percentual: e.target.value as ConfiguracaoDoPainel["percentual"] })}>
+                {PERCENTUAIS.map(([valor, rotulo]) => <option key={valor} value={valor}>{t(rotulo)}</option>)}
+              </select>
+            </Campo>
+            <label className="caixa-de-marcar">
+              <input type="checkbox" checked={configuracao.mostrarIcone} onChange={(e) => void mudar({ mostrarIcone: e.target.checked })} />
+              {t("Mostrar o logo do Prumo no painel")}
+            </label>
             <label className="caixa-de-marcar">
               <input type="checkbox" checked={configuracao.monocromatico} onChange={(e) => void mudar({ monocromatico: e.target.checked })} />
               {t("Preto e branco (sem cores no painel)")}
@@ -142,12 +156,83 @@ function Painel({ ponte }: { ponte: Ponte }) {
               {!estado.gnomeDisponivel && <p className="ajuda" style={{ padding: "0 18px 14px" }}>{t("O GNOME Shell não foi encontrado neste computador.")}</p>}
             </section>
             <AparenciaDoPainel ponte={ponte} />
+            <AlertasDeGasto />
             {estado.timerAtivo === false && estado.extensaoInstalada && (
               <Aviso tipo="atencao">{t("A extensão lê dados que o app atualiza ao fechar. Ligue a manutenção diária para mantê-los em dia.")}</Aviso>
             )}
           </>
         )}
       </Carregamento>
+    </>
+  );
+}
+
+interface ConfiguracaoDeAlertas {
+  ligado: boolean;
+  avisarEm: number[];
+  avisarSobraNegativa: boolean;
+}
+
+const CHAVE_DOS_ALERTAS = "alertas";
+const LIMITES = [70, 80, 90, 100];
+const ALERTAS_PADRAO: ConfiguracaoDeAlertas = { ligado: false, avisarEm: [80, 100], avisarSobraNegativa: true };
+
+/** Avisos do sistema quando os gastos passam de uma parte da renda. Desligados por padrão. */
+function AlertasDeGasto() {
+  const [configuracao, setConfiguracao] = useState<ConfiguracaoDeAlertas>(ALERTAS_PADRAO);
+  const [problema, setProblema] = useState<string>();
+
+  useEffect(() => {
+    void api
+      .obterPreferencia<Partial<ConfiguracaoDeAlertas>>(CHAVE_DOS_ALERTAS)
+      .then((guardado) => guardado && setConfiguracao({ ...ALERTAS_PADRAO, ...guardado }))
+      .catch((e: Error) => setProblema(e.message));
+  }, []);
+
+  async function mudar(mudancas: Partial<ConfiguracaoDeAlertas>) {
+    const nova = { ...configuracao, ...mudancas };
+    setConfiguracao(nova);
+    try {
+      setProblema(undefined);
+      await api.salvarPreferencia(CHAVE_DOS_ALERTAS, nova);
+      await window.financasApp?.verificarAlertas();
+    } catch (e) {
+      setProblema((e as Error).message);
+    }
+  }
+
+  const alternarLimite = (limite: number) =>
+    mudar({ avisarEm: configuracao.avisarEm.includes(limite) ? configuracao.avisarEm.filter((l) => l !== limite) : [...configuracao.avisarEm, limite].sort((a, b) => a - b) });
+
+  return (
+    <>
+      <h2>{t("Alertas de gasto")}</h2>
+      {problema && <Aviso>{problema}</Aviso>}
+      <div className="formulario">
+        <label className="caixa-de-marcar">
+          <input type="checkbox" checked={configuracao.ligado} onChange={(e) => void mudar({ ligado: e.target.checked })} />
+          {t("Avisar quando os gastos passarem de uma parte da renda")}
+        </label>
+        {configuracao.ligado && (
+          <>
+            <Campo rotulo={t("Avisar ao chegar em")}>
+              <div className="opcoes-em-linha">
+                {LIMITES.map((limite) => (
+                  <label key={limite} className="caixa-de-marcar">
+                    <input type="checkbox" checked={configuracao.avisarEm.includes(limite)} onChange={() => void alternarLimite(limite)} />
+                    {limite}%
+                  </label>
+                ))}
+              </div>
+            </Campo>
+            <label className="caixa-de-marcar">
+              <input type="checkbox" checked={configuracao.avisarSobraNegativa} onChange={(e) => void mudar({ avisarSobraNegativa: e.target.checked })} />
+              {t("Avisar quando o mês ficar no vermelho")}
+            </label>
+          </>
+        )}
+        <p className="ajuda">{t("Os avisos aparecem só com o computador desbloqueado, uma vez por mês para cada limite, e só enquanto o Prumo estiver aberto. Se o computador estiver bloqueado, o aviso espera.")}</p>
+      </div>
     </>
   );
 }

@@ -11,6 +11,7 @@ import type { PainelDoMes } from "./painel";
 import { gastosPorCategoria, type GastoDaCategoria } from "./gastos-por-categoria";
 import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
+import { agravantes, saudeFinanceira, type Agravantes, type SaudeFinanceira } from "./saude";
 import { simular, type Simulacao } from "./simulacao";
 
 export interface ParcelaDeCompra {
@@ -83,6 +84,14 @@ export class FinancasService {
 
   gastosPorCategoria(mes: Mes): GastoDaCategoria[] {
     return gastosPorCategoria(this.carregarDados(), this.repos.categorias.listar(), mes);
+  }
+
+  saudeFinanceira(mes: Mes): SaudeFinanceira {
+    return saudeFinanceira(this.carregarDados(), mes, this.mesAtual());
+  }
+
+  agravantes(mes: Mes): Agravantes {
+    return agravantes(this.carregarDados(), this.repos.categorias.listar(), this.repos.contas.listar(), mes, this.mesAtual());
   }
 
   listarParcelas(): ParcelaDeCompra[] {

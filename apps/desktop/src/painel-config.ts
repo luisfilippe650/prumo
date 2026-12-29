@@ -5,24 +5,29 @@ import { dirname, join } from "node:path";
 /** Aparência do indicador no painel do GNOME. A extensão lê este arquivo ao vivo. */
 export interface ConfiguracaoDoPainel {
   idioma: "pt" | "en";
-  estilo: "texto" | "logo" | "logo_e_texto" | "barra";
-  mostrar: "sobra" | "acumulado" | "faturas" | "gasto_do_salario";
+  exibicao: "texto" | "barra" | "ambos";
+  valor: "sobra" | "acumulado" | "faturas" | "gasto_do_salario";
+  percentual: "gasto" | "restante";
+  mostrarIcone: boolean;
   monocromatico: boolean;
   adicaoRapida: boolean;
 }
 
 export const CONFIGURACAO_DO_PAINEL_PADRAO: ConfiguracaoDoPainel = {
   idioma: "pt",
-  estilo: "texto",
-  mostrar: "sobra",
+  exibicao: "texto",
+  valor: "sobra",
+  percentual: "gasto",
+  mostrarIcone: true,
   monocromatico: false,
   adicaoRapida: true,
 };
 
 const OPCOES = {
   idioma: ["pt", "en"],
-  estilo: ["texto", "logo", "logo_e_texto", "barra"],
-  mostrar: ["sobra", "acumulado", "faturas", "gasto_do_salario"],
+  exibicao: ["texto", "barra", "ambos"],
+  valor: ["sobra", "acumulado", "faturas", "gasto_do_salario"],
+  percentual: ["gasto", "restante"],
 } as const;
 
 /** Junta o padrão com o que veio, descartando qualquer campo ou valor desconhecido. */
@@ -33,8 +38,9 @@ export function validarConfiguracao(bruto: unknown, base: ConfiguracaoDoPainel =
     const valor = lido[campo];
     if ((OPCOES[campo] as readonly unknown[]).includes(valor)) (resultado[campo] as unknown) = valor;
   }
-  if (typeof lido.monocromatico === "boolean") resultado.monocromatico = lido.monocromatico;
-  if (typeof lido.adicaoRapida === "boolean") resultado.adicaoRapida = lido.adicaoRapida;
+  for (const campo of ["mostrarIcone", "monocromatico", "adicaoRapida"] as const) {
+    if (typeof lido[campo] === "boolean") resultado[campo] = lido[campo];
+  }
   return resultado;
 }
 

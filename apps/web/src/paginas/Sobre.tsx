@@ -2,6 +2,7 @@ import logo from "../assets/prumo.svg";
 import { Titulo } from "../componentes/basicos";
 import { t, usarIdioma, type Idioma } from "../i18n";
 import { SOBRE } from "../sobre";
+import { trocarTema, usarTema, type Tema } from "../tema";
 
 function Link({ href, children }: { href: string; children: string }) {
   return <a href={href} target="_blank" rel="noopener noreferrer">{children}</a>;
@@ -9,6 +10,7 @@ function Link({ href, children }: { href: string; children: string }) {
 
 export function Sobre() {
   const { idioma, trocar } = usarIdioma();
+  const tema = usarTema();
 
   function trocarIdioma(novo: Idioma) {
     trocar(novo);
@@ -34,6 +36,14 @@ export function Sobre() {
           <select value={idioma} onChange={(e) => trocarIdioma(e.target.value as Idioma)} aria-label={t("Idioma")}>
             <option value="pt">Português</option>
             <option value="en">English</option>
+          </select>
+        </li>
+        <li>
+          <span>{t("Tema")}</span>
+          <select value={tema} onChange={(e) => trocarTema(e.target.value as Tema)} aria-label={t("Tema")}>
+            <option value="sistema">{t("Seguir o sistema")}</option>
+            <option value="claro">{t("Claro")}</option>
+            <option value="escuro">{t("Escuro")}</option>
           </select>
         </li>
       </ul>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { GastoDaCategoria, ResumoMes } from "@financas/core";
 import { formatarMes, formatarReais } from "../formatacao";
 import { t } from "../i18n";
@@ -6,8 +7,28 @@ const LARGURA = 720;
 const ALTURA = 260;
 const MARGEM = { topo: 16, direita: 16, base: 32, esquerda: 16 };
 
+/** Gráficos por mês: clicar (ou Enter) numa coluna a seleciona, e clicar de novo desmarca. */
+interface InteracaoPorMes {
+  selecionado?: string;
+  aoSelecionar?: (mes: string) => void;
+}
+
+/** Faixa clicável sobre a coluna inteira de um mês, para acertar o clique mesmo em barras pequenas. */
+function AreaClicavel({ mes, x, largura, altura, selecionado, aoSelecionar, descricao }: InteracaoPorMes & { mes: string; x: number; largura: number; altura: number; descricao: string }) {
+  if (!aoSelecionar) return null;
+  return (
+    <rect
+      x={x} y={0} width={largura} height={altura}
+      className="grafico-area"
+      role="button" tabIndex={0} aria-pressed={selecionado === mes} aria-label={descricao}
+      onClick={() => aoSelecionar(mes)}
+      onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), aoSelecionar(mes))}
+    />
+  );
+}
+
 /** Linha do acumulado mês a mês, com a linha do zero para mostrar quando fica negativo. */
-export function GraficoDoAcumulado({ meses }: { meses: ResumoMes[] }) {
+export function GraficoDoAcumulado({ meses, selecionado, aoSelecionar }: { meses: ResumoMes[] } & InteracaoPorMes) {
   const valores = meses.map((m) => m.acumulado);
   const minimo = Math.min(0, ...valores);
   const maximo = Math.max(0, ...valores);
@@ -25,10 +46,11 @@ export function GraficoDoAcumulado({ meses }: { meses: ResumoMes[] }) {
       <line x1={MARGEM.esquerda} x2={LARGURA - MARGEM.direita} y1={y(0)} y2={y(0)} className="grafico-zero" />
       <polyline points={pontos} className="grafico-linha" />
       {meses.map((m, i) => (
-        <g key={m.mes}>
-          <circle cx={x(i)} cy={y(m.acumulado)} r={4} className={m.acumulado < 0 ? "grafico-ponto negativo" : "grafico-ponto"}>
+        <g key={m.mes} className={selecionado === m.mes ? "grafico-coluna selecionada" : "grafico-coluna"}>
+          <circle cx={x(i)} cy={y(m.acumulado)} r={selecionado === m.mes ? 6 : 4} className={m.acumulado < 0 ? "grafico-ponto negativo" : "grafico-ponto"}>
             <title>{`${formatarMes(m.mes)}: ${formatarReais(m.acumulado)}`}</title>
           </circle>
+          <AreaClicavel mes={m.mes} x={x(i) - larguraUtil / meses.length / 2} largura={larguraUtil / meses.length} altura={ALTURA} selecionado={selecionado} aoSelecionar={aoSelecionar} descricao={`${formatarMes(m.mes)}: ${formatarReais(m.acumulado)}`} />
           <text x={x(i)} y={ALTURA - 10} textAnchor="middle" className="grafico-rotulo">
             {formatarMes(m.mes).slice(0, 3)}
           </text>
@@ -39,7 +61,7 @@ export function GraficoDoAcumulado({ meses }: { meses: ResumoMes[] }) {
 }
 
 /** Uma barra por mês. O valor exato aparece ao passar o mouse e na tabela da página. */
-export function GraficoDeBarras({ meses, valorDe, rotuloDoValor }: { meses: ResumoMes[]; valorDe: (m: ResumoMes) => number; rotuloDoValor: string }) {
+export function GraficoDeBarras({ meses, valorDe, rotuloDoValor, formatar = formatarReais, selecionado, aoSelecionar }: { meses: ResumoMes[]; valorDe: (m: ResumoMes) => number; rotuloDoValor: string; formatar?: (valor: number) => string } & InteracaoPorMes) {
   const maximo = Math.max(1, ...meses.map(valorDe));
   const larguraUtil = LARGURA - MARGEM.esquerda - MARGEM.direita;
   const alturaUtil = ALTURA - MARGEM.topo - MARGEM.base;
@@ -48,16 +70,17 @@ export function GraficoDeBarras({ meses, valorDe, rotuloDoValor }: { meses: Resu
 
   return (
     <svg viewBox={`0 0 ${LARGURA} ${ALTURA}`} className="grafico" role="img" aria-label={rotuloDoValor}>
-      <text x={MARGEM.esquerda} y={MARGEM.topo - 4} className="grafico-rotulo">{formatarReais(maximo)}</text>
+      <text x={MARGEM.esquerda} y={MARGEM.topo - 4} className="grafico-rotulo">{formatar(maximo)}</text>
       <line x1={MARGEM.esquerda} x2={LARGURA - MARGEM.direita} y1={ALTURA - MARGEM.base} y2={ALTURA - MARGEM.base} className="grafico-zero" />
       {meses.map((m, i) => {
         const altura = (valorDe(m) / maximo) * alturaUtil;
         const x = MARGEM.esquerda + i * largura + (largura - larguraDaBarra) / 2;
         return (
-          <g key={m.mes}>
+          <g key={m.mes} className={selecionado === m.mes ? "grafico-coluna selecionada" : "grafico-coluna"}>
             <rect x={x} y={ALTURA - MARGEM.base - altura} width={larguraDaBarra} height={altura} rx={5} className="grafico-barra">
-              <title>{`${formatarMes(m.mes)}: ${formatarReais(valorDe(m))}`}</title>
+              <title>{`${formatarMes(m.mes)}: ${formatar(valorDe(m))}`}</title>
             </rect>
+            <AreaClicavel mes={m.mes} x={MARGEM.esquerda + i * largura} largura={largura} altura={ALTURA} selecionado={selecionado} aoSelecionar={aoSelecionar} descricao={`${formatarMes(m.mes)}: ${formatar(valorDe(m))}`} />
             <text x={x + larguraDaBarra / 2} y={ALTURA - 10} textAnchor="middle" className="grafico-rotulo">{formatarMes(m.mes).slice(0, 3)}</text>
           </g>
         );
@@ -66,20 +89,28 @@ export function GraficoDeBarras({ meses, valorDe, rotuloDoValor }: { meses: Resu
   );
 }
 
-/** Uma linha por categoria, da maior para a menor. */
-export function BarrasHorizontais({ itens }: { itens: GastoDaCategoria[] }) {
+/** Uma linha por categoria, da maior para a menor. Com `detalhe`, clicar numa linha mostra o texto dela. */
+export function BarrasHorizontais({ itens, detalhe }: { itens: GastoDaCategoria[]; detalhe?: (item: GastoDaCategoria) => string }) {
+  const [aberto, setAberto] = useState<string | number>();
   const maior = Math.max(1, ...itens.map((i) => i.valorCentavos));
   return (
     <ul className="barras-horizontais">
-      {itens.map((item) => (
-        <li key={item.categoriaId ?? "sem-categoria"}>
-          <span className="barra-nome">{item.nome}</span>
-          <span className="barra-trilho">
-            <span className={item.categoriaId === null ? "barra-preenchimento neutra" : "barra-preenchimento"} style={{ width: `${(item.valorCentavos / maior) * 100}%` }} />
-          </span>
-          <span className="barra-valor">{formatarReais(item.valorCentavos)}</span>
-        </li>
-      ))}
+      {itens.map((item) => {
+        const chave = item.categoriaId ?? "sem-categoria";
+        const mostrando = detalhe !== undefined && aberto === chave;
+        return (
+          <li key={chave} className={detalhe ? "clicavel" : undefined}>
+            <span className="barra-nome">
+              {detalhe ? <button className="barra-botao" aria-expanded={mostrando} onClick={() => setAberto(mostrando ? undefined : chave)}>{item.nome}</button> : item.nome}
+            </span>
+            <span className="barra-trilho">
+              <span className={item.categoriaId === null ? "barra-preenchimento neutra" : "barra-preenchimento"} style={{ width: `${(item.valorCentavos / maior) * 100}%` }} />
+            </span>
+            <span className="barra-valor">{formatarReais(item.valorCentavos)}</span>
+            {mostrando && <small className="barra-detalhe">{detalhe(item)}</small>}
+          </li>
+        );
+      })}
     </ul>
   );
 }

@@ -1,7 +1,9 @@
 interface ConfiguracaoDoPainel {
   idioma: "pt" | "en";
-  estilo: "texto" | "logo" | "logo_e_texto" | "barra";
-  mostrar: "sobra" | "acumulado" | "faturas" | "gasto_do_salario";
+  exibicao: "texto" | "barra" | "ambos";
+  valor: "sobra" | "acumulado" | "faturas" | "gasto_do_salario";
+  percentual: "gasto" | "restante";
+  mostrarIcone: boolean;
   monocromatico: boolean;
   adicaoRapida: boolean;
 }
@@ -19,6 +21,7 @@ interface Window {
       configuracaoDoPainel(): Promise<ConfiguracaoDoPainel>;
       atualizarPainel(mudancas: Partial<ConfiguracaoDoPainel>): Promise<ConfiguracaoDoPainel>;
     };
+    verificarAlertas(): Promise<void>;
     /** O painel do GNOME pediu o cadastro rápido ("prumo --novo"). */
     cadastroPendente(): Promise<boolean>;
     aoPedirNovoCadastro(aoPedir: () => void): () => void;

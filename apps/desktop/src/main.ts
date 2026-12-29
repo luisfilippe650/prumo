@@ -3,6 +3,7 @@ import { iniciarApi, type ApiEmExecucao } from "@financas/api";
 import { executarManutencao } from "@financas/core/manutencao";
 import { caminhoPadraoDoBanco } from "@financas/core/sqlite";
 import { app, BrowserWindow, ipcMain, Menu, nativeTheme, session, shell } from "electron";
+import { iniciarMonitorDeAlertas } from "./monitor-de-alertas";
 import { atualizarConfiguracaoDoPainel, lerConfiguracaoDoPainel } from "./painel-config";
 import { ativarTimer, desativarTimer, estadoDasIntegracoes, instalarExtensao, removerExtensao, type Caminhos } from "./integracoes";
 
@@ -33,6 +34,7 @@ const LINKS_EXTERNOS_PERMITIDOS = ["https://github.com/luisfilippe650", "https:/
 
 let api: ApiEmExecucao | undefined;
 let janela: BrowserWindow | undefined;
+let alertas: ReturnType<typeof iniciarMonitorDeAlertas> | undefined;
 let encerrando = false;
 // "prumo --novo" (atalho do painel do GNOME) abre o app já com o cadastro rápido.
 let cadastroPendente = process.argv.includes("--novo");
@@ -87,6 +89,7 @@ function registrarIntegracoes(origemPermitida: () => string | undefined): void {
   comando("integracoes:remover-extensao", removerExtensao);
   comando("integracoes:painel-configuracao", lerConfiguracaoDoPainel);
   comando("integracoes:painel-atualizar", (mudancas) => atualizarConfiguracaoDoPainel(mudancas));
+  comando("alertas:verificar", () => alertas?.verificar());
   comando("app:cadastro-pendente", () => {
     const pendente = cadastroPendente;
     cadastroPendente = false;
@@ -110,6 +113,12 @@ async function iniciar(): Promise<void> {
   Menu.setApplicationMenu(null);
   api = await iniciarApi({ caminhoDoBanco: caminhoPadraoDoBanco(), pastaDaTela });
   janela = criarJanela(api);
+  // O monitor fala com a nossa própria API, com o token da sessão.
+  const { porta, token } = api;
+  alertas = iniciarMonitorDeAlertas(async (caminho) => {
+    const resposta = await fetch(`http://127.0.0.1:${porta}${caminho}`, { headers: { authorization: `Bearer ${token}` } });
+    return resposta.json();
+  });
 }
 
 if (!app.requestSingleInstanceLock()) {
@@ -128,6 +137,7 @@ if (!app.requestSingleInstanceLock()) {
     if (encerrando || !api) return;
     evento.preventDefault();
     encerrando = true;
+    alertas?.parar();
     api
       .parar()
       // Deixa o painel do GNOME e o backup em dia; falhar aqui não pode impedir de fechar.
