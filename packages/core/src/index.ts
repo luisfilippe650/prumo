@@ -9,4 +9,5 @@ export * from "./services/divisao";
 export * from "./services/projecao";
 export * from "./services/simulacao";
 export * from "./services/financas-service";
+export * from "./categorias-sugeridas";
 export * from "./seed";

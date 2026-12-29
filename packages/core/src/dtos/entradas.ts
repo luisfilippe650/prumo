@@ -11,6 +11,10 @@ export const novaContaSchema = z.object({
   diaVencimento: z.number().int().min(1).max(31),
 });
 
+export const novaCategoriaSchema = z.object({ nome: texto });
+
+const categoriaOpcional = z.number().int().nullable().default(null);
+
 export const novoLancamentoFixoSchema = z
   .object({
     nome: texto,
@@ -18,6 +22,7 @@ export const novoLancamentoFixoSchema = z
     valorCentavos: centavos,
     mesInicio: mes,
     mesFim: mes.nullable().default(null),
+    categoriaId: categoriaOpcional,
   })
   .refine((l) => l.mesFim === null || l.mesFim >= l.mesInicio, {
     message: "O mês final não pode ser antes do inicial",
@@ -32,6 +37,7 @@ const parcelamento = {
 
 export const novaCompraSchema = z.object({
   contaId: z.number().int(),
+  categoriaId: categoriaOpcional,
   descricao: texto,
   ...parcelamento,
   /** Se informado, metade de cada parcela vira um valor a receber dessa pessoa. */
@@ -69,7 +75,7 @@ export const mudancaSchema = z.discriminatedUnion("tipo", [
   z.object({ tipo: z.literal("valor_parcela"), compraId: z.number().int(), valorParcelaCentavos: centavos }),
   z.object({
     tipo: z.literal("nova_compra"),
-    compra: z.object({ contaId: z.number().int(), descricao: texto, ...parcelamento }),
+    compra: z.object({ contaId: z.number().int(), categoriaId: categoriaOpcional, descricao: texto, ...parcelamento }),
     /** Igual ao cadastro: metade de cada parcela volta como valor a receber dessa pessoa. */
     divisao: z.object({ pessoa: texto }).optional(),
   }),
@@ -77,6 +83,7 @@ export const mudancaSchema = z.discriminatedUnion("tipo", [
 
 export const simulacaoSchema = consultaDeProjecaoSchema.extend({ mudanca: mudancaSchema });
 
+export type NovaCategoria = z.output<typeof novaCategoriaSchema>;
 export type NovaConta = z.output<typeof novaContaSchema>;
 export type NovoLancamentoFixo = z.output<typeof novoLancamentoFixoSchema>;
 export type NovaCompra = z.output<typeof novaCompraSchema>;

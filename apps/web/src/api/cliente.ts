@@ -1,5 +1,5 @@
 import type {
-  Conta, LancamentoFixo, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel,
+  Categoria, Conta, LancamentoFixo, NovaCategoria, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel,
   EntradaDeSimulacao, Pagamento, ParcelaDeCompra, Recebivel, RecebivelComParcelas, ResultadoDaCompra, ResumoMes, SaldoInicial, Simulacao,
 } from "@financas/core";
 
@@ -49,6 +49,10 @@ export const api = {
   listarPagamentos: () => chamar<Pagamento[]>("GET", "/pagamentos"),
   registrarPagamento: (pagamento: NovoPagamento) => chamar<Pagamento>("POST", "/pagamentos", pagamento),
   desfazerPagamento: (id: number) => chamar<void>("DELETE", `/pagamentos/${id}`),
+
+  listarCategorias: () => chamar<Categoria[]>("GET", "/categorias"),
+  criarCategoria: (categoria: NovaCategoria) => chamar<Categoria>("POST", "/categorias", categoria),
+  removerCategoria: (id: number) => chamar<void>("DELETE", `/categorias/${id}`),
 
   listarContas: () => chamar<Conta[]>("GET", "/contas"),
   criarConta: (conta: NovaConta) => chamar<Conta>("POST", "/contas", conta),

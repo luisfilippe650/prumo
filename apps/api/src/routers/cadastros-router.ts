@@ -13,6 +13,10 @@ export function registrarRotasDeCadastro(app: FastifyInstance, controller: Retur
   app.post("/contas", async (req, resposta) => resposta.code(201).send(controller.criarConta(req)));
   app.delete("/contas/:id", async (req, resposta) => resposta.code(204).send(controller.removerConta(req)));
 
+  app.get("/categorias", controller.listarCategorias);
+  app.post("/categorias", async (req, resposta) => resposta.code(201).send(controller.criarCategoria(req)));
+  app.delete("/categorias/:id", async (req, resposta) => resposta.code(204).send(controller.removerCategoria(req)));
+
   app.get("/lancamentos-fixos", controller.listarLancamentosFixos);
   app.post("/lancamentos-fixos", async (req, resposta) => resposta.code(201).send(controller.criarLancamentoFixo(req)));
   app.delete("/lancamentos-fixos/:id", async (req, resposta) => resposta.code(204).send(controller.removerLancamentoFixo(req)));

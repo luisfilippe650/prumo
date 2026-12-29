@@ -1,4 +1,4 @@
-import type { Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial, SemId } from "../dominio/tipos";
+import type { Categoria, Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial, SemId } from "../dominio/tipos";
 import type { PagamentosRepository, Repositorio, Repositorios } from "./interfaces";
 
 /** Repositórios em memória: servem para testar os services sem banco. */
@@ -35,6 +35,7 @@ export function criarRepositoriosEmMemoria(): Repositorios {
   let saldoInicial: SaldoInicial | undefined;
   return {
     contas: new RepositorioMemoria<Conta>(),
+    categorias: new RepositorioMemoria<Categoria>(),
     lancamentosFixos: new RepositorioMemoria<LancamentoFixo>(),
     compras: new RepositorioMemoria<Compra>(),
     recebiveis: new RepositorioMemoria<Recebivel>(),

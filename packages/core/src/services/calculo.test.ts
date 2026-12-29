@@ -11,10 +11,10 @@ const compraEmTresParcelas: Parcelado = { valorParcelaCentavos: 30000, totalParc
 const dados: DadosFinanceiros = {
   saldoInicial: { mes: "2026-12", valorCentavos: 100000 },
   lancamentosFixos: [
-    { id: 1, nome: "Salário", tipo: "renda", valorCentavos: 500000, mesInicio: "2026-01", mesFim: null },
-    { id: 2, nome: "Aluguel", tipo: "gasto", valorCentavos: 150000, mesInicio: "2026-01", mesFim: null },
+    { id: 1, nome: "Salário", tipo: "renda", valorCentavos: 500000, mesInicio: "2026-01", mesFim: null, categoriaId: null },
+    { id: 2, nome: "Aluguel", tipo: "gasto", valorCentavos: 150000, mesInicio: "2026-01", mesFim: null, categoriaId: null },
   ],
-  compras: [{ id: 1, contaId: 1, descricao: "Notebook", ...compraEmTresParcelas }],
+  compras: [{ id: 1, contaId: 1, categoriaId: null, descricao: "Notebook", ...compraEmTresParcelas }],
   recebiveis: [
     { id: 1, pessoa: "Ana", descricao: "Notebook", valorParcelaCentavos: 10000, totalParcelas: 2, primeiroMes: "2027-01", compraId: 1 },
   ],
@@ -111,7 +111,7 @@ describe("simulação", () => {
   });
 
   it("simula uma nova compra", () => {
-    const compra: Omit<Compra, "id"> = { contaId: 1, descricao: "TV", valorParcelaCentavos: 20000, totalParcelas: 2, primeiroMes: "2027-01" };
+    const compra: Omit<Compra, "id"> = { contaId: 1, categoriaId: null, descricao: "TV", valorParcelaCentavos: 20000, totalParcelas: 2, primeiroMes: "2027-01" };
     const resultado = simular(dados, { tipo: "nova_compra", compra }, "2026-12", 4, "2026-12");
     expect(resultado.diferencaNoAcumuladoFinal).toBe(-40000);
   });
@@ -119,7 +119,7 @@ describe("simulação", () => {
 
 describe("simulação de compra dividida", () => {
   it("a parte da outra pessoa volta como recebível e reduz o impacto", () => {
-    const compra: Omit<Compra, "id"> = { contaId: 1, descricao: "TV", valorParcelaCentavos: 20001, totalParcelas: 2, primeiroMes: "2027-01" };
+    const compra: Omit<Compra, "id"> = { contaId: 1, categoriaId: null, descricao: "TV", valorParcelaCentavos: 20001, totalParcelas: 2, primeiroMes: "2027-01" };
     const semDivisao = simular(dados, { tipo: "nova_compra", compra }, "2027-01", 2, "2026-12");
     const comDivisao = simular(dados, { tipo: "nova_compra", compra, divisao: { pessoa: "Ana" } }, "2027-01", 2, "2026-12");
     expect(semDivisao.diferencaNoAcumuladoFinal).toBe(-40002);

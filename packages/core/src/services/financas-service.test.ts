@@ -16,26 +16,26 @@ beforeEach(() => {
 describe("cadastrar compra", () => {
   it("compra com divisão cria o recebível com o valor da outra pessoa", () => {
     const { compra, recebivel } = servico.cadastrarCompra({
-      contaId, descricao: "TV", valorParcelaCentavos: 37499, totalParcelas: 3, primeiroMes: "2026-12", divisao: { pessoa: "Ana" },
+      contaId, categoriaId: null, descricao: "TV", valorParcelaCentavos: 37499, totalParcelas: 3, primeiroMes: "2026-12", divisao: { pessoa: "Ana" },
     });
     expect(recebivel).toMatchObject({ pessoa: "Ana", valorParcelaCentavos: 18749, totalParcelas: 3, compraId: compra.id });
   });
 
   it("a fatura continua com o valor inteiro e a sobra considera a parte da outra pessoa", () => {
-    servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 37499, totalParcelas: 3, primeiroMes: "2026-12", divisao: { pessoa: "Ana" } });
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "TV", valorParcelaCentavos: 37499, totalParcelas: 3, primeiroMes: "2026-12", divisao: { pessoa: "Ana" } });
     expect(servico.resumoDoMes("2026-12")).toMatchObject({ faturas: 37499, recebiveis: 18749, sobra: -18750 });
   });
 
   it("recusa conta que não existe", () => {
     expect(() =>
-      servico.cadastrarCompra({ contaId: 999, descricao: "X", valorParcelaCentavos: 100, totalParcelas: 1, primeiroMes: "2026-12" }),
+      servico.cadastrarCompra({ contaId: 999, categoriaId: null, descricao: "X", valorParcelaCentavos: 100, totalParcelas: 1, primeiroMes: "2026-12" }),
     ).toThrow(ErroDeNegocio);
   });
 });
 
 describe("pagamentos", () => {
   const compraSimples = () =>
-    servico.cadastrarCompra({ contaId, descricao: "Fogão", valorParcelaCentavos: 5000, totalParcelas: 2, primeiroMes: "2026-12" }).compra;
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "Fogão", valorParcelaCentavos: 5000, totalParcelas: 2, primeiroMes: "2026-12" }).compra;
 
   it("usa o valor da parcela e a data de hoje quando não informados", () => {
     const pagamento = servico.registrarPagamento({ origem: "compra", origemId: compraSimples().id, mes: "2026-12" });
@@ -60,7 +60,7 @@ describe("pagamentos", () => {
 
 describe("remoções", () => {
   it("remover a compra remove o recebível dividido e os pagamentos", () => {
-    const { compra, recebivel } = servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 2, primeiroMes: "2026-12", divisao: { pessoa: "Ana" } });
+    const { compra, recebivel } = servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 2, primeiroMes: "2026-12", divisao: { pessoa: "Ana" } });
     servico.registrarPagamento({ origem: "compra", origemId: compra.id, mes: "2026-12" });
     servico.registrarPagamento({ origem: "recebivel", origemId: recebivel!.id, mes: "2026-12" });
     servico.removerCompra(compra.id);
@@ -70,25 +70,56 @@ describe("remoções", () => {
   });
 
   it("não apaga conta que ainda tem compras", () => {
-    servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 1, primeiroMes: "2026-12" });
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 1, primeiroMes: "2026-12" });
     expect(() => servico.removerConta(contaId)).toThrow("Remova as compras");
   });
 });
 
 describe("consultas e simulação", () => {
   it("lista parcelas com o mês em que cada uma termina", () => {
-    servico.cadastrarCompra({ contaId, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 3, primeiroMes: "2026-11" });
+    servico.cadastrarCompra({ contaId, categoriaId: null, descricao: "TV", valorParcelaCentavos: 1000, totalParcelas: 3, primeiroMes: "2026-11" });
     expect(servico.listarParcelas()[0]).toMatchObject({ conta: "Cartão Teste", ultimoMes: "2027-01", parcelasRestantes: 2 });
   });
 
   it("simular não grava nada", () => {
     popularDadosFicticios(servico, "2026-12");
     const antes = servico.listarParcelas().length;
-    servico.simularMudanca({ quantidade: 6, mudanca: { tipo: "nova_compra", compra: { contaId, descricao: "Moto", valorParcelaCentavos: 90000, totalParcelas: 12, primeiroMes: "2027-01" } } });
+    servico.simularMudanca({ quantidade: 6, mudanca: { tipo: "nova_compra", compra: { contaId, categoriaId: null, descricao: "Moto", valorParcelaCentavos: 90000, totalParcelas: 12, primeiroMes: "2027-01" } } });
     expect(servico.listarParcelas()).toHaveLength(antes);
   });
 
   it("projeta a partir do mês atual por padrão", () => {
     expect(servico.projetarMeses({ quantidade: 3 }).map((r) => r.mes)).toEqual(["2026-12", "2027-01", "2027-02"]);
+  });
+});
+
+describe("categorias", () => {
+  it("cria, lista e recusa nome repetido (sem diferenciar maiúsculas)", () => {
+    servico.criarCategoria({ nome: "Lazer" });
+    expect(servico.listarCategorias().map((c) => c.nome)).toEqual(["Lazer"]);
+    expect(() => servico.criarCategoria({ nome: "lazer" })).toThrow("Já existe");
+  });
+
+  it("compra e gasto fixo guardam a categoria; a lista de parcelas mostra o nome", () => {
+    const { id } = servico.criarCategoria({ nome: "Moradia" });
+    servico.cadastrarCompra({ contaId, categoriaId: id, descricao: "Sofá", valorParcelaCentavos: 1000, totalParcelas: 2, primeiroMes: "2026-12" });
+    servico.criarLancamentoFixo({ nome: "Aluguel", tipo: "gasto", valorCentavos: 100000, mesInicio: "2026-12", mesFim: null, categoriaId: id });
+    expect(servico.listarParcelas()[0].categoria).toBe("Moradia");
+    expect(servico.listarLancamentosFixos()[0].categoriaId).toBe(id);
+  });
+
+  it("recusa categoria inexistente e categoria em renda", () => {
+    expect(() => servico.cadastrarCompra({ contaId, categoriaId: 99, descricao: "X", valorParcelaCentavos: 100, totalParcelas: 1, primeiroMes: "2026-12" })).toThrow("Categoria não encontrada");
+    const { id } = servico.criarCategoria({ nome: "Moradia" });
+    expect(() => servico.criarLancamentoFixo({ nome: "Salário", tipo: "renda", valorCentavos: 100, mesInicio: "2026-12", mesFim: null, categoriaId: id })).toThrow("Só gastos");
+  });
+
+  it("não apaga categoria em uso, mas apaga a que está livre", () => {
+    const usada = servico.criarCategoria({ nome: "Usada" });
+    const livre = servico.criarCategoria({ nome: "Livre" });
+    servico.cadastrarCompra({ contaId, categoriaId: usada.id, descricao: "X", valorParcelaCentavos: 100, totalParcelas: 1, primeiroMes: "2026-12" });
+    expect(() => servico.removerCategoria(usada.id)).toThrow("usando essa categoria");
+    servico.removerCategoria(livre.id);
+    expect(servico.listarCategorias().map((c) => c.nome)).toEqual(["Usada"]);
   });
 });

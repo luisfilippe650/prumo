@@ -1,3 +1,4 @@
+import { CATEGORIAS_SUGERIDAS } from "@financas/core";
 import { useState, type FormEvent } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
@@ -7,6 +8,7 @@ import { formatarMes, formatarReais, reaisParaCentavos } from "../formatacao";
 export function Cadastros({ mesAtual }: { mesAtual: string }) {
   const { dados, carregando, erro, recarregar } = usarDados(async () => ({
     contas: await api.listarContas(),
+    categorias: await api.listarCategorias(),
     lancamentos: await api.listarLancamentosFixos(),
     saldo: await api.obterSaldoInicial(),
   }));
@@ -20,6 +22,10 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
     } catch (e) {
       setProblema((e as Error).message);
     }
+  }
+
+  async function adicionarCategoriasSugeridas() {
+    for (const nome of CATEGORIAS_SUGERIDAS) await api.criarCategoria({ nome });
   }
 
   /** Lê o formulário, converte o valor em dinheiro (se houver) e entrega os campos prontos. */
@@ -68,12 +74,33 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
               <button className="primario" type="submit">Adicionar</button>
             </form>
 
+            <h2>Categorias</h2>
+            {dados.categorias.length === 0 ? (
+              <p className="ajuda">
+                Categorias mostram para onde vai o dinheiro.{" "}
+                <button className="link-discreto" onClick={() => executar(() => adicionarCategoriasSugeridas())}>Adicionar categorias sugeridas</button>
+              </p>
+            ) : (
+              <ul className="lista">
+                {dados.categorias.map((c) => (
+                  <li key={c.id}>
+                    <span>{c.nome}</span>
+                    <button className="link-perigo" onClick={() => executar(() => api.removerCategoria(c.id))}>Apagar</button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <form className="formulario" onSubmit={aoEnviar(null, (c) => api.criarCategoria({ nome: String(c.get("nome")) }))}>
+              <Campo rotulo="Nome"><input name="nome" required maxLength={120} /></Campo>
+              <button className="primario" type="submit">Adicionar</button>
+            </form>
+
             <h2>Rendas e gastos fixos</h2>
             <ul className="lista">
               {dados.lancamentos.map((l) => (
                 <li key={l.id}>
                   <span>
-                    {l.nome} <small>{l.tipo === "renda" ? "renda" : "gasto"} · {formatarReais(l.valorCentavos)} · de {formatarMes(l.mesInicio)}{l.mesFim ? ` até ${formatarMes(l.mesFim)}` : ""}</small>
+                    {l.nome} <small>{l.tipo === "renda" ? "renda" : `gasto${l.categoriaId ? ` · ${dados.categorias.find((c) => c.id === l.categoriaId)?.nome ?? ""}` : ""}`} · {formatarReais(l.valorCentavos)} · de {formatarMes(l.mesInicio)}{l.mesFim ? ` até ${formatarMes(l.mesFim)}` : ""}</small>
                   </span>
                   <button className="link-perigo" onClick={() => executar(() => api.removerLancamentoFixo(l.id))}>Apagar</button>
                 </li>
@@ -88,11 +115,18 @@ export function Cadastros({ mesAtual }: { mesAtual: string }) {
                   valorCentavos: centavos,
                   mesInicio: String(c.get("inicio")),
                   mesFim: c.get("fim") ? String(c.get("fim")) : null,
+                  categoriaId: c.get("tipo") === "gasto" && c.get("categoria") ? Number(c.get("categoria")) : null,
                 }),
               )}
             >
               <Campo rotulo="Nome"><input name="nome" required maxLength={120} /></Campo>
               <Campo rotulo="Tipo"><select name="tipo"><option value="renda">Renda</option><option value="gasto">Gasto</option></select></Campo>
+              <Campo rotulo="Categoria (só gastos)">
+                <select name="categoria">
+                  <option value="">Sem categoria</option>
+                  {dados.categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
+              </Campo>
               <Campo rotulo="Valor mensal (R$)"><input name="valor" inputMode="decimal" required /></Campo>
               <Campo rotulo="Começa em"><input name="inicio" type="month" defaultValue={mesAtual} required /></Campo>
               <Campo rotulo="Termina em (opcional)"><input name="fim" type="month" /></Campo>

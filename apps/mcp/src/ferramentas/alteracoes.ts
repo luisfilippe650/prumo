@@ -31,8 +31,10 @@ export function registrarAlteracoes(servidor: McpServer, servico: FinancasServic
       const compra = novaCompraSchema.parse(dados);
       if (!ok) {
         const divisao = compra.divisao ? `, dividida com ${compra.divisao.pessoa}` : "";
+        const categoria = servico.listarCategorias().find((c) => c.id === compra.categoriaId);
+        const naCategoria = categoria ? `, categoria ${categoria.nome}` : "";
         return pedirConfirmacao(
-          `compra "${compra.descricao}", ${compra.totalParcelas}x de ${reais(compra.valorParcelaCentavos)} a partir de ${compra.primeiroMes}${divisao}.`,
+          `compra "${compra.descricao}", ${compra.totalParcelas}x de ${reais(compra.valorParcelaCentavos)} a partir de ${compra.primeiroMes}${naCategoria}${divisao}.`,
         );
       }
       return respostaComDados(servico.cadastrarCompra(compra));

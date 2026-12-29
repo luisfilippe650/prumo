@@ -9,6 +9,11 @@ export interface Conta {
   diaVencimento: number;
 }
 
+export interface Categoria {
+  id: number;
+  nome: string;
+}
+
 export type TipoLancamento = "renda" | "gasto";
 
 export interface LancamentoFixo {
@@ -18,6 +23,8 @@ export interface LancamentoFixo {
   valorCentavos: Centavos;
   mesInicio: Mes;
   mesFim: Mes | null;
+  /** Só gastos têm categoria. */
+  categoriaId: number | null;
 }
 
 /** Qualquer coisa paga em parcelas mensais iguais. */
@@ -30,6 +37,7 @@ export interface Parcelado {
 export interface Compra extends Parcelado {
   id: number;
   contaId: number;
+  categoriaId: number | null;
   descricao: string;
 }
 

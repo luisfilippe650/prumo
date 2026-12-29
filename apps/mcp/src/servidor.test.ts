@@ -27,7 +27,7 @@ describe("ferramentas expostas", () => {
   it("oferece ping, quatro consultas e duas alterações", async () => {
     const { tools } = await cliente.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual(
-      ["cadastrar_compra", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
+      ["cadastrar_compra", "listar_categorias", "listar_parcelas", "ping", "projetar_meses", "registrar_pagamento", "resumo_do_mes", "simular_mudanca"],
     );
   });
 
@@ -68,6 +68,13 @@ describe("alterações pedem confirmação", () => {
     const antes = servico.listarParcelas().length;
     await chamar("cadastrar_compra", { ...compra, confirmado: true });
     expect(servico.listarParcelas()).toHaveLength(antes + 1);
+  });
+
+  it("mostra a categoria no que seria gravado e lista as categorias", async () => {
+    const categorias = JSON.parse((await chamar("listar_categorias")).texto);
+    const moradia = categorias.find((c: { nome: string }) => c.nome === "Moradia");
+    const { texto } = await chamar("cadastrar_compra", { ...compra, categoriaId: moradia.id });
+    expect(texto).toContain("categoria Moradia");
   });
 
   it("pagamento também só grava depois de confirmado", async () => {

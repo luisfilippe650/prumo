@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial } from "../../dominio/tipos";
+import type { Categoria, Compra, Conta, LancamentoFixo, OrigemPagamento, Pagamento, Recebivel, SaldoInicial } from "../../dominio/tipos";
 import type { ConfiguracaoRepository, PagamentosRepository, Repositorios } from "../interfaces";
 import { abrirBanco, executarEmTransacao } from "./banco";
 import { RepositorioSqlite } from "./repositorio-sqlite";
@@ -40,8 +40,9 @@ export function abrirRepositoriosSqlite(caminho: string): BancoAberto {
   const banco = abrirBanco(caminho);
   const repositorios: Repositorios = {
     contas: new RepositorioSqlite<Conta>(banco, "contas", ["nome", "diaVencimento"]),
-    lancamentosFixos: new RepositorioSqlite<LancamentoFixo>(banco, "lancamentos_fixos", ["nome", "tipo", "valorCentavos", "mesInicio", "mesFim"]),
-    compras: new RepositorioSqlite<Compra>(banco, "compras", ["contaId", "descricao", "valorParcelaCentavos", "totalParcelas", "primeiroMes"]),
+    categorias: new RepositorioSqlite<Categoria>(banco, "categorias", ["nome"]),
+    lancamentosFixos: new RepositorioSqlite<LancamentoFixo>(banco, "lancamentos_fixos", ["nome", "tipo", "valorCentavos", "mesInicio", "mesFim", "categoriaId"]),
+    compras: new RepositorioSqlite<Compra>(banco, "compras", ["contaId", "categoriaId", "descricao", "valorParcelaCentavos", "totalParcelas", "primeiroMes"]),
     recebiveis: new RepositorioSqlite<Recebivel>(banco, "recebiveis", ["pessoa", "descricao", "valorParcelaCentavos", "totalParcelas", "primeiroMes", "compraId"]),
     pagamentos: new PagamentosSqlite(banco),
     configuracao: new ConfiguracaoSqlite(banco),

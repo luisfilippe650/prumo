@@ -67,6 +67,19 @@ describe("cadastrar compra e ver o efeito em /projecao", () => {
   });
 });
 
+describe("categorias", () => {
+  it("cria, usa na compra, mostra em /compras e protege contra apagar em uso", async () => {
+    const criada = await requisitar("POST", "/categorias", { nome: "Moradia" });
+    expect(criada.statusCode).toBe(201);
+    await requisitar("POST", "/compras", { contaId: 1, categoriaId: 1, descricao: "Sofá", valorParcelaCentavos: 1000, totalParcelas: 2, primeiroMes: "2026-12" });
+
+    expect((await requisitar("GET", "/compras")).json()[0].categoria).toBe("Moradia");
+    expect((await requisitar("GET", "/categorias")).json()).toEqual([{ id: 1, nome: "Moradia" }]);
+    expect((await requisitar("DELETE", "/categorias/1")).statusCode).toBe(422);
+    expect((await requisitar("POST", "/categorias", { nome: "moradia" })).statusCode).toBe(422);
+  });
+});
+
 describe("erros padronizados", () => {
   it("entrada inválida vira 400 com detalhes", async () => {
     const resposta = await requisitar("POST", "/compras", { contaId: 1, descricao: "", valorParcelaCentavos: 12.5 });

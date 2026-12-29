@@ -33,6 +33,15 @@ export function registrarConsultas(servidor: McpServer, servico: FinancasService
   );
 
   servidor.registerTool(
+    "listar_categorias",
+    {
+      description: "Lista as categorias (id e nome). Use o id em `categoriaId` ao cadastrar uma compra.",
+      annotations: SOMENTE_LEITURA,
+    },
+    comTratamentoDeErro(() => respostaComDados(servico.listarCategorias())),
+  );
+
+  servidor.registerTool(
     "listar_parcelas",
     {
       description: `Lista as compras parceladas com valor da parcela, mês da última parcela e parcelas restantes. ${AVISO_CENTAVOS}`,

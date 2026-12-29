@@ -1,4 +1,5 @@
 import {
+  novaCategoriaSchema,
   novaCompraSchema,
   novaContaSchema,
   novoLancamentoFixoSchema,
@@ -22,6 +23,10 @@ export function criarCadastrosController(servico: FinancasService) {
     listarContas: () => servico.listarContas(),
     criarConta: (req: FastifyRequest) => servico.criarConta(novaContaSchema.parse(req.body)),
     removerConta: (req: FastifyRequest) => servico.removerConta(lerId(req)),
+
+    listarCategorias: () => servico.listarCategorias(),
+    criarCategoria: (req: FastifyRequest) => servico.criarCategoria(novaCategoriaSchema.parse(req.body)),
+    removerCategoria: (req: FastifyRequest) => servico.removerCategoria(lerId(req)),
 
     listarLancamentosFixos: () => servico.listarLancamentosFixos(),
     criarLancamentoFixo: (req: FastifyRequest) => servico.criarLancamentoFixo(novoLancamentoFixoSchema.parse(req.body)),

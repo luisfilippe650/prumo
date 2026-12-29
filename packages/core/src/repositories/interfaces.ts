@@ -1,4 +1,5 @@
 import type {
+  Categoria,
   Compra,
   Conta,
   LancamentoFixo,
@@ -27,6 +28,7 @@ export interface ConfiguracaoRepository {
 
 export interface Repositorios {
   contas: Repositorio<Conta>;
+  categorias: Repositorio<Categoria>;
   lancamentosFixos: Repositorio<LancamentoFixo>;
   compras: Repositorio<Compra>;
   recebiveis: Repositorio<Recebivel>;

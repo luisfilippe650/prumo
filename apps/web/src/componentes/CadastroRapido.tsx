@@ -17,6 +17,7 @@ interface Props {
 export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
   const { dados, erro: erroAoCarregar } = usarDados(async () => ({
     contas: await api.listarContas(),
+    categorias: await api.listarCategorias(),
     parcelas: await api.listarParcelas(),
   }));
 
@@ -24,6 +25,7 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
   const [valor, setValor] = useState("");
   const [parcelas, setParcelas] = useState("1");
   const [contaEscolhida, setContaEscolhida] = useState<number>();
+  const [categoriaEscolhida, setCategoriaEscolhida] = useState<number | null>(null);
   const [maisOpcoes, setMaisOpcoes] = useState(false);
   const [primeiroMes, setPrimeiroMes] = useState(mesAtual);
   const [pessoa, setPessoa] = useState("");
@@ -53,7 +55,7 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
           mesInicial: primeiroMes,
           mudanca: {
             tipo: "nova_compra",
-            compra: { contaId, descricao: descricao || "Nova compra", valorParcelaCentavos: valorEmCentavos, totalParcelas: totalDeParcelas, primeiroMes },
+            compra: { contaId, categoriaId: categoriaEscolhida, descricao: descricao || "Nova compra", valorParcelaCentavos: valorEmCentavos, totalParcelas: totalDeParcelas, primeiroMes },
             ...(pessoaDaDivisao ? { divisao: { pessoa: pessoaDaDivisao } } : {}),
           },
         });
@@ -66,7 +68,7 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
       cancelado = true;
       clearTimeout(temporizador);
     };
-  }, [valorEmCentavos, totalDeParcelas, parcelasValidas, contaId, primeiroMes, pessoaDaDivisao, descricao]);
+  }, [valorEmCentavos, totalDeParcelas, parcelasValidas, contaId, categoriaEscolhida, primeiroMes, pessoaDaDivisao, descricao]);
 
   useEffect(() => {
     const aoApertarTecla = (evento: KeyboardEvent) => evento.key === "Escape" && aoFechar();
@@ -82,6 +84,7 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
     try {
       const { compra } = await api.cadastrarCompra({
         contaId,
+        categoriaId: categoriaEscolhida,
         descricao,
         valorParcelaCentavos: valorEmCentavos,
         totalParcelas: totalDeParcelas,
@@ -120,6 +123,12 @@ export function CadastroRapido({ mesAtual, aoFechar, aoSalvar }: Props) {
         {maisOpcoes && (
           <div className="folha-campos">
             <Campo rotulo="Primeira parcela em"><input type="month" value={primeiroMes} onChange={(e) => setPrimeiroMes(e.target.value)} required /></Campo>
+            <Campo rotulo="Categoria">
+              <select value={categoriaEscolhida ?? ""} onChange={(e) => setCategoriaEscolhida(e.target.value ? Number(e.target.value) : null)}>
+                <option value="">Sem categoria</option>
+                {dados?.categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+              </select>
+            </Campo>
             <Campo rotulo="Dividir com"><input value={pessoa} onChange={(e) => setPessoa(e.target.value)} placeholder="Nome da pessoa" maxLength={120} /></Campo>
           </div>
         )}

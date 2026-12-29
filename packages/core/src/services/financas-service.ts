@@ -1,6 +1,6 @@
-import type { ConsultaDeProjecao, EntradaDeSimulacao, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel } from "../dtos/entradas";
+import type { ConsultaDeProjecao, EntradaDeSimulacao, NovaCategoria, NovaCompra, NovaConta, NovoLancamentoFixo, NovoPagamento, NovoRecebivel } from "../dtos/entradas";
 import type { Mes } from "../dominio/mes";
-import type { Centavos, Compra, Conta, DadosFinanceiros, LancamentoFixo, Pagamento, Parcelado, Recebivel, SaldoInicial } from "../dominio/tipos";
+import type { Categoria, Centavos, Compra, Conta, DadosFinanceiros, LancamentoFixo, Pagamento, Parcelado, Recebivel, SaldoInicial } from "../dominio/tipos";
 import { ErroDeNegocio } from "../erros";
 import type { Repositorios } from "../repositories/interfaces";
 import { dividirParcela } from "./divisao";
@@ -14,6 +14,7 @@ export interface ParcelaDeCompra {
   contaId: number;
   descricao: string;
   conta: string;
+  categoria: string | null;
   valorParcelaCentavos: Centavos;
   totalParcelas: number;
   primeiroMes: Mes;
@@ -55,11 +56,13 @@ export class FinancasService {
 
   listarParcelas(): ParcelaDeCompra[] {
     const nomesDasContas = new Map(this.repos.contas.listar().map((c) => [c.id, c.nome]));
+    const nomesDasCategorias = new Map(this.repos.categorias.listar().map((c) => [c.id, c.nome]));
     return this.repos.compras.listar().map((compra) => ({
       compraId: compra.id,
       contaId: compra.contaId,
       descricao: compra.descricao,
       conta: nomesDasContas.get(compra.contaId) ?? "",
+      categoria: compra.categoriaId === null ? null : (nomesDasCategorias.get(compra.categoriaId) ?? null),
       valorParcelaCentavos: compra.valorParcelaCentavos,
       totalParcelas: compra.totalParcelas,
       primeiroMes: compra.primeiroMes,
@@ -87,6 +90,7 @@ export class FinancasService {
   cadastrarCompra(entrada: NovaCompra): ResultadoDaCompra {
     return this.repos.transacao(() => {
       this.exigir(this.repos.contas.buscar(entrada.contaId), "Conta não encontrada");
+      this.exigirCategoriaSeInformada(entrada.categoriaId);
       const { divisao, ...dadosDaCompra } = entrada;
       const compra = this.repos.compras.criar(dadosDaCompra);
       const recebivel = divisao
@@ -141,11 +145,34 @@ export class FinancasService {
     this.repos.contas.remover(id);
   }
 
+  listarCategorias(): Categoria[] {
+    return this.repos.categorias.listar();
+  }
+
+  criarCategoria(entrada: NovaCategoria): Categoria {
+    const jaExiste = this.repos.categorias.listar().some((c) => c.nome.toLowerCase() === entrada.nome.toLowerCase());
+    if (jaExiste) throw new ErroDeNegocio("invalido", `Já existe a categoria "${entrada.nome}"`);
+    return this.repos.categorias.criar(entrada);
+  }
+
+  removerCategoria(id: number): void {
+    this.exigir(this.repos.categorias.buscar(id), "Categoria não encontrada");
+    const emUso =
+      this.repos.compras.listar().some((c) => c.categoriaId === id) ||
+      this.repos.lancamentosFixos.listar().some((l) => l.categoriaId === id);
+    if (emUso) throw new ErroDeNegocio("invalido", "Há compras ou gastos usando essa categoria");
+    this.repos.categorias.remover(id);
+  }
+
   listarLancamentosFixos(): LancamentoFixo[] {
     return this.repos.lancamentosFixos.listar();
   }
 
   criarLancamentoFixo(entrada: NovoLancamentoFixo): LancamentoFixo {
+    if (entrada.tipo === "renda" && entrada.categoriaId !== null) {
+      throw new ErroDeNegocio("invalido", "Só gastos têm categoria");
+    }
+    this.exigirCategoriaSeInformada(entrada.categoriaId);
     return this.repos.lancamentosFixos.criar(entrada);
   }
 
@@ -209,6 +236,10 @@ export class FinancasService {
   private buscarParcelado(origem: NovoPagamento["origem"], id: number): Parcelado {
     const item = origem === "compra" ? this.repos.compras.buscar(id) : this.repos.recebiveis.buscar(id);
     return this.exigir(item, origem === "compra" ? "Compra não encontrada" : "Valor a receber não encontrado");
+  }
+
+  private exigirCategoriaSeInformada(categoriaId: number | null): void {
+    if (categoriaId !== null) this.exigir(this.repos.categorias.buscar(categoriaId), "Categoria não encontrada");
   }
 
   private exigir<T>(valor: T | undefined, mensagemSeFaltar: string): T {
