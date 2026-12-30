@@ -7,7 +7,7 @@ import { dividirParcela } from "./divisao";
 import { parcelaFoiPaga, parcelasComStatus, resumirSituacao, type ParcelaComStatus, type SituacaoDoRecebivel } from "./pagamentos";
 import { progressoDaMeta, type MetaComProgresso } from "./metas";
 import { faturasPorConta, type FaturaDaConta } from "./faturas-por-conta";
-import type { PainelDoMes } from "./painel";
+import { diasRestantesNoMes, livrePorDia, type PainelDoMes } from "./painel";
 import { gastosPorCategoria, type GastoDaCategoria } from "./gastos-por-categoria";
 import { mesDaUltimaParcela, numeroDaParcela, parcelasRestantes } from "./parcelas";
 import { projetar, resumoDoMes, type ResumoMes } from "./projecao";
@@ -80,6 +80,8 @@ export class FinancasService {
       rendasCentavos: resumo.rendas,
       faturasCentavos: resumo.faturas,
       gastosCentavos: resumo.faturas + resumo.gastosFixos,
+      diasRestantes: diasRestantesNoMes(agora),
+      livrePorDiaCentavos: livrePorDia(resumo.sobra, agora),
       cartoes: this.faturasPorConta(mes).map(({ nome, diaVencimento, faturaCentavos, pendenteCentavos }) => ({ nome, diaVencimento, faturaCentavos, pendenteCentavos })),
     };
   }

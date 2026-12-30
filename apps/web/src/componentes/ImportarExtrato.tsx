@@ -1,5 +1,5 @@
-import { lerExtrato, type LinhaDeExtrato } from "@financas/core";
-import { useState, type ChangeEvent } from "react";
+import { criarClassificador, lerExtrato, type LinhaDeExtrato } from "@financas/core";
+import { useMemo, useState, type ChangeEvent } from "react";
 import { api } from "../api/cliente";
 import { usarDados } from "../api/usar-dados";
 import { formatarReais } from "../formatacao";
@@ -16,9 +16,20 @@ export function ImportarExtrato({ aoImportar }: { aoImportar: () => void }) {
   const [escolhidas, setEscolhidas] = useState<Set<number>>(new Set());
   const [positivosSaoGastos, setPositivosSaoGastos] = useState(false);
   const [contaId, setContaId] = useState<number>();
-  const [categoriaId, setCategoriaId] = useState<number | null>(null);
+  // Categoria de cada linha (pelo índice): começa com o palpite do app e a pessoa pode trocar.
+  const [categoriasDasLinhas, setCategoriasDasLinhas] = useState<Record<number, number | null>>({});
   const [mensagem, setMensagem] = useState<string>();
   const [ocupado, setOcupado] = useState(false);
+
+  const classificar = useMemo(() => {
+    const categorias = dados?.categorias ?? [];
+    const idPorNome = new Map(categorias.map((c) => [c.nome, c.id]));
+    const exemplos = (dados?.parcelas ?? []).flatMap((p) => {
+      const categoriaId = p.categoria === null ? undefined : idPorNome.get(p.categoria);
+      return categoriaId === undefined ? [] : [{ descricao: p.descricao, categoriaId }];
+    });
+    return criarClassificador(exemplos, categorias);
+  }, [dados]);
 
   const gasto = (l: LinhaDeExtrato) => (positivosSaoGastos ? l.valorCentavos > 0 : l.valorCentavos < 0);
   const jaCadastrada = (l: LinhaDeExtrato) =>
@@ -36,6 +47,7 @@ export function ImportarExtrato({ aoImportar }: { aoImportar: () => void }) {
     setMensagem(undefined);
     const lidas = lerExtrato(await arquivo.text());
     setLinhas(lidas);
+    setCategoriasDasLinhas(Object.fromEntries(lidas.map((l, i) => [i, classificar(l.descricao)])));
     if (lidas.length === 0) setMensagem(t("Não consegui ler este arquivo. Use um extrato OFX ou um CSV com colunas de data, descrição e valor."));
     // Fatura de cartão costuma trazer os gastos como valores positivos; se quase tudo é positivo, já marca a opção.
     const invertido = lidas.length > 0 && lidas.filter((l) => l.valorCentavos > 0).length > lidas.length * 0.8;
@@ -54,9 +66,9 @@ export function ImportarExtrato({ aoImportar }: { aoImportar: () => void }) {
     setOcupado(true);
     setMensagem(undefined);
     try {
-      const marcadas = linhas.filter((_, i) => escolhidas.has(i));
-      for (const l of marcadas) {
-        await api.cadastrarCompra({ contaId: conta, categoriaId, descricao: l.descricao, valorParcelaCentavos: Math.abs(l.valorCentavos), totalParcelas: 1, primeiroMes: l.data.slice(0, 7) });
+      const marcadas = linhas.flatMap((l, i) => (escolhidas.has(i) ? [{ l, i }] : []));
+      for (const { l, i } of marcadas) {
+        await api.cadastrarCompra({ contaId: conta, categoriaId: categoriasDasLinhas[i] ?? null, descricao: l.descricao, valorParcelaCentavos: Math.abs(l.valorCentavos), totalParcelas: 1, primeiroMes: l.data.slice(0, 7) });
       }
       setLinhas(undefined);
       setMensagem(t("{n} gastos importados.", { n: marcadas.length }));
@@ -73,7 +85,7 @@ export function ImportarExtrato({ aoImportar }: { aoImportar: () => void }) {
   return (
     <section className="importar-extrato" aria-label={t("Importar extrato")}>
       <h2>{t("Importar extrato")}</h2>
-      <p className="ajuda">{t("Escolha o extrato ou a fatura do banco (OFX ou CSV). Você revisa as linhas antes de gravar, e o arquivo não sai do seu computador.")}</p>
+      <p className="ajuda">{t("Escolha o extrato ou a fatura do banco (OFX ou CSV). O app sugere a categoria pelo que você já categorizou e pelos estabelecimentos mais comuns. Você revisa tudo antes de gravar, e o arquivo não sai do seu computador.")}</p>
       {dados?.contas.length === 0 ? (
         <Aviso tipo="atencao">{t("Cadastre uma conta (cartão) em Cadastros antes de importar.")}</Aviso>
       ) : (
@@ -89,12 +101,6 @@ export function ImportarExtrato({ aoImportar }: { aoImportar: () => void }) {
                 {dados?.contas.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
               </select>
             </Campo>
-            <Campo rotulo={t("Categoria de todos (opcional)")}>
-              <select value={categoriaId ?? ""} onChange={(e) => setCategoriaId(e.target.value ? Number(e.target.value) : null)}>
-                <option value="">{t("Sem categoria")}</option>
-                {dados?.categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-              </select>
-            </Campo>
           </div>
           <label className="caixa-de-marcar">
             <input type="checkbox" checked={positivosSaoGastos} onChange={(e) => mudarSentido(e.target.checked)} />
@@ -103,7 +109,7 @@ export function ImportarExtrato({ aoImportar }: { aoImportar: () => void }) {
           <div className="grupo">
             <table>
               <thead>
-                <tr><th /><th>{t("Data")}</th><th>{t("Descrição")}</th><th>{t("Valor")}</th></tr>
+                <tr><th /><th>{t("Data")}</th><th>{t("Descrição")}</th><th>{t("Categoria")}</th><th>{t("Valor")}</th></tr>
               </thead>
               <tbody>
                 {linhas.map((l, i) => (
@@ -111,6 +117,12 @@ export function ImportarExtrato({ aoImportar }: { aoImportar: () => void }) {
                     <td><input type="checkbox" checked={escolhidas.has(i)} onChange={() => alternar(i)} aria-label={t("Importar {nome}", { nome: l.descricao })} /></td>
                     <td>{l.data}</td>
                     <td>{l.descricao}{jaCadastrada(l) && <small> · {t("já cadastrada")}</small>}</td>
+                    <td>
+                      <select value={categoriasDasLinhas[i] ?? ""} aria-label={t("Categoria de {nome}", { nome: l.descricao })} onChange={(e) => setCategoriasDasLinhas({ ...categoriasDasLinhas, [i]: e.target.value ? Number(e.target.value) : null })}>
+                        <option value="">{t("Sem categoria")}</option>
+                        {dados?.categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                      </select>
+                    </td>
                     <td>{formatarReais(Math.abs(l.valorCentavos))}{!gasto(l) && <small> · {t("entrada")}</small>}</td>
                   </tr>
                 ))}

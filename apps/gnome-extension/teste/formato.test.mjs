@@ -113,3 +113,11 @@ test('configuração inválida volta ao padrão, campo a campo', () => {
     assert.equal(lerConfiguracao({mostrarIcone: false}).mostrarIcone, false);
     assert.equal(lerConfiguracao({percentual: 'restante'}).percentual, 'restante');
 });
+
+test('mostra quanto dá para gastar por dia, e não quebra com um painel.json antigo', () => {
+    const comDia = {...painel, livrePorDiaCentavos: 12345, diasRestantes: 7};
+    const textos = montarTextos(comDia, {...CONFIGURACAO_PADRAO, valor: 'livre_por_dia'}, doisMinutosDepois);
+    assert.equal(textos.rotulo, 'R$ 123,45/dia');
+    assert.ok(textos.linhas.includes('Dá para gastar R$ 123,45 por dia (faltam 7 dias)'));
+    assert.equal(montarTextos(painel, {...CONFIGURACAO_PADRAO, valor: 'livre_por_dia'}, doisMinutosDepois).rotulo, '—');
+});

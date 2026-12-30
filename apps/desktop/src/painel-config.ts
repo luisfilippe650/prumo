@@ -6,7 +6,7 @@ import { dirname, join } from "node:path";
 export interface ConfiguracaoDoPainel {
   idioma: "pt" | "en";
   exibicao: "texto" | "barra" | "ambos";
-  valor: "sobra" | "acumulado" | "faturas" | "gasto_do_salario";
+  valor: "sobra" | "acumulado" | "faturas" | "gasto_do_salario" | "livre_por_dia";
   percentual: "gasto" | "restante";
   mostrarIcone: boolean;
   monocromatico: boolean;
@@ -26,7 +26,7 @@ export const CONFIGURACAO_DO_PAINEL_PADRAO: ConfiguracaoDoPainel = {
 const OPCOES = {
   idioma: ["pt", "en"],
   exibicao: ["texto", "barra", "ambos"],
-  valor: ["sobra", "acumulado", "faturas", "gasto_do_salario"],
+  valor: ["sobra", "acumulado", "faturas", "gasto_do_salario", "livre_por_dia"],
   percentual: ["gasto", "restante"],
 } as const;
 

@@ -338,3 +338,13 @@ code { background: var(--selecao); border-radius: 5px; padding: 1px 5px; font-si
 .janelinha .fundo-da-folha { padding: 0; align-items: stretch; background: var(--fundo); backdrop-filter: none; -webkit-backdrop-filter: none; animation: none; }
 .janelinha .folha-campos { grid-template-columns: 1fr 1fr; }
 .janelinha .folha { max-width: none; max-height: none; height: 100%; border-radius: 0; box-shadow: none; animation: none; background: var(--fundo); }
+
+.destaque .por-dia { margin-top: 10px; color: var(--texto); font-weight: 500; }
+.veredito { display: flex; flex-direction: column; gap: 4px; padding: 18px 22px; border-radius: 16px; margin: 20px 0 8px; background: var(--superficie); box-shadow: var(--sombra); }
+.veredito strong { font-size: 22px; letter-spacing: -0.02em; }
+.veredito span { color: var(--texto-suave); font-size: 15px; }
+.veredito-sim strong, .resultado-sim { color: var(--positivo); }
+.veredito-apertado strong, .resultado-apertado { color: var(--atencao-texto); }
+.veredito-nao strong, .resultado-nao { color: var(--negativo); }
+.linha-escolhida { background: var(--campo); }
+td .link-discreto { padding: 0; margin: 0; }

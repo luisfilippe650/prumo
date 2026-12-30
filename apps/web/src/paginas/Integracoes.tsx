@@ -30,6 +30,7 @@ const VALORES: Array<[ConfiguracaoDoPainel["valor"], string]> = [
   ["acumulado", "Acumulado"],
   ["faturas", "Faturas do mês"],
   ["gasto_do_salario", "% da renda"],
+  ["livre_por_dia", "Quanto posso gastar por dia"],
 ];
 
 const PERCENTUAIS: Array<[ConfiguracaoDoPainel["percentual"], string]> = [

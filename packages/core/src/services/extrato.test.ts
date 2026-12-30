@@ -43,3 +43,32 @@ describe("ler extrato", () => {
     expect(lerExtrato("")).toEqual([]);
   });
 });
+
+describe("formatos de bancos brasileiros (exemplos fictícios)", () => {
+  it("Nubank: fatura com title/amount e conta com Valor/Descrição", () => {
+    expect(lerExtrato("date,category,title,amount\n2026-12-02,restaurante,Ifood *Pizza,54.90\n")).toEqual([
+      { data: "2026-12-02", descricao: "Ifood *Pizza", valorCentavos: 5490 },
+    ]);
+    expect(lerExtrato("Data,Valor,Identificador,Descrição\n03/12/2026,-35.00,abc,Transferência enviada pelo Pix\n")).toEqual([
+      { data: "2026-12-03", descricao: "Transferência enviada pelo Pix", valorCentavos: -3500 },
+    ]);
+  });
+
+  it("Inter: pula o título antes da tabela e prefere a Descrição ao Histórico", () => {
+    const csv = "Extrato Conta Corrente\nPeríodo;01/12/2026 a 31/12/2026\n\nData Lançamento;Histórico;Descrição;Valor;Saldo\n05/12/2026;Compra no débito;UBER *TRIP;-18,70;1.000,00\n";
+    expect(lerExtrato(csv)).toEqual([{ data: "2026-12-05", descricao: "UBER *TRIP", valorCentavos: -1870 }]);
+  });
+
+  it("C6: colunas separadas de entrada e saída", () => {
+    const csv = "Data Lançamento,Data Contabilização,Título,Descrição,Entrada(R$),Saída(R$),Saldo do Dia(R$)\n06/12/2026,06/12/2026,PIX,Mercado Bom Preço,0,42.50,100\n07/12/2026,07/12/2026,SALARIO,Empresa X,3000.00,0,3100\n";
+    expect(lerExtrato(csv)).toEqual([
+      { data: "2026-12-06", descricao: "Mercado Bom Preço", valorCentavos: -4250 },
+      { data: "2026-12-07", descricao: "Empresa X", valorCentavos: 300000 },
+    ]);
+  });
+
+  it("Mercado Pago: nomes em inglês com sublinhado", () => {
+    const csv = "RELEASE_DATE;TRANSACTION_TYPE;REFERENCE_ID;TRANSACTION_NET_AMOUNT;PARTIAL_BALANCE\n2026-12-08;Pagamento Loja Y;123;-99,90;500,00\n";
+    expect(lerExtrato(csv)).toEqual([{ data: "2026-12-08", descricao: "Pagamento Loja Y", valorCentavos: -9990 }]);
+  });
+});

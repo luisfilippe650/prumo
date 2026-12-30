@@ -5,6 +5,7 @@ import { Aviso, Carregamento, Titulo } from "../componentes/basicos";
 import { CartoesDoMes } from "../componentes/CartoesDoMes";
 import { OrcamentosDoMes } from "../componentes/OrcamentosDoMes";
 import { NavegacaoDeMes } from "../componentes/NavegacaoDeMes";
+import { livrePorDia, diasRestantesNoMes } from "@financas/core";
 import { formatarReais } from "../formatacao";
 import { t } from "../i18n";
 
@@ -22,6 +23,7 @@ export function Resumo({ mesAtual }: { mesAtual: string }) {
               <span>{t("Sobra do mês")}</span>
               <strong className={resumo.sobra < 0 ? "negativo" : "positivo"}>{formatarReais(resumo.sobra)}</strong>
               <small>{t("Acumulado até aqui: {valor}", { valor: formatarReais(resumo.acumulado) })}</small>
+              {mes === mesAtual && <PorDia sobra={resumo.sobra} />}
             </div>
             {resumo.recebiveisAtrasados > 0 && (
               <Aviso tipo="atencao">
@@ -69,5 +71,18 @@ function BotaoDePdf({ mes }: { mes: string }) {
       <button className="secundario" onClick={() => void salvar()}>{t("Salvar em PDF")}</button>
       {erro && <small role="alert" className="negativo">{erro}</small>}
     </>
+  );
+}
+
+/** Quanto dá para gastar por dia até o fim do mês, só para o mês corrente. */
+function PorDia({ sobra }: { sobra: number }) {
+  const hoje = new Date();
+  const dias = diasRestantesNoMes(hoje);
+  return (
+    <small className="por-dia">
+      {sobra > 0
+        ? t("Dá para gastar {valor} por dia nos {n} dias que faltam", { valor: formatarReais(livrePorDia(sobra, hoje)), n: dias })
+        : t("Não sobra nada para os dias que faltam neste mês")}
+    </small>
   );
 }

@@ -6,7 +6,7 @@ const DOIS_DIAS_EM_MS = 2 * 24 * 60 * 60 * 1000;
 export const OPCOES = {
     idioma: ['pt', 'en'],
     exibicao: ['texto', 'barra', 'ambos'],
-    valor: ['sobra', 'acumulado', 'faturas', 'gasto_do_salario'],
+    valor: ['sobra', 'acumulado', 'faturas', 'gasto_do_salario', 'livre_por_dia'],
     percentual: ['gasto', 'restante'],
 };
 
@@ -84,6 +84,8 @@ const TEXTOS = {
     pt: {
         sobraDe: (mes, valor) => `Sobra de ${mes}: ${valor}`,
         acumulado: valor => `Acumulado: ${valor}`,
+        porDia: valor => `${valor}/dia`,
+        livrePorDia: (valor, dias) => `Dá para gastar ${valor} por dia (faltam ${dias} dias)`,
         atrasado: valor => `Atrasado a receber: ${valor}`,
         tituloDaRenda: 'Renda do mês',
         gasto: pct => `${pct}% gasto`,
@@ -105,6 +107,8 @@ const TEXTOS = {
     en: {
         sobraDe: (mes, valor) => `Left over in ${mes}: ${valor}`,
         acumulado: valor => `Accumulated: ${valor}`,
+        porDia: valor => `${valor}/day`,
+        livrePorDia: (valor, dias) => `You can spend ${valor} a day (${dias} days left)`,
         atrasado: valor => `Overdue receivable: ${valor}`,
         tituloDaRenda: 'Income this month',
         gasto: pct => `${pct}% spent`,
@@ -158,6 +162,7 @@ export function montarTextos(painel, configuracao = CONFIGURACAO_PADRAO, agora =
         T.sobraDe(nomeDoMes(painel.mes, idioma), R(painel.sobraCentavos)),
         T.acumulado(R(painel.acumuladoCentavos)),
     ];
+    if (typeof painel.livrePorDiaCentavos === 'number') linhas.push(T.livrePorDia(R(painel.livrePorDiaCentavos), painel.diasRestantes));
     if (painel.recebiveisAtrasadosCentavos > 0) linhas.push(T.atrasado(R(painel.recebiveisAtrasadosCentavos)));
 
     const cartoes = (painel.cartoes ?? []).map(c => {
@@ -177,6 +182,7 @@ export function montarTextos(painel, configuracao = CONFIGURACAO_PADRAO, agora =
         acumulado: R(painel.acumuladoCentavos),
         faturas: R(painel.faturasCentavos ?? 0),
         gasto_do_salario: percentual === null ? '—' : `${percentual}%`,
+        livre_por_dia: typeof painel.livrePorDiaCentavos === 'number' ? T.porDia(R(painel.livrePorDiaCentavos)) : '—',
     };
 
     return {
@@ -202,7 +208,7 @@ const PREFERENCIAS = {
         exibicao: 'Como mostrar', exibicaoSub: 'Texto, barra de progresso ou os dois',
         texto: 'Texto', barra: 'Barra', ambos: 'Texto e barra',
         valor: 'O que mostrar no texto', valorSub: 'A barra sempre mostra quanto da renda do mês já foi gasto',
-        sobra: 'Sobra do mês', acumulado: 'Acumulado', faturas: 'Faturas do mês', gasto_do_salario: '% da renda',
+        sobra: 'Sobra do mês', acumulado: 'Acumulado', faturas: 'Faturas do mês', gasto_do_salario: '% da renda', livre_por_dia: 'Quanto posso gastar por dia',
         percentual: 'Percentual da renda', percentualSub: 'Mostrar quanto já foi gasto ou quanto ainda está livre',
         gasto: 'Gasto', restante: 'Livre',
         mostrarIcone: 'Mostrar o logo', mostrarIconeSub: 'O logo do Prumo ao lado do valor',
@@ -221,7 +227,7 @@ const PREFERENCIAS = {
         exibicao: 'How to show', exibicaoSub: 'Text, progress bar or both',
         texto: 'Text', barra: 'Bar', ambos: 'Text and bar',
         valor: 'What to show in the text', valorSub: 'The bar always shows how much of this month’s income is spent',
-        sobra: 'Left over this month', acumulado: 'Accumulated', faturas: 'This month’s statements', gasto_do_salario: '% of income',
+        sobra: 'Left over this month', acumulado: 'Accumulated', faturas: 'This month’s statements', gasto_do_salario: '% of income', livre_por_dia: 'How much I can spend a day',
         percentual: 'Income percentage', percentualSub: 'Show how much is spent or how much is still free',
         gasto: 'Spent', restante: 'Free',
         mostrarIcone: 'Show the logo', mostrarIconeSub: 'The Prumo logo next to the value',

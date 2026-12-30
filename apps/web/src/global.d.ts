@@ -1,7 +1,7 @@
 interface ConfiguracaoDoPainel {
   idioma: "pt" | "en";
   exibicao: "texto" | "barra" | "ambos";
-  valor: "sobra" | "acumulado" | "faturas" | "gasto_do_salario";
+  valor: "sobra" | "acumulado" | "faturas" | "gasto_do_salario" | "livre_por_dia";
   percentual: "gasto" | "restante";
   mostrarIcone: boolean;
   monocromatico: boolean;

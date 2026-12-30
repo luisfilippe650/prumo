@@ -88,26 +88,73 @@ function dividirLinhaCsv(linha: string, separador: string): string[] {
   return celulas.map((c) => c.trim());
 }
 
-const NOMES_DA_DATA = ["data", "date", "dt"];
-const NOMES_DA_DESCRICAO = ["descricao", "descrição", "historico", "histórico", "lancamento", "lançamento", "description", "memo", "estabelecimento", "title"];
-const NOMES_DO_VALOR = ["valor", "amount", "value", "quantia"];
+const NOMES_DA_DATA = ["data lançamento", "data lancamento", "data", "date", "release_date", "dt"];
+// Do mais específico ao mais genérico: "descrição" do Inter vale mais que "histórico" ("Compra no débito").
+const NOMES_DA_DESCRICAO = ["descrição", "descricao", "description", "title", "título", "titulo", "estabelecimento", "lançamento", "lancamento", "memo", "histórico", "historico", "transaction_type"];
+const NOMES_DO_VALOR = ["valor", "amount", "value", "quantia", "transaction_net_amount"];
+const NOMES_DA_ENTRADA = ["entrada", "crédito", "credito", "créditos", "creditos"];
+const NOMES_DA_SAIDA = ["saída", "saida", "débito", "debito", "débitos", "debitos"];
 
+/** Índice da primeira coluna que combina com o candidato de maior prioridade (nome igual, ou começando com ele). */
+function acharColuna(nomes: string[], candidatos: string[]): number {
+  for (const candidato of candidatos) {
+    const i = nomes.findIndex((n) => n === candidato || n.startsWith(`${candidato} `) || n.startsWith(`${candidato}(`) || n.startsWith(`${candidato}_`));
+    if (i >= 0) return i;
+  }
+  return -1;
+}
+
+interface ColunasDoCsv {
+  data: number;
+  descricao: number;
+  valor: number;
+  entrada: number;
+  saida: number;
+}
+
+function acharColunas(cabecalho: string[]): ColunasDoCsv | null {
+  const nomes = cabecalho.map((n) => n.toLowerCase().trim());
+  const colunas = {
+    data: acharColuna(nomes, NOMES_DA_DATA),
+    descricao: acharColuna(nomes, NOMES_DA_DESCRICAO),
+    valor: acharColuna(nomes, NOMES_DO_VALOR),
+    entrada: acharColuna(nomes, NOMES_DA_ENTRADA),
+    saida: acharColuna(nomes, NOMES_DA_SAIDA),
+  };
+  const temValor = colunas.valor >= 0 || (colunas.entrada >= 0 && colunas.saida >= 0);
+  return colunas.data >= 0 && colunas.descricao >= 0 && temValor ? colunas : null;
+}
+
+function separadorDaLinha(linha: string): string {
+  return [";", "\t", ","].map((s) => [s, linha.split(s).length] as const).sort((a, b) => b[1] - a[1])[0][0];
+}
+
+/** Alguns bancos escrevem título e saldo antes da tabela; procura o cabeçalho nas primeiras linhas. */
 function lerCsv(texto: string): LinhaDeExtrato[] {
   const linhas = texto.split(/\r?\n/).filter((l) => l.trim() !== "");
-  const cabecalho = linhas[0];
-  if (!cabecalho) return [];
-  const separador = [";", "\t", ","].map((s) => [s, cabecalho.split(s).length] as const).sort((a, b) => b[1] - a[1])[0][0];
-  const nomes = dividirLinhaCsv(cabecalho, separador).map((n) => n.toLowerCase());
-  const achar = (candidatos: string[]) => nomes.findIndex((n) => candidatos.some((c) => n === c || n.startsWith(c)));
-  const [iData, iDescricao, iValor] = [achar(NOMES_DA_DATA), achar(NOMES_DA_DESCRICAO), achar(NOMES_DO_VALOR)];
-  if (iData < 0 || iDescricao < 0 || iValor < 0) return [];
+  for (let inicio = 0; inicio < Math.min(linhas.length, 15); inicio++) {
+    const separador = separadorDaLinha(linhas[inicio]);
+    const colunas = acharColunas(dividirLinhaCsv(linhas[inicio], separador));
+    if (colunas) return lerLinhasDoCsv(linhas.slice(inicio + 1), separador, colunas);
+  }
+  return [];
+}
 
+/** Valor da linha: uma coluna só (com sinal) ou duas (entrada e saída; a saída vira negativa). */
+function valorDaLinha(celulas: string[], colunas: ColunasDoCsv): Centavos | null {
+  if (colunas.valor >= 0) return valorParaCentavos(celulas[colunas.valor] ?? "");
+  const entrada = valorParaCentavos(celulas[colunas.entrada] ?? "") ?? 0;
+  const saida = valorParaCentavos(celulas[colunas.saida] ?? "") ?? 0;
+  return entrada - Math.abs(saida);
+}
+
+function lerLinhasDoCsv(linhas: string[], separador: string, colunas: ColunasDoCsv): LinhaDeExtrato[] {
   const resultado: LinhaDeExtrato[] = [];
-  for (const linha of linhas.slice(1)) {
+  for (const linha of linhas) {
     const celulas = dividirLinhaCsv(linha, separador);
-    const data = dataParaIso(celulas[iData] ?? "");
-    const valorCentavos = valorParaCentavos(celulas[iValor] ?? "");
-    const descricao = limparDescricao(celulas[iDescricao] ?? "");
+    const data = dataParaIso(celulas[colunas.data] ?? "");
+    const valorCentavos = valorDaLinha(celulas, colunas);
+    const descricao = limparDescricao(celulas[colunas.descricao] ?? "");
     if (data && valorCentavos !== null && valorCentavos !== 0 && descricao) resultado.push({ data, descricao, valorCentavos });
   }
   return resultado;

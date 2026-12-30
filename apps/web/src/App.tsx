@@ -13,6 +13,7 @@ import { Integracoes } from "./paginas/Integracoes";
 import { Saude } from "./paginas/Saude";
 import { Metas } from "./paginas/Metas";
 import { Sobre } from "./paginas/Sobre";
+import { PossoComprar } from "./paginas/PossoComprar";
 import { Receber } from "./paginas/Receber";
 import { Resumo } from "./paginas/Resumo";
 import { t, usarIdioma } from "./i18n";
@@ -30,6 +31,7 @@ function Icone({ children }: { children: ReactNode }) {
 const ABAS = [
   { id: "resumo", rotulo: "Resumo", icone: <Icone><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></Icone>, pagina: () => <Resumo mesAtual={mesAtual} /> },
   { id: "compras", rotulo: "Compras", icone: <Icone><rect x="3" y="6" width="18" height="12" rx="2.5" /><path d="M3 10.5h18" /></Icone>, pagina: () => <Compras mesAtual={mesAtual} /> },
+  { id: "posso", rotulo: "Posso comprar?", icone: <Icone><circle cx="12" cy="12" r="8.5" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7" /><circle cx="12" cy="16.8" r="0.4" /></Icone>, pagina: () => <PossoComprar mesAtual={mesAtual} /> },
   { id: "receber", rotulo: "A receber", icone: <Icone><path d="M12 4v11" /><path d="m7.5 11 4.5 4.5 4.5-4.5" /><path d="M5 20h14" /></Icone>, pagina: () => <Receber mesAtual={mesAtual} /> },
   { id: "graficos", rotulo: "Gráficos", icone: <Icone><path d="M4 18 9 12l4 3 7-9" /></Icone>, pagina: () => <Graficos mesAtual={mesAtual} /> },
   { id: "saude", rotulo: "Saúde", icone: <Icone><path d="M3 12h4l2-5 4 10 2-5h6" /></Icone>, pagina: () => <Saude mesAtual={mesAtual} /> },

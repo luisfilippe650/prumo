@@ -81,7 +81,7 @@ export default class PrumoPreferences extends ExtensionPreferences {
             [['texto', T.texto], ['barra', T.barra], ['ambos', T.ambos]], configuracao.exibicao,
             valor => gravar({exibicao: valor})));
         painel.add(seletor(T.valor, T.valorSub,
-            [['sobra', T.sobra], ['acumulado', T.acumulado], ['faturas', T.faturas], ['gasto_do_salario', T.gasto_do_salario]],
+            [['sobra', T.sobra], ['acumulado', T.acumulado], ['faturas', T.faturas], ['gasto_do_salario', T.gasto_do_salario], ['livre_por_dia', T.livre_por_dia]],
             configuracao.valor, valor => gravar({valor})));
         painel.add(seletor(T.percentual, T.percentualSub,
             [['gasto', T.gasto], ['restante', T.restante]], configuracao.percentual,
