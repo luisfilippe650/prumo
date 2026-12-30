@@ -90,6 +90,9 @@ class Indicador extends PanelMenu.Button {
         this._barra.trilho.visible = !!comBarra;
         if (comBarra) preencher(this._barra, LARGURA_DA_BARRA_NO_PAINEL, textos.renda.percentual, textos.renda.nivel, monocromatico);
 
+        for (const nivel of ['baixo', 'medio', 'alto', 'critico']) this._rotulo.remove_style_class_name(`prumo-texto-${nivel}`);
+        if (textos?.corDoTexto && !monocromatico) this._rotulo.add_style_class_name(`prumo-texto-${textos.corDoTexto}`);
+
         if (textos?.negativo && !monocromatico) this._rotulo.add_style_class_name('prumo-negativo');
         else this._rotulo.remove_style_class_name('prumo-negativo');
     }
@@ -134,6 +137,14 @@ class Indicador extends PanelMenu.Button {
                 ? this._blocoComBarra(textos.renda, configuracao.monocromatico)
                 : new PopupMenu.PopupMenuItem(menuT.semRenda, {reactive: false}));
 
+            if (textos.orcamento) this.menu.addMenuItem(this._blocoComBarra(textos.orcamento, configuracao.monocromatico));
+
+            if (textos.vencimentos.length > 0) {
+                this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(menuT.vencimentos));
+                for (const vencimento of textos.vencimentos)
+                    this.menu.addMenuItem(new PopupMenu.PopupMenuItem(vencimento, {reactive: false}));
+            }
+
             if (textos.cartoes.length > 0) {
                 this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem(menuT.cartoes));
                 for (const cartao of textos.cartoes)
@@ -147,6 +158,7 @@ class Indicador extends PanelMenu.Button {
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         if (configuracao.adicaoRapida)
             this.menu.addMenuItem(this._itemQueAbre(menuT.novoGasto, 'prumo --novo-rapido', menuT));
+        this.menu.addMenuItem(this._itemQueAbre(menuT.possoComprar, 'prumo --posso-comprar', menuT));
         this.menu.addMenuItem(this._itemQueAbre(menuT.abrir, 'prumo', menuT));
     }
 

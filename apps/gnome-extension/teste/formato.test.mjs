@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {aplicarMudancas, CONFIGURACAO_PADRAO, lerConfiguracao, PREDEFINICOES, montarTextos, nomeDoMes, nivelDoGasto, percentualGasto, reais} from '../financas@app-financias/formato.js';
+import {aplicarMudancas, CONFIGURACAO_PADRAO, lerConfiguracao, PREDEFINICOES, montarTextos, nomeDoMes, nivelDoGasto, nivelDoOrcamento, percentualGasto, proximosVencimentos, reais} from '../financas@app-financias/formato.js';
 
 const painel = {
     atualizadoEm: '2026-12-15T12:00:00.000Z',
@@ -120,4 +120,33 @@ test('mostra quanto dá para gastar por dia, e não quebra com um painel.json an
     assert.equal(textos.rotulo, 'R$ 123,45/dia');
     assert.ok(textos.linhas.includes('Dá para gastar R$ 123,45 por dia (faltam 7 dias)'));
     assert.equal(montarTextos(painel, {...CONFIGURACAO_PADRAO, valor: 'livre_por_dia'}, doisMinutosDepois).rotulo, '—');
+});
+
+test('lista as faturas que vencem em até 7 dias e as já vencidas, da mais urgente para a mais distante', () => {
+    const cartoes = [
+        {nome: 'Longe', diaVencimento: 28, pendenteCentavos: 1000},
+        {nome: 'Paga', diaVencimento: 16, pendenteCentavos: 0},
+        {nome: 'Hoje', diaVencimento: 15, pendenteCentavos: 2500},
+        {nome: 'Vencida', diaVencimento: 12, pendenteCentavos: 3000},
+        {nome: 'Em breve', diaVencimento: 20, pendenteCentavos: 4000},
+    ];
+    assert.deepEqual(proximosVencimentos(cartoes, new Date(2026, 11, 15)).map(c => [c.nome, c.dias]),
+        [['Vencida', -3], ['Hoje', 0], ['Em breve', 5]]);
+    const textos = montarTextos({...painel, cartoes}, CONFIGURACAO_PADRAO, doisMinutosDepois);
+    assert.equal(textos.vencimentos.length, 3);
+    assert.match(textos.vencimentos[0], /^Vencida: R\$ 30,00 venceu há 3 dias$/);
+    assert.match(textos.vencimentos[1], /vence hoje$/);
+});
+
+test('mostra o orçamento mais apertado, com a cor do nível', () => {
+    assert.deepEqual([0, 79, 80, 99, 100, 130].map(nivelDoOrcamento), ['baixo', 'baixo', 'alto', 'alto', 'critico', 'critico']);
+    const orcamentoMaisApertado = {nome: 'Lazer', gastoCentavos: 27000, limiteCentavos: 30000, percentual: 90};
+    const textos = montarTextos({...painel, orcamentoMaisApertado}, CONFIGURACAO_PADRAO, doisMinutosDepois);
+    assert.deepEqual(textos.orcamento, {titulo: 'Orçamento de Lazer', texto: 'R$ 270,00 / R$ 300,00', percentual: 90, nivel: 'alto', legenda: '90% do limite do mês'});
+    assert.equal(montarTextos(painel, CONFIGURACAO_PADRAO, doisMinutosDepois).orcamento, null);
+});
+
+test('o texto colorido só vale quando a opção está ligada', () => {
+    assert.equal(montarTextos(painel, CONFIGURACAO_PADRAO, doisMinutosDepois).corDoTexto, null);
+    assert.equal(montarTextos(painel, {...CONFIGURACAO_PADRAO, corNoTexto: true}, doisMinutosDepois).corDoTexto, 'baixo');
 });

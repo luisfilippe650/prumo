@@ -89,6 +89,10 @@ function AparenciaDoPainel({ ponte }: { ponte: Ponte }) {
               {t("Preto e branco (sem cores no painel)")}
             </label>
             <label className="caixa-de-marcar">
+              <input type="checkbox" checked={configuracao.corNoTexto} onChange={(e) => void mudar({ corNoTexto: e.target.checked })} />
+              {t("Texto colorido: verde, laranja ou vermelho conforme a renda gasta")}
+            </label>
+            <label className="caixa-de-marcar">
               <input type="checkbox" checked={configuracao.adicaoRapida} onChange={(e) => void mudar({ adicaoRapida: e.target.checked })} />
               {t("Atalho “Adicionar gasto” no menu do painel")}
             </label>
@@ -178,11 +182,12 @@ interface ConfiguracaoDeAlertas {
   avisarEm: number[];
   avisarSobraNegativa: boolean;
   avisarOrcamento: boolean;
+  avisoDiario: boolean;
 }
 
 const CHAVE_DOS_ALERTAS = "alertas";
 const LIMITES = [70, 80, 90, 100];
-const ALERTAS_PADRAO: ConfiguracaoDeAlertas = { ligado: false, avisarEm: [80, 100], avisarSobraNegativa: true, avisarOrcamento: true };
+const ALERTAS_PADRAO: ConfiguracaoDeAlertas = { ligado: false, avisarEm: [80, 100], avisarSobraNegativa: true, avisarOrcamento: true, avisoDiario: false };
 
 /** Avisos do sistema quando os gastos passam de uma parte da renda. Desligados por padrão. */
 function AlertasDeGasto() {
@@ -239,6 +244,10 @@ function AlertasDeGasto() {
             <label className="caixa-de-marcar">
               <input type="checkbox" checked={configuracao.avisarOrcamento} onChange={(e) => void mudar({ avisarOrcamento: e.target.checked })} />
               {t("Avisar quando uma categoria chegar perto do limite do orçamento")}
+            </label>
+            <label className="caixa-de-marcar">
+              <input type="checkbox" checked={configuracao.avisoDiario} onChange={(e) => void mudar({ avisoDiario: e.target.checked })} />
+              {t("Aviso diário de quanto dá para gastar no dia")}
             </label>
           </>
         )}

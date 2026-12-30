@@ -6,6 +6,7 @@ interface ConfiguracaoDoPainel {
   mostrarIcone: boolean;
   monocromatico: boolean;
   adicaoRapida: boolean;
+  corNoTexto: boolean;
 }
 
 /** O que o Electron (preload) entrega à tela. Fora do app desktop, `window.financasApp` não existe. */

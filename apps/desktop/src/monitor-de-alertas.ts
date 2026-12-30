@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
-import { dataDeHoje } from "@financas/core";
+import { dataDeHoje, livrePorDia } from "@financas/core";
 import { Notification } from "electron";
 import { alertasPendentes, CHAVE_DOS_ALERTAS, validarAlertas, type SituacaoDoMes } from "./alertas";
 import { telaEstaBloqueada } from "./bloqueio";
@@ -43,7 +43,13 @@ export function iniciarMonitorDeAlertas(consultar: (caminho: string) => Promise<
 
       const mes = dataDeHoje().slice(0, 7);
       const saude = (await consultar(`/saude/${mes}`)) as SituacaoDoMes;
-      const situacao: SituacaoDoMes = { ...saude, orcamentos: (await consultar(`/orcamentos/${mes}`)) as SituacaoDoMes["orcamentos"] };
+      const resumo = (await consultar(`/resumo/${mes}`)) as { sobra: number };
+      const situacao: SituacaoDoMes = {
+        ...saude,
+        hoje: dataDeHoje(),
+        livrePorDiaCentavos: livrePorDia(resumo.sobra, new Date()),
+        orcamentos: (await consultar(`/orcamentos/${mes}`)) as SituacaoDoMes["orcamentos"],
+      };
       const avisados = lerAvisados(situacao.mes);
       const alertas = alertasPendentes(situacao, configuracao, avisados, lerConfiguracaoDoPainel().idioma);
       for (const alerta of alertas) {

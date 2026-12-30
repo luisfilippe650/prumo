@@ -44,7 +44,10 @@ let encerrando = false;
 let cadastroPendente = process.argv.includes("--novo");
 
 /** A janela principal, ou a janelinha só com o formulário do "Adicionar gasto" (prumo --novo-rapido). */
-function criarJanela(emExecucao: ApiEmExecucao, pequena = false): BrowserWindow {
+/** Abas que um atalho de fora pode abrir direto (o endereço é fixo; nada vindo de fora entra na URL). */
+const ABA_DOS_ATALHOS: Record<string, string> = { "--posso-comprar": "#/posso" };
+
+function criarJanela(emExecucao: ApiEmExecucao, pequena = false, aba = ""): BrowserWindow {
   const origem = `http://127.0.0.1:${emExecucao.porta}`;
   const tamanho = pequena ? { width: 560, height: 400, minWidth: 480, minHeight: 360 } : { width: 1100, height: 760, minWidth: 880, minHeight: 600 };
   const nova = new BrowserWindow({
@@ -75,7 +78,7 @@ function criarJanela(emExecucao: ApiEmExecucao, pequena = false): BrowserWindow 
     if (new URL(url).origin !== origem) evento.preventDefault();
   });
   nova.once("ready-to-show", () => nova.show());
-  void nova.loadURL(pequena ? `${origem}/#/novo` : `${origem}/`);
+  void nova.loadURL(pequena ? `${origem}/#/novo` : `${origem}/${aba}`);
   return nova;
 }
 
@@ -135,15 +138,23 @@ function protegerSessao(): void {
   });
 }
 
-function abrirJanelaPrincipal(): void {
+function abrirJanelaPrincipal(aba = ""): void {
   if (!api) return;
   if (janela) {
     if (janela.isMinimized()) janela.restore();
     janela.focus();
+    // Só muda o trecho depois do "#": a página percebe e troca de aba sem recarregar.
+    if (aba) void janela.loadURL(`http://127.0.0.1:${api.porta}/${aba}`);
     return;
   }
-  janela = criarJanela(api);
+  janela = criarJanela(api, false, aba);
   janela.on("closed", () => (janela = undefined));
+}
+
+/** A aba pedida por um atalho ("prumo --posso-comprar"), ou "" se não houve pedido. */
+function abaDosArgumentos(argumentos: string[]): string {
+  const pedido = argumentos.find((a) => a in ABA_DOS_ATALHOS);
+  return pedido ? ABA_DOS_ATALHOS[pedido] : "";
 }
 
 function abrirJanelinha(): void {
@@ -162,7 +173,7 @@ async function iniciar(): Promise<void> {
   Menu.setApplicationMenu(null);
   api = await iniciarApi({ caminhoDoBanco: caminhoPadraoDoBanco(), pastaDaTela });
   if (process.argv.includes("--novo-rapido")) abrirJanelinha();
-  else abrirJanelaPrincipal();
+  else abrirJanelaPrincipal(abaDosArgumentos(process.argv));
   // O monitor fala com a nossa própria API, com o token da sessão.
   const { porta, token } = api;
   alertas = iniciarMonitorDeAlertas(async (caminho) => {
@@ -178,7 +189,7 @@ if (!app.requestSingleInstanceLock()) {
   app.on("second-instance", (_evento, argumentos) => {
     if (argumentos.includes("--novo-rapido")) return abrirJanelinha();
     const jaEstavaAberta = janela !== undefined;
-    abrirJanelaPrincipal();
+    abrirJanelaPrincipal(abaDosArgumentos(argumentos));
     if (argumentos.includes("--novo")) {
       // Janela recém-criada ainda não carregou: ela mesma pergunta se há cadastro pendente.
       if (jaEstavaAberta) janela?.webContents.send("app:novo-cadastro");

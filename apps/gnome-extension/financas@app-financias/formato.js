@@ -18,6 +18,7 @@ export const CONFIGURACAO_PADRAO = {
     mostrarIcone: true,
     monocromatico: false,
     adicaoRapida: true,
+    corNoTexto: false,
 };
 
 /** Combinações prontas, aplicadas com um clique (no app e nas preferências da extensão). */
@@ -28,7 +29,7 @@ export const PREDEFINICOES = {
     valor: {exibicao: 'texto', valor: 'sobra', mostrarIcone: false},
 };
 
-const BOOLEANOS = ['mostrarIcone', 'monocromatico', 'adicaoRapida'];
+const BOOLEANOS = ['mostrarIcone', 'monocromatico', 'adicaoRapida', 'corNoTexto'];
 
 /** Junta uma base com o que veio, descartando qualquer campo ou valor desconhecido. */
 export function aplicarMudancas(base, mudancas) {
@@ -80,6 +81,26 @@ export function nivelDoGasto(gastoPercentual) {
     return 'baixo';
 }
 
+/** Cor da barra do orçamento: verde até 80% do limite, laranja até 100% e vermelho depois. */
+export function nivelDoOrcamento(percentual) {
+    if (percentual >= 100) return 'critico';
+    return percentual >= 80 ? 'alto' : 'baixo';
+}
+
+const DIAS_DE_ANTECEDENCIA = 7;
+
+/**
+ * Faturas com valor a pagar que vencem nos próximos 7 dias (ou já venceram neste mês), da mais urgente para a mais distante.
+ * `dias` é negativo quando o vencimento já passou.
+ */
+export function proximosVencimentos(cartoes, agora) {
+    return (cartoes ?? [])
+        .filter(c => c.pendenteCentavos > 0 && Number.isInteger(c.diaVencimento))
+        .map(c => ({nome: c.nome, pendenteCentavos: c.pendenteCentavos, dias: c.diaVencimento - agora.getDate()}))
+        .filter(c => c.dias <= DIAS_DE_ANTECEDENCIA)
+        .sort((a, b) => a.dias - b.dias);
+}
+
 const TEXTOS = {
     pt: {
         sobraDe: (mes, valor) => `Sobra de ${mes}: ${valor}`,
@@ -87,6 +108,11 @@ const TEXTOS = {
         porDia: valor => `${valor}/dia`,
         livrePorDia: (valor, dias) => `Dá para gastar ${valor} por dia (faltam ${dias} dias)`,
         atrasado: valor => `Atrasado a receber: ${valor}`,
+        orcamentoTitulo: nome => `Orçamento de ${nome}`,
+        orcamentoLegenda: pct => `${pct}% do limite do mês`,
+        vencimentos: 'Próximos vencimentos',
+        vence: (nome, valor, dias) => `${nome}: ${valor} ${dias < 0 ? `venceu há ${-dias} ${-dias === 1 ? 'dia' : 'dias'}` : dias === 0 ? 'vence hoje' : dias === 1 ? 'vence amanhã' : `vence em ${dias} dias`}`,
+        possoComprar: 'Posso comprar?',
         tituloDaRenda: 'Renda do mês',
         gasto: pct => `${pct}% gasto`,
         livre: pct => `${pct}% livre`,
@@ -110,6 +136,11 @@ const TEXTOS = {
         porDia: valor => `${valor}/day`,
         livrePorDia: (valor, dias) => `You can spend ${valor} a day (${dias} days left)`,
         atrasado: valor => `Overdue receivable: ${valor}`,
+        orcamentoTitulo: nome => `${nome} budget`,
+        orcamentoLegenda: pct => `${pct}% of this month’s limit`,
+        vencimentos: 'Upcoming due dates',
+        vence: (nome, valor, dias) => `${nome}: ${valor} ${dias < 0 ? `was due ${-dias} ${-dias === 1 ? 'day' : 'days'} ago` : dias === 0 ? 'due today' : dias === 1 ? 'due tomorrow' : `due in ${dias} days`}`,
+        possoComprar: 'Can I afford it?',
         tituloDaRenda: 'Income this month',
         gasto: pct => `${pct}% spent`,
         livre: pct => `${pct}% free`,
@@ -128,6 +159,17 @@ const TEXTOS = {
         erroAoAbrir: 'Could not open the app.',
     },
 };
+
+function orcamentoDoMenu(orcamento, T, R) {
+    if (!orcamento || !(orcamento.limiteCentavos > 0)) return null;
+    return {
+        titulo: T.orcamentoTitulo(orcamento.nome),
+        texto: `${R(orcamento.gastoCentavos)} / ${R(orcamento.limiteCentavos)}`,
+        percentual: Math.min(orcamento.percentual, 100),
+        nivel: nivelDoOrcamento(orcamento.percentual),
+        legenda: T.orcamentoLegenda(orcamento.percentual),
+    };
+}
 
 export const textosDoMenu = idioma => TEXTOS[idioma];
 
@@ -191,6 +233,9 @@ export function montarTextos(painel, configuracao = CONFIGURACAO_PADRAO, agora =
         nivel: gastoPercentual === null ? null : nivelDoGasto(gastoPercentual),
         negativo: valor === 'sobra' ? painel.sobraCentavos < 0 : valor === 'acumulado' && painel.acumuladoCentavos < 0,
         renda,
+        corDoTexto: configuracao.corNoTexto && gastoPercentual !== null ? nivelDoGasto(gastoPercentual) : null,
+        orcamento: orcamentoDoMenu(painel.orcamentoMaisApertado, T, R),
+        vencimentos: proximosVencimentos(painel.cartoes, agora).map(c => T.vence(c.nome, R(c.pendenteCentavos), c.dias)),
         linhas,
         cartoes,
         rodape: desatualizado
@@ -216,6 +261,7 @@ const PREFERENCIAS = {
         prontos: 'Estilos prontos', aplicar: 'Aplicar',
         prontoBarra: 'Logo, barra e %', prontoBarraSub: 'Quanto da renda do mês já foi gasto, em barra e em percentual',
         prontoValor: 'Só o valor', prontoValorSub: 'A sobra do mês, sem barra e sem logo',
+        corNoTexto: 'Texto colorido', corNoTextoSub: 'Verde, laranja ou vermelho conforme a parte da renda já gasta',
         menu: 'Menu', adicaoRapida: 'Atalho “Adicionar gasto”', adicaoRapidaSub: 'Abre o app direto no cadastro rápido',
         geral: 'Geral', idioma: 'Idioma', idiomaSub: 'Segue o idioma escolhido no app, e pode ser mudado aqui',
         sobre: 'Sobre', creditos: 'Criado por Luis Filippe', creditosSub: 'Os dados vêm do app Prumo; a extensão só lê.',
@@ -235,6 +281,7 @@ const PREFERENCIAS = {
         prontos: 'Ready-made styles', aplicar: 'Apply',
         prontoBarra: 'Logo, bar and %', prontoBarraSub: 'How much of this month’s income is spent, as a bar and a percentage',
         prontoValor: 'Value only', prontoValorSub: 'This month’s leftover, with no bar and no logo',
+        corNoTexto: 'Coloured text', corNoTextoSub: 'Green, orange or red depending on how much of the income is spent',
         menu: 'Menu', adicaoRapida: '“Add expense” shortcut', adicaoRapidaSub: 'Opens the app right on quick entry',
         geral: 'General', idioma: 'Language', idiomaSub: 'Follows the language chosen in the app, and can be changed here',
         sobre: 'About', creditos: 'Created by Luis Filippe', creditosSub: 'The data comes from the Prumo app; the extension only reads.',

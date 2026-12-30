@@ -18,6 +18,8 @@ export interface PainelDoMes {
   diasRestantes: number;
   /** O que sobra do mês dividido pelos dias que faltam (0 se não sobra nada): quanto dá para gastar por dia. */
   livrePorDiaCentavos: Centavos;
+  /** A categoria com orçamento que está mais perto de estourar o limite (null se não há orçamentos). */
+  orcamentoMaisApertado: { nome: string; gastoCentavos: Centavos; limiteCentavos: Centavos; percentual: number } | null;
   cartoes: Array<Pick<FaturaDaConta, "nome" | "diaVencimento" | "faturaCentavos" | "pendenteCentavos">>;
 }
 

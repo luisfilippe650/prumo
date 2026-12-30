@@ -42,14 +42,30 @@ const ABAS = [
   { id: "sobre", rotulo: "Sobre", icone: <Icone><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5" /><circle cx="12" cy="7.8" r="0.4" /></Icone>, pagina: () => <Sobre /> },
 ];
 
+/** "#/posso" (atalho do painel do GNOME) abre direto a aba com esse id; qualquer outro endereço cai no Resumo. */
+function abaDoEndereco(): string {
+  return ABAS.find((a) => window.location.hash === `#/${a.id}`)?.id ?? ABAS[0].id;
+}
+
 function Aplicativo() {
   usarIdioma(); // redesenha tudo quando o idioma muda
-  const [abaAtual, setAbaAtual] = useState(ABAS[0].id);
+  const [abaAtual, setAbaAtual] = useState(abaDoEndereco);
   const [cadastroAberto, setCadastroAberto] = useState(false);
   const [mensagem, setMensagem] = useState<MensagemFlutuante>();
   // Muda a cada alteração para a página aberta buscar os dados de novo.
   const [versaoDosDados, setVersaoDosDados] = useState(0);
   const aba = ABAS.find((a) => a.id === abaAtual) ?? ABAS[0];
+  // O endereço acompanha a aba, para um atalho de fora ("prumo --posso-comprar") sempre mudar de fato o endereço.
+  const irParaAba = (id: string) => {
+    window.history.replaceState(null, "", `#/${id}`);
+    setAbaAtual(id);
+  };
+
+  useEffect(() => {
+    const aoMudarEndereco = () => setAbaAtual(abaDoEndereco());
+    window.addEventListener("hashchange", aoMudarEndereco);
+    return () => window.removeEventListener("hashchange", aoMudarEndereco);
+  }, []);
 
   useEffect(() => {
     const aoApertarTecla = (evento: KeyboardEvent) => {
@@ -98,7 +114,7 @@ function Aplicativo() {
           <kbd>Ctrl N</kbd>
         </button>
         {ABAS.map((a) => (
-          <button key={a.id} className={a.id === abaAtual ? "ativa" : undefined} onClick={() => setAbaAtual(a.id)}>
+          <button key={a.id} className={a.id === abaAtual ? "ativa" : undefined} onClick={() => irParaAba(a.id)}>
             {a.icone}
             {t(a.rotulo)}
           </button>

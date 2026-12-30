@@ -120,7 +120,7 @@ Example questions: "how much is left in March?", "when do my installments end?",
 In the **Ubuntu** tab, two buttons (nothing turns on by itself):
 
 - **Daily maintenance**: a systemd timer (for your user) refreshes the summary for the panel and makes a weekly database backup, keeping the last 8 in `~/.local/share/financas/backups`.
-- **GNOME panel**: a read-only extension shows in the top bar the month's balance, the running total, card bills or the percentage of income already spent, with a coloured progress bar, optional logo, black-and-white mode and an "Add expense" shortcut that opens quick add. It can be configured in the app or in the Extension Manager.
+- **GNOME panel**: a read-only extension shows in the top bar the month's balance, the running total, card bills or the percentage of income already spent, with a coloured progress bar, optional logo, black-and-white mode and a per-day spending figure, the tightest budget category, upcoming card due dates, and "Add expense" and "Can I afford it?" shortcuts. It can be configured in the app or in the Extension Manager.
 
 Copy the backup folder to a USB drive or to the cloud now and then. A backup on the same disk does not protect you from a failing disk.
 

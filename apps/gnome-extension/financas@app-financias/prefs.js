@@ -89,6 +89,8 @@ export default class PrumoPreferences extends ExtensionPreferences {
         painel.add(interruptor(T.mostrarIcone, T.mostrarIconeSub, configuracao.mostrarIcone, v => gravar({mostrarIcone: v})));
         painel.add(interruptor(T.monocromatico, T.monocromaticoSub, configuracao.monocromatico, v => gravar({monocromatico: v})));
 
+        painel.add(interruptor(T.corNoTexto, T.corNoTextoSub, configuracao.corNoTexto, v => gravar({corNoTexto: v})));
+
         const menu = new Adw.PreferencesGroup({title: T.menu});
         pagina.add(menu);
         menu.add(interruptor(T.adicaoRapida, T.adicaoRapidaSub, configuracao.adicaoRapida, v => gravar({adicaoRapida: v})));

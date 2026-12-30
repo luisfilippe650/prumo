@@ -11,6 +11,8 @@ export interface ConfiguracaoDoPainel {
   mostrarIcone: boolean;
   monocromatico: boolean;
   adicaoRapida: boolean;
+  /** Pinta o texto do painel de verde, laranja ou vermelho conforme quanto da renda já foi gasto. */
+  corNoTexto: boolean;
 }
 
 export const CONFIGURACAO_DO_PAINEL_PADRAO: ConfiguracaoDoPainel = {
@@ -21,6 +23,7 @@ export const CONFIGURACAO_DO_PAINEL_PADRAO: ConfiguracaoDoPainel = {
   mostrarIcone: true,
   monocromatico: false,
   adicaoRapida: true,
+  corNoTexto: false,
 };
 
 const OPCOES = {
@@ -38,7 +41,7 @@ export function validarConfiguracao(bruto: unknown, base: ConfiguracaoDoPainel =
     const valor = lido[campo];
     if ((OPCOES[campo] as readonly unknown[]).includes(valor)) (resultado[campo] as unknown) = valor;
   }
-  for (const campo of ["mostrarIcone", "monocromatico", "adicaoRapida"] as const) {
+  for (const campo of ["mostrarIcone", "monocromatico", "adicaoRapida", "corNoTexto"] as const) {
     if (typeof lido[campo] === "boolean") resultado[campo] = lido[campo];
   }
   return resultado;

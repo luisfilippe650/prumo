@@ -228,6 +228,8 @@ export const EN: Record<string, string> = {
   "{n} gastos importados.": "{n} expenses imported.",
   "Importar extrato": "Import statement",
   "Escolha o extrato ou a fatura do banco (OFX ou CSV). O app sugere a categoria pelo que você já categorizou e pelos estabelecimentos mais comuns. Você revisa tudo antes de gravar, e o arquivo não sai do seu computador.": "Choose the bank statement or card bill (OFX or CSV). The app suggests a category from what you already categorized and from common merchants. You review everything before saving, and the file never leaves your computer.",
+  "Texto colorido: verde, laranja ou vermelho conforme a renda gasta": "Coloured text: green, orange or red depending on the income spent",
+  "Aviso diário de quanto dá para gastar no dia": "Daily notice of how much you can spend that day",
   "Categoria de {nome}": "Category of {nome}",
   "Pode comprar": "Go ahead", "Dá, mas fica apertado": "Doable, but tight", "Melhor não assim": "Better not like this",
   "Posso comprar?": "Can I afford it?",

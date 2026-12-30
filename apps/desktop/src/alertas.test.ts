@@ -47,6 +47,18 @@ describe("alertas de gasto", () => {
 
   it("valida a configuração guardada", () => {
     expect(validarAlertas(null)).toEqual(ALERTAS_PADRAO);
-    expect(validarAlertas({ ligado: true, avisarEm: [100, 55, 70, 70], avisarSobraNegativa: "sim" })).toEqual({ ligado: true, avisarEm: [70, 100], avisarSobraNegativa: true, avisarOrcamento: true });
+    expect(validarAlertas({ ligado: true, avisarEm: [100, 55, 70, 70], avisarSobraNegativa: "sim" })).toEqual({ ligado: true, avisarEm: [70, 100], avisarSobraNegativa: true, avisarOrcamento: true, avisoDiario: false });
+  });
+
+  it("avisa uma vez por dia quanto dá para gastar, só se a opção estiver ligada e sobrar algo", () => {
+    const dia = { ...situacao(10), hoje: "2026-12-29", livrePorDiaCentavos: 123456 };
+    expect(alertasPendentes(dia, ligado, [], "pt")).toEqual([]);
+    const diario = { ...ligado, avisoDiario: true };
+    const [alerta] = alertasPendentes(dia, diario, [], "pt");
+    expect(alerta.texto).toContain("R$ 1.234,56");
+    expect(alertasPendentes(dia, diario, alerta.marcar, "pt")).toEqual([]);
+    expect(alertasPendentes({ ...dia, hoje: "2026-12-30" }, diario, alerta.marcar, "pt")).toHaveLength(1);
+    expect(alertasPendentes({ ...dia, livrePorDiaCentavos: 0 }, diario, [], "pt")).toEqual([]);
+    expect(alertasPendentes(dia, diario, [], "en")[0].texto).toContain("R$1,234.56");
   });
 });

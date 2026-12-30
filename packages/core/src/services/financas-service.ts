@@ -82,8 +82,14 @@ export class FinancasService {
       gastosCentavos: resumo.faturas + resumo.gastosFixos,
       diasRestantes: diasRestantesNoMes(agora),
       livrePorDiaCentavos: livrePorDia(resumo.sobra, agora),
+      orcamentoMaisApertado: this.maisApertado(mes),
       cartoes: this.faturasPorConta(mes).map(({ nome, diaVencimento, faturaCentavos, pendenteCentavos }) => ({ nome, diaVencimento, faturaCentavos, pendenteCentavos })),
     };
+  }
+
+  private maisApertado(mes: Mes): PainelDoMes["orcamentoMaisApertado"] {
+    const primeiro = this.statusDosOrcamentos(mes)[0]; // já vêm do mais perto de estourar para o mais folgado
+    return primeiro ? { nome: primeiro.nome, gastoCentavos: primeiro.gastoCentavos, limiteCentavos: primeiro.limiteCentavos, percentual: primeiro.percentual } : null;
   }
 
   gastosPorCategoria(mes: Mes): GastoDaCategoria[] {
