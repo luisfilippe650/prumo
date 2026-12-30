@@ -1,0 +1,23 @@
+{
+  "name": "prumo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "pacote": "pnpm --filter @financas/web build && pnpm --filter @financas/mcp build && pnpm --filter financas pacote",
+    "pacote:appimage": "pnpm --filter @financas/web build && pnpm --filter @financas/mcp build && pnpm --filter financas pacote:appimage",
+    "instalar": "./scripts/instalar.sh",
+    "testar-instalacao": "./scripts/testar-instalacao.sh"
+  },
+  "description": "Prumo: finanças pessoais que mostram quanto sobra no mês.",
+  "license": "MIT",
+  "author": "Luis Filippe",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luisfilippe650/app_financias.git"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

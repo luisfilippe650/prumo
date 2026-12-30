@@ -1,0 +1,9 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Dependências que precisam rodar script de instalação (o Electron baixa o seu binário aqui).
+allowBuilds:
+  electron: true
+  electron-winstaller: false
+  esbuild: true

@@ -1,0 +1,56 @@
+appId: io.github.luisfilippe650.prumo
+# O nome vira a pasta de instalação (/opt/Prumo).
+productName: Prumo
+copyright: Copyright © 2026 Luis Filippe
+directories:
+  output: ../../release
+  buildResources: build
+files:
+  - dist/**
+  - package.json
+extraResources:
+  - { from: ../web/dist, to: tela }
+  - { from: ../mcp/dist/main.js, to: mcp/main.js }
+  - { from: dist/manutencao.cjs, to: manutencao/main.cjs }
+  - { from: ../gnome-extension/financas@app-financias, to: gnome-extension }
+asar: true
+linux:
+  target: [deb, AppImage]
+  category: Office
+  executableName: prumo
+  syncDesktopName: true
+  icon: build/icon.png
+  maintainer: Luis Filippe <luisfilippe650@users.noreply.github.com>
+  synopsis: Finanças pessoais sem complicação
+  description: Mostra quanto sobra no mês, quando cada parcela termina e quem ainda precisa te pagar. Os dados ficam só neste computador.
+  desktop:
+    entry:
+      Name: Prumo
+      Comment: Finanças pessoais, sempre no prumo
+      Categories: Office;Finance;
+      StartupWMClass: Prumo
+      # Clique com o botão direito no ícone do Prumo: "Novo gasto" abre só o formulário.
+      Actions: NovoGasto;
+    desktopActions:
+      NovoGasto:
+        Name: Novo gasto
+        "Name[en]": New expense
+        Exec: prumo --novo-rapido
+appImage:
+  artifactName: prumo_${version}_x86_64.AppImage
+deb:
+  artifactName: prumo_${version}_amd64.deb
+  packageName: prumo
+  # Lista do electron-builder mais o som (libasound), que o Electron carrega ao abrir e que um Ubuntu limpo não traz.
+  # libasound2t64 é o nome no Ubuntu 24.04; libasound2, nas versões anteriores.
+  depends:
+    - libgtk-3-0
+    - libnotify4
+    - libnss3
+    - libxss1
+    - libxtst6
+    - xdg-utils
+    - libatspi2.0-0
+    - libuuid1
+    - libsecret-1-0
+    - libasound2t64 | libasound2

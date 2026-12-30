@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Instalar o pnpm
+        run: npm install -g pnpm
+      - name: Instalar dependências
+        run: pnpm install --frozen-lockfile
+      - name: Conferir tipos
+        run: pnpm -r typecheck
+      - name: Rodar testes
+        run: pnpm -r test
+      - name: Compilar a tela e o MCP
+        run: pnpm --filter @financas/web build && pnpm --filter @financas/mcp build

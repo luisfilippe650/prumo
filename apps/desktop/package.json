@@ -1,0 +1,34 @@
+{
+  "name": "financas",
+  "productName": "Prumo",
+  "version": "0.1.1",
+  "description": "Prumo: finanças pessoais que mostram quanto sobra no mês, quando cada parcela termina e quem ainda precisa te pagar.",
+  "author": {
+    "name": "Luis Filippe",
+    "email": "luisfilippe650@users.noreply.github.com"
+  },
+  "homepage": "https://github.com/luisfilippe650/app_financias",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "dist/main.cjs",
+  "scripts": {
+    "build": "node scripts/compilar.mjs",
+    "dev": "pnpm build && electron .",
+    "pacote": "pnpm build && electron-builder --linux deb",
+    "pacote:appimage": "pnpm build && electron-builder --linux AppImage",
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@financas/api": "workspace:*",
+    "@financas/core": "workspace:*",
+    "@types/node": "^24.0.0",
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  },
+  "desktopName": "prumo.desktop"
+}

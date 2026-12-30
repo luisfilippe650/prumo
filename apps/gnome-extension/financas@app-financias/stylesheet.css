@@ -1,0 +1,23 @@
+.prumo-caixa { spacing: 6px; }
+.prumo-negativo { color: #ff6b6b; }
+
+.prumo-trilho { background-color: rgba(255, 255, 255, 0.22); border-radius: 4px; }
+.prumo-trilho > StWidget { border-radius: 4px; }
+
+/* Cor da barra conforme a parte da renda já gasta (ou a parte da fatura já paga) */
+.prumo-nivel-baixo { background-color: #34c759; }
+.prumo-nivel-medio { background-color: #ffd60a; }
+.prumo-nivel-alto { background-color: #ff9f0a; }
+.prumo-nivel-critico { background-color: #ff453a; }
+/* Texto do painel colorido (opção "Texto colorido") */
+.prumo-texto-baixo { color: #34c759; }
+.prumo-texto-medio { color: #ffd60a; }
+.prumo-texto-alto { color: #ff9f0a; }
+.prumo-texto-critico { color: #ff453a; }
+
+.prumo-nivel-mono { background-color: #ffffff; }
+
+.prumo-bloco { spacing: 4px; min-width: 240px; padding: 2px 0; }
+.prumo-titulo { font-weight: 600; }
+.prumo-valor { font-weight: bold; }
+.prumo-legenda { font-size: 11px; color: #a0a0a0; }
