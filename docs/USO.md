@@ -15,6 +15,8 @@ Este guia explica como o Prumo pensa e como usar cada parte. Para instalar, veja
 
 A sobra do mês em destaque, o acumulado e a conta que leva a ele. Use as setas para navegar entre os meses. Mais abaixo, o bloco **Cartões** mostra a fatura de cada cartão no mês e quanto ainda falta pagar; "Escolher cartões" define quais aparecem.
 
+No mês corrente, abaixo do acumulado, aparece **quanto dá para gastar por dia** até o fim do mês: a sobra dividida pelos dias que faltam (contando hoje). Na aba **Ubuntu** você pode mostrar esse valor no painel do GNOME.
+
 Se alguém está devendo parcelas de meses que já passaram, aparece um aviso: esse valor atrasado **não entra** na sobra até ser pago.
 
 Se você definiu limites por categoria (veja **Cadastros**), o bloco **Orçamento por categoria** mostra quanto de cada limite já foi usado no mês: verde até 80%, laranja de 80% a 100% e vermelho acima disso.
@@ -34,7 +36,11 @@ Personalize a tabela com a barra no alto:
 
 **Repetir todo mês**: ao lado de cada compra, transforma o gasto em um gasto fixo mensal a partir do mês seguinte (com a mesma categoria). Serve para assinaturas e contas que se repetem; você acha e edita o lançamento em **Cadastros**.
 
-**Importar extrato** (no fim da página): escolha o extrato do banco (OFX) ou um CSV com colunas de data, descrição e valor. O Prumo mostra todas as linhas para você revisar, desmarca entradas e compras que já estão cadastradas e só grava o que você marcar, como compras à vista na conta e categoria escolhidas. Em faturas de cartão os gastos costumam vir positivos: a opção "gastos são valores positivos" cuida disso. O arquivo é lido no próprio computador e não é enviado a lugar nenhum.
+**Importar extrato** (no fim da página): escolha o extrato do banco (OFX) ou um CSV com colunas de data, descrição e valor. O Prumo mostra todas as linhas para você revisar, desmarca entradas e compras que já estão cadastradas e só grava o que você marcar, como compras à vista na conta escolhida. Cada linha vem com uma **categoria sugerida**: o app aprende com as compras que você já categorizou (mesma marca, mesma categoria) e reconhece estabelecimentos comuns (Uber, iFood, Netflix, farmácias, supermercados…) quando você tem uma categoria com o nome certo. Sem palpite, fica "Sem categoria", e você troca na própria linha. Os CSVs de Nubank, Inter, C6 e Mercado Pago (e OFX de qualquer banco) são reconhecidos, inclusive com título antes da tabela ou colunas separadas de entrada e saída. Em faturas de cartão os gastos costumam vir positivos: a opção "gastos são valores positivos" cuida disso. O arquivo é lido no próprio computador e não é enviado a lugar nenhum.
+
+### Posso comprar?
+
+Digite o preço de algo que você quer comprar e veja se cabe: o Prumo simula a compra nos próximos 12 meses, com as suas rendas, gastos fixos e parcelas, e responde **Pode comprar**, **Dá, mas fica apertado** (a sobra de algum mês cai abaixo de 10% da renda) ou **Melhor não assim** (algum mês passaria a fechar no vermelho). A tabela compara 1x, 3x, 6x, 10x e 12x e mostra o pior mês de cada uma; clique no número de parcelas para ver o detalhe. Nada é gravado.
 
 ### A receber
 

@@ -27,7 +27,8 @@ Ele nasceu de uma situação comum no Brasil: compras no cartão em várias parc
 - **Simulação**: "e se eu trocar esse valor?" mostra o efeito nos meses seguintes sem gravar nada (no cadastro rápido e pelo Claude).
 - **Metas** de economia com prazo, progresso e quanto guardar por mês.
 - **Orçamento por categoria** ("Lazer: R$ 300 por mês"), com barra de uso no resumo e aviso ao chegar perto do limite.
-- **Importar extrato** do banco (OFX ou CSV), revisando cada linha antes de gravar.
+- **Posso comprar?** Digite o preço e veja o efeito nos próximos 12 meses, comparando 1x, 3x, 6x… e o **quanto dá para gastar por dia** até o fim do mês.
+- **Importar extrato** do banco (OFX ou CSV de Nubank, Inter, C6, Mercado Pago…), com categoria sugerida em cada linha, revisando tudo antes de gravar.
 - **Saúde financeira** com sugestões do que melhorar, **gráficos interativos** e **relatório do mês em PDF**.
 - **Conversa com o Claude** (opcional): pergunte "quanto sobra em março?" ou cadastre uma compra conversando.
 

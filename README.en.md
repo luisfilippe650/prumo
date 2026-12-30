@@ -29,7 +29,8 @@ It started from a common situation in Brazil: card purchases split into many ins
 - **What-if simulation**: "what if I change this amount?" shows the effect on the following months without saving anything (in quick add and through Claude).
 - **Savings goals** with a deadline, progress and how much to set aside per month.
 - **Budget per category** ("Leisure: R$ 300 a month"), with a usage bar on the summary and a warning when you get close to the limit.
-- **Statement import** from your bank (OFX or CSV), reviewing every line before saving.
+- **Can I afford it?** Type a price and see the effect on the next 12 months, comparing 1x, 3x, 6x… installments, plus **how much you can spend per day** until the month ends.
+- **Statement import** from your bank (OFX or CSV from Nubank, Inter, C6, Mercado Pago…), with a suggested category on each line, reviewing everything before saving.
 - **Financial health** with suggestions on what to improve, **interactive charts** and a **monthly PDF report**.
 - **Chat with Claude** (optional): ask "how much is left in March?" or add a purchase by talking.
 
